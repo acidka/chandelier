@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const txt = (r) => r.content.filter((c) => c.type === 'text').map((c) => c.text).join(' ');
 export const assert = (c, m) => { if (!c) throw new Error(m); };
+const SLOW = Math.max(1, Number(process.env.CHANDELIER_TEST_SLOW) || 1);
 
 /**
  * Safety guard for the live suites: once a suite has created a document, every tool call first checks (one ~5 ms
@@ -24,14 +25,16 @@ export function guard(client) {
     // preview {image} reads a file (a PDF page through a document of its own) and leaves the active document alone
     const free = name === 'status' || name === 'configure' || (name === 'batch' && args.files) || (name === 'preview' && args.image) || (name === 'documents' && (['new', 'list', 'open'].includes(args.action) || (args.action === 'activate' && mine.has(args.name))));
     if (mine.size && !free) {
-      const st = first(await raw({ name: 'status', arguments: {} }));
+      const st = first(await raw({ name: 'status', arguments: {} }, undefined, { timeout: 60_000 * SLOW }));
       const active = st?.documents?.find((d) => d.active)?.name;
       if (active && !mine.has(active)) {
         console.error(`ABORT: the active document "${active}" was not created by this test; refusing to call ${name}.`);
         process.exit(2);
       }
     }
-    const r = await raw(req, ...rest);
+    // slow machines (CHANDELIER_TEST_SLOW, as in the unit tests): stretch the SDK's 60 s default per call
+    const [schema, opts] = rest;
+    const r = await raw(req, schema, opts?.timeout ? opts : { ...opts, timeout: 60_000 * SLOW });
     if (name === 'documents' && !r.isError) {
       const v = first(r);
       for (const n of [v?.name, v?.saved?.name]) if (n && (args.action === 'new' || args.action === 'open' || mine.has(v?.renamed_from ?? v?.saved?.renamed_from))) mine.add(n);
@@ -41,10 +44,11 @@ export function guard(client) {
   return mine;
 }
 
-/** env: extra environment for the server (e.g. a feature flag); the SDK passes only a safe subset by default */
+/** env: extra environment for the server (e.g. a feature flag). The SDK passes only a safe subset by default, so the
+ *  CHANDELIER_* variables (CHANDELIER_TRANSPORT, CHANDELIER_BRIDGE_START_MS, …) are passed on explicitly. */
 export async function connect(name, { env } = {}) {
   const client = new Client({ name, version: '0' });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), CHANDELIER_REPLY: 'full', ...(env || {}) } }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('CHANDELIER_'))), CHANDELIER_REPLY: 'full', ...(env || {}) } }));
   guard(client);
   let failures = 0;
   /** call a tool; check(value, raw) may throw or return false. Errors are expected only with expectError.

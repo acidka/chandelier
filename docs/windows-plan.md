@@ -122,7 +122,9 @@ and a macOS dependency removed. Can be done on macOS before any Windows work (st
   the real `Transport` — framing, escaping, a 200 KB script, HRESULT messages, crash and stuck-call respawn. Runs
   where `powershell.exe` exists (the `windows-latest` CI job), skipped on macOS.
 - **Slow machines:** `CHANDELIER_TEST_SLOW=<factor>` stretches the unit tests' time limits (the emulated x64 VM
-  uses 8); `CHANDELIER_BRIDGE_START_MS` raises the server's 15 s limit for the bridge's ready line.
+  uses 8) and, since 2026-12-12, the live suites' 60 s wait per call; `CHANDELIER_BRIDGE_START_MS` raises the
+  server's 15 s limit for the bridge's ready line. The live suites pass every `CHANDELIER_*` variable on to the
+  server they start (the MCP SDK passes only a safe subset by default, so before that these never reached it).
 - **Bridge start:** the C# helper (message filter, COM call) is compiled once into
   `%LOCALAPPDATA%\chandelier\bridge-<hash>.dll` and loaded from there afterwards (2026-11-23, emulated Windows 10
   x64 VM on Parallels 27.1: first start 136 s, cached 107 s; a bare `powershell.exe` alone takes 51 s there).
@@ -428,3 +430,25 @@ Same VM (Windows 11 Pro ARM64, Parallels, macOS), Illustrator 2027 31.0.0 native
 - **Since 0.6.0** Windows is covered only by CI (`windows-latest`, x64: unit tests and the fake-COM bridge test). The
   panel on Windows has been run only by ChiayenGu (Windows 11 x64, Illustrator 29.5.1: the 2026-12-10 resize check
   and the PR #1 / #4 work). The roadmap's Windows run (bug list V3) is still open.
+
+## 18. 0.8.9 pass (2026-12-12)
+
+Same VM (Windows 11 Pro ARM64, Parallels, macOS 27.2), Illustrator 2027 31.0.0 native ARM64, Node 26.13, `develop` at
+`546c81a` (0.8.9 + docs); OS bridge (the panel can't load here, § 17).
+
+- **Unit:** 477 of 479 pass in 169 s; the other two (`block1-1127` ramp hints, `scene-soft` petals) are image
+  tests that ran past their time limit on the VM (51 s, 16 s) and pass with `CHANDELIER_TEST_SLOW=4` (16/16).
+  `test:codex-bridge` passes.
+- **Live, all 16 suites pass:** `live`, `live-edit` (its undo check too: quirk C31 did not show), `live-print`,
+  `live-release`, `live-layout`, `live-finish`, `live-bugs-1127`, `live-look`, `live-trap`, `live-plates`,
+  `live-impose`, `live-print-products`, `live-production`, `live-scene`, `live-checks`, `verify-assumptions`.
+  macOS-only suites (`live-barcode` reads with Apple Vision, `live-print-checks`, `live-working-doc`,
+  `live-activate-mac`) and the restart suites were not run.
+- **What went wrong first, all on the test side:** Illustrator had run for 17 days in the suspended VM (restarted with
+  `status {restart}`); right after the VM resumed, the bridge's PowerShell needed more than its 15 s to start, and the
+  first call of five suites passed the test client's 60 s. `CHANDELIER_BRIDGE_START_MS` set in the shell never reached
+  the server (the MCP SDK's safe environment subset), so the live suites now pass `CHANDELIER_*` on and stretch the
+  client's wait by `CHANDELIER_TEST_SLOW` (§ 6). A run that times out leaves its document open, and the next suite's
+  guard then refuses to work (`live-checks` aborted on `live-release`): close such a leftover before re-running.
+- **Speed:** in the VM's slow mode (Parallels slows it while a Mac app is in front) a status call took ~0.9–1.9 s;
+  the suites ran 11–271 s each.

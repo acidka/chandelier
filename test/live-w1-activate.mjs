@@ -20,7 +20,7 @@ if (process.platform !== 'win32') { console.error('Windows only'); process.exit(
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(tmpdir(), 'aia-activate-'));
 const client = new Client({ name: 'aia-activate', version: '0' });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), CHANDELIER_REPLY: 'full' } }));
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('CHANDELIER_'))), CHANDELIER_REPLY: 'full' } }));
 guard(client); // abort if a document this test didn't create becomes active
 
 let failures = 0;

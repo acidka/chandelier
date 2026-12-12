@@ -14,7 +14,7 @@ import { decodePng } from '../dist/image.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const c = new Client({ name: 'live-layout', version: '0' });
-await c.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), CHANDELIER_REPLY: 'full' } }));
+await c.connect(new StdioClientTransport({ command: process.execPath, args: [join(ROOT, 'dist/index.js')], stderr: 'inherit', env: { ...getDefaultEnvironment(), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('CHANDELIER_'))), CHANDELIER_REPLY: 'full' } }));
 guard(c); // abort if another document becomes active mid-run
 const call = async (name, args = {}) => {
   const r = await c.callTool({ name, arguments: args });
