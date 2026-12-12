@@ -249,7 +249,8 @@ Alle Versionen: [CHANGELOG](CHANGELOG.md); was als Nächstes kommt: [roadmap](do
 ## Mitwirkende
 
 Danke an [ChiayenGu](https://github.com/ChiayenGu) für das neue Panel-Design, Unterhaltungen, Bildanhänge, CJK-Eingabe, helles/dunkles Design,
-vereinfachtes Chinesisch und die Codex-Brücke ([#1](https://github.com/acidka/chandelier/pull/1)).
+vereinfachtes Chinesisch und die Codex-Brücke ([#1](https://github.com/acidka/chandelier/pull/1)) sowie dafür, dass das Panel Ziehen auf der Zeichenfläche und den
+Farbwähler nicht mehr stört, die Assistentenwahl im Status-Tab und den IME-Fokus unter Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
 ## Unterstützen
 

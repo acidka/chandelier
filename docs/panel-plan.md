@@ -152,7 +152,8 @@ leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --unins
 
 ### Codex bridge
 
-Contributed by [ChiayenGu](https://github.com/ChiayenGu) in PR #1 (2026-12-10), with the panel changes above.
+Contributed by [ChiayenGu](https://github.com/ChiayenGu) in PR #1 (2026-12-10), with the panel changes above; the
+assistant choice in Status and starting the bridge from the panel in PR #4 (2026-12-12).
 
 The Status tab detects local Codex and Claude Code installations and remembers the assistant you select. Explicitly
 selecting an assistant sends new chat messages to its most recently connected handler. Automatic keeps the existing

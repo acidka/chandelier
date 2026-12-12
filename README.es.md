@@ -248,7 +248,8 @@ inglés): [docs](docs/README.md).
 ## Colaboradores
 
 Gracias a [ChiayenGu](https://github.com/ChiayenGu) por el nuevo diseño del panel, las conversaciones, los adjuntos de imagen, la entrada CJK, el tema
-claro/oscuro, el chino simplificado y el puente a Codex ([#1](https://github.com/acidka/chandelier/pull/1)).
+claro/oscuro, el chino simplificado y el puente a Codex ([#1](https://github.com/acidka/chandelier/pull/1)), y por que el panel ya no interrumpa los arrastres en el
+lienzo ni el selector de color, la elección de asistente en Estado y el foco del IME en Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
 ## Apoyo
 

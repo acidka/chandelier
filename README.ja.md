@@ -236,7 +236,8 @@ Illustrator が必要です。
 <a id="support"></a>
 ## コントリビューター
 
-パネルの新デザイン、セッション、画像の添付、CJK 入力、ライト／ダークのスキン、簡体字中国語、Codex ブリッジ（[#1](https://github.com/acidka/chandelier/pull/1)）を
+パネルの新デザイン、セッション、画像の添付、CJK 入力、ライト／ダークのスキン、簡体字中国語、Codex ブリッジ（[#1](https://github.com/acidka/chandelier/pull/1)）、
+キャンバスでのドラッグやカラーピッカーを妨げないパネル、「状態」タブでのアシスタント選択、Windows の IME フォーカス（[#4](https://github.com/acidka/chandelier/pull/4)）を
 提供してくれた [ChiayenGu](https://github.com/ChiayenGu) に感謝します。
 
 ## サポート

@@ -22,6 +22,8 @@ _None._
 | V2 | 2026-11-24 | Windows, modal dialogs (W1) | What a modal dialog (e.g. from `menu_command`) does to the bridge on Windows | Needs the owner at the VM ([roadmap W1](roadmap.md)) |
 | V3 | 2026-11-24 | Panel on x64 Windows | Not tested (no x64 machine) | A test on an x64 Windows machine |
 | V4 | 2026-11-24 | Panel hidden | Whether events and chat keep working while the panel is hidden | Owner check ([panel plan](panel-plan.md)) |
+| V5 | 2026-12-12 | Panel snapshots during drags (PR #4) | Live: a canvas drag with sharing on, the Windows color picker preview, the macOS helper (`mouse-mac.js`) | Drag and pick colours in Illustrator with the panel open, on macOS and Windows |
+| V6 | 2026-12-12 | Panel assistant choice (PR #4) | Live: routing between signed-in Codex and Claude Code; a Chinese IME candidate after Alt+Tab on Windows | Owner check with both assistants signed in; V3 machine for the IME |
 
 ## Fixed
 

@@ -221,7 +221,7 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 <a id="support"></a>
 ## 贡献者
 
-感谢 [ChiayenGu](https://github.com/ChiayenGu) 带来的面板新设计、会话、图片附件、中日韩输入、明暗主题、简体中文和 Codex 桥接（[#1](https://github.com/acidka/chandelier/pull/1)）。
+感谢 [ChiayenGu](https://github.com/ChiayenGu) 带来的面板新设计、会话、图片附件、中日韩输入、明暗主题、简体中文和 Codex 桥接（[#1](https://github.com/acidka/chandelier/pull/1)），以及让面板不再打断画布拖动和取色器、在状态页选择助手、Windows 输入法焦点（[#4](https://github.com/acidka/chandelier/pull/4)）。
 
 ## 支持
 

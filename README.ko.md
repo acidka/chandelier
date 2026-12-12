@@ -231,7 +231,8 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="support"></a>
 ## 기여자
 
-패널 새 디자인, 대화 세션, 이미지 첨부, CJK 입력, 라이트/다크 스킨, 중국어 간체, Codex 브리지([#1](https://github.com/acidka/chandelier/pull/1))를 만들어 준
+패널 새 디자인, 대화 세션, 이미지 첨부, CJK 입력, 라이트/다크 스킨, 중국어 간체, Codex 브리지([#1](https://github.com/acidka/chandelier/pull/1)),
+캔버스 드래그와 색상 피커를 방해하지 않는 패널, 상태 탭의 어시스턴트 선택, Windows IME 포커스([#4](https://github.com/acidka/chandelier/pull/4))를 만들어 준
 [ChiayenGu](https://github.com/ChiayenGu)에게 감사드립니다.
 
 ## 후원

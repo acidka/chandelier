@@ -340,7 +340,8 @@ Rules for contributors and coding agents: [AGENTS.md](AGENTS.md).
 ## Contributors
 
 Thanks to [ChiayenGu](https://github.com/ChiayenGu) for the panel redesign, sessions, image attachments, CJK input, light/dark skin,
-Simplified Chinese and the Codex bridge ([#1](https://github.com/acidka/chandelier/pull/1)).
+Simplified Chinese and the Codex bridge ([#1](https://github.com/acidka/chandelier/pull/1)), and for keeping the panel out of canvas drags and the color picker,
+the assistant choice in Status and Windows IME focus ([#4](https://github.com/acidka/chandelier/pull/4)).
 
 ## Support
 

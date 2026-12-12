@@ -254,7 +254,8 @@ anglais) : [docs](docs/README.md).
 ## Contributeurs
 
 Merci à [ChiayenGu](https://github.com/ChiayenGu) pour la refonte du panneau, les conversations, les images jointes, la saisie CJK, le thème
-clair/sombre, le chinois simplifié et le pont vers Codex ([#1](https://github.com/acidka/chandelier/pull/1)).
+clair/sombre, le chinois simplifié et le pont vers Codex ([#1](https://github.com/acidka/chandelier/pull/1)), ainsi que pour un panneau qui n’interrompt plus les
+glissements sur le plan de travail ni le sélecteur de couleurs, le choix de l’assistant dans État et le focus IME sous Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
 ## Soutenir
 

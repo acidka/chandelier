@@ -247,7 +247,8 @@ inglês): [docs](docs/README.md).
 ## Colaboradores
 
 Obrigado a [ChiayenGu](https://github.com/ChiayenGu) pelo novo visual do painel, conversas, anexos de imagem, entrada CJK, tema claro/escuro, chinês
-simplificado e a ponte para o Codex ([#1](https://github.com/acidka/chandelier/pull/1)).
+simplificado e a ponte para o Codex ([#1](https://github.com/acidka/chandelier/pull/1)), e por o painel não interromper mais arrastes na prancheta nem o seletor de
+cores, a escolha do assistente em Status e o foco do IME no Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
 ## Apoio
 
