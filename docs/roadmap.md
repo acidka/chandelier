@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-09 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2026-12-11 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
 Current release: **0.8.5** (2026-12-05). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
@@ -291,8 +291,17 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
   `chandelier-mcp`); 0.7.0 published through it; in the release order in AGENTS.md
 - [ ] ⏳ Windows W1: what a modal dialog (e.g. from `menu_command`) does to the bridge — needs the owner at the VM
   ([windows-plan § 12](windows-plan.md), bug list V2)
-- [ ] ⏳ Panel: a test on x64 Windows (V3), the hidden-panel check (V4, owner), a signed ZXP (needs Adobe's
-  ZXPSignCmd and a certificate) — [panel plan](panel-plan.md)
+- [ ] ⏳ Run the tests on Windows (owner, 2026-12-11): on Windows 11 x64 + Illustrator 29.5 (the machine of the
+  2026-12-10 resize check), the current release from a clean checkout — `npm test`, `npm run test:codex-bridge`,
+  `npm run test:live` with the OS bridge and again with `CHANDELIER_TRANSPORT=panel`; results in
+  [windows-plan](windows-plan.md) and the CHANGELOG. Closes V3 (panel on x64 Windows) in [bugs.md](bugs.md)
+- [ ] ⏳ Take the Chandelier panel out of experimental (owner, 2026-12-11). Exit: the Windows run above is green
+  through the panel (V3), the hidden-panel check (V4, owner), and a decision on signing — a signed ZXP (needs
+  Adobe's ZXPSignCmd and a certificate) or the unsigned `install-panel` with `PlayerDebugMode` kept as the supported
+  install. Then drop "experimental" from the README and its eight translations (section title and anchor
+  `#chandelier-panel-experimental` too) and from the panel plan's status, and note it in the CHANGELOG; the MCP
+  capability `experimental: {'claude/channel'}` in `src/server.ts` is protocol, not a label, and stays —
+  [panel plan](panel-plan.md)
 - [ ] ⏳ `CHANDELIER_APP` on a machine with two Illustrator versions installed at once (checked against one install
   per platform)
 - [ ] 🧊 macOS bridge: a pre-compiled AppleScript handler (~1 ms per call) — not needed while the MCP round trip is
