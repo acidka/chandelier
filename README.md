@@ -246,6 +246,8 @@ x64 Illustrator (Illustrator on Windows ARM loads only Adobe's own panels).
   the panel wakes an idle session; no need to ask the agent to listen first.
 - **Codex** — with Codex CLI installed, choose Codex in the panel’s Status tab to start the local bridge. Panel messages
   start a Codex run with the current selection and any attached image. [Codex bridge setup](docs/panel-plan.md#codex-bridge).
+- **Other agents** — any MCP client can answer panel messages: a loop over the `events` tool, with examples in
+  JavaScript and Python. [Writing your own panel bridge](docs/panel-bridge.md).
 
 **Set up** (Claude Code):
 
@@ -300,6 +302,7 @@ Earlier releases and the dated log of changes: [CHANGELOG](CHANGELOG.md). What's
 | [Roadmap](docs/roadmap.md) | What's open and next; finished phases and milestones |
 | [Changelog](CHANGELOG.md) | Every release and the dated log of changes |
 | [Panel plan](docs/panel-plan.md) | The Chandelier panel: design, protocol, live trials, limits |
+| [Panel bridge](docs/panel-bridge.md) | Answering panel messages from your own agent: the `events` contract, JS and Python examples |
 | [Benchmarks](docs/research/benchmarks.md) | Every measurement, method and run |
 | [Illustrator quirks](docs/research/illustrator-quirks.md) | Known Illustrator failures and how Chandelier handles them |
 | [All docs](docs/README.md) | The full index |

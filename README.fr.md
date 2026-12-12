@@ -217,6 +217,7 @@ Windows, il faut Illustrator x64.
   dans le panneau.
 - **Images jointes** — cliquez sur le bouton d’image ou collez une capture d’écran dans le champ de message. Vous pouvez la vérifier avant l’envoi et la retrouver dans l’historique.
 - **Codex** — installez Codex CLI puis sélectionnez Codex dans l’onglet État du panneau pour démarrer le pont local. Chaque message du panneau lance une tâche Codex avec la sélection active et l’image jointe. [Configuration](docs/panel-plan.md#codex-bridge).
+- **Autres agents** — tout client MCP peut répondre aux messages du panneau par une boucle sur l’outil `events` ; exemples en JavaScript et Python. [Votre propre pont vers le panneau](docs/panel-bridge.md).
 - **Conversations / langue** — démarrez une autre conversation avec `+` ou reprenez-en une dans **Sessions**. Le panneau parle les neuf langues de ce README : par défaut celle d’Illustrator, à changer dans **État**.
 - **Événements** — l'agent voit ce que vous sélectionnez, quel document est au premier plan et quand vous enregistrez,
   et peut vous attendre.

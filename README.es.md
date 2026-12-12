@@ -213,6 +213,7 @@ Windows necesita Illustrator x64.
   agente recibe los identificadores de los objetos con tu mensaje y cambia exactamente esos. Responde en el panel.
 - **Imágenes adjuntas** — pulsa el botón de imagen o pega una captura en el cuadro de mensaje. Puedes verla antes de enviarla y volver a verla en el historial.
 - **Codex** — instala Codex CLI y selecciona Codex en la pestaña Estado del panel para iniciar el puente local. Cada mensaje del panel inicia una tarea de Codex con la selección actual y la imagen adjunta. [Configuración](docs/panel-plan.md#codex-bridge).
+- **Otros agentes** — cualquier cliente MCP puede responder los mensajes del panel con un bucle sobre la herramienta `events`; ejemplos en JavaScript y Python. [Tu propio puente al panel](docs/panel-bridge.md).
 - **Conversaciones / idioma** — inicia otra conversación con `+` o retoma una anterior en **Historial**. El panel está en los nueve idiomas de este README: por defecto el de Illustrator; se cambia en **Estado**.
 - **Eventos** — el agente ve lo que seleccionas, qué documento está delante y cuándo guardas, y puede esperarte.
 - **Despertar** — con los [channels](https://code.claude.com/docs/en/channels) de Claude Code, un mensaje en el panel

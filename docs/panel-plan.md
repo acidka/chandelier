@@ -193,6 +193,11 @@ or update the sign-in shortcut. To start immediately in the background, run
 `npm run test:codex-bridge` exercises the built CLI with a fake panel and Codex process. It covers reply routing,
 queued requests, image-only input, profile isolation, and duplicate start protection.
 
+### Other agents
+
+Any other MCP client answers panel messages by looping over `events` on one long-lived panel-mode server:
+[panel-bridge.md](panel-bridge.md) (contract, JavaScript and Python examples, push through `CHANDELIER_CHANNEL=1`).
+
 ## 5. Steps
 
 | Step | What | Status |

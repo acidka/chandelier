@@ -27,6 +27,7 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 | [bugs.md](bugs.md) | Known bugs and unverified parts, with workarounds and fix ideas |
 | [recreate-testing.md](recreate-testing.md) | Testing the recreate guide with fresh subagents: reference artboard first, one artboard per test, prompt template, evaluation |
 | [windows-plan.md](windows-plan.md) | The Windows version (shipped in 0.2): bridge options, COM details, steps W0–W8, risks, decisions, VM setup |
+| [panel-bridge.md](panel-bridge.md) | Answering panel messages from any other agent: the `events` loop, message fields, `say`/`chat_key`, push, JS and Python examples |
 | [panel-plan.md](panel-plan.md) | The Chandelier panel (CEP, experimental since 0.5): chat, selection events, channel wake-up; design, protocol, live trials (P1–P5), limits |
 | [logo-plan.md](logo-plan.md) | How the logo and GitHub hero were designed through Chandelier (done 2026-11-22), and what that job found |
 
