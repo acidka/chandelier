@@ -2,8 +2,8 @@
 
 Status: **experimental, shipped in 0.5** (2026-11-24) and in every release since — live-tested in Illustrator 29.1 on
 macOS (live suite, pairing trial, fresh agent 3/3, channel wake-up); opt-in (`CHANDELIER_TRANSPORT=panel`), the
-default transport is unchanged. Install: `npx chandelier-mcp install-panel`. Open: x64 Windows test, hidden-panel
-check ([roadmap](roadmap.md#platforms-and-panel)). Signing: decided 2026-12-12 (owner) — the panel stays unsigned;
+default transport is unchanged. Install: `npx chandelier-mcp install-panel`. Open: x64 Windows test
+([roadmap](roadmap.md#platforms-and-panel)). Hidden panel (V4) passed 2026-12-12: see § 3. Signing: decided 2026-12-12 (owner) — the panel stays unsigned;
 `install-panel` with `PlayerDebugMode` is the supported install, no ZXP.
 
 ## 1. Why
@@ -102,6 +102,11 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
   CEP builds that support `content-visibility` skip layout of older offscreen messages while keeping the chat tail ready.
   The root paints an opaque host-themed background; the connection indicator lives in Status, secondary hints are
   tooltips, and empty chat uses one line.
+- **Hidden panel (V4, 2026-12-12, macOS, Illustrator 29.1, Node 22.23, panel 0.8.9):** with the panel collapsed or
+  behind another tab in its group, scripts still ran through it (create_shape, selection: ~30 ms), the designer's
+  hand selections and the agent's own changes (`after_agent`) still arrived as events within a snapshot tick, and
+  `events {say}` was accepted and shown in the chat when the panel was opened again; the designer's reply then
+  reached `events {types: ["message"]}`. A hidden CEP panel keeps running; only typing needs it shown.
 - **Resize check (2026-12-10, Windows 11 x64, Illustrator 29.5.1, CEP 12.1, Node 26.13.1):** 50 viewport size
   changes with 100 synthetic messages showed 792 → 253 ms aggregate renderer layout, with 11 → 0 snapshot calls.
   This exercises the CEP renderer; it does not measure the native window's presentation during a drag.

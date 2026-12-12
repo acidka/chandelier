@@ -415,3 +415,4 @@ One row per change, oldest first, kept since the project started (2026-11-22). N
 | 2026-12-12 | Release 0.8.9: manifests, README status (last five releases) and translations, release row |
 | 2026-12-12 | Roadmap header: current release 0.8.9 |
 | 2026-12-12 | Owner decision: the panel stays unsigned (`install-panel` with `PlayerDebugMode` is the supported install, no ZXP); roadmap exit conditions and panel plan updated |
+| 2026-12-12 | Panel hidden-panel check (V4) passed on macOS, Illustrator 29.1: scripts, selection events and `say` keep working while the panel is collapsed or behind another tab; removed from the bugs to verify; panel plan and roadmap |

@@ -296,7 +296,7 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
   `npm run test:live` with the OS bridge and again with `CHANDELIER_TRANSPORT=panel`; results in
   [windows-plan](windows-plan.md) and the CHANGELOG. Closes V3 (panel on x64 Windows) in [bugs.md](bugs.md)
 - [ ] ⏳ Take the Chandelier panel out of experimental (owner, 2026-12-11). Exit: the Windows run above is green
-  through the panel (V3) and the hidden-panel check (V4, owner). Signing decided (owner, 2026-12-12): unsigned —
+  through the panel (V3); the hidden-panel check (V4) passed 2026-12-12. Signing decided (owner, 2026-12-12): unsigned —
   `install-panel` with `PlayerDebugMode` stays the supported install, no ZXP. Then drop "experimental" from the README and its eight translations (section title and anchor
   `#chandelier-panel-experimental` too) and from the panel plan's status, and note it in the CHANGELOG; the MCP
   capability `experimental: {'claude/channel'}` in `src/server.ts` is protocol, not a label, and stays —
