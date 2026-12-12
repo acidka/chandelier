@@ -226,7 +226,7 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 | Panel mode only | `events` — what you select and write in the [panel](#chandelier-panel-experimental); answers in the panel |
 
 Coordinates in every tool: `[x, y, w, h]` from the artboard's top-left, y down, in the session's units (pt, mm, in
-or px). Full catalogue: [plan § 6](docs/plan.md#6-tool-catalogue); how agents should use them:
+or px). Full catalogue: [plan § 6](docs/plan.md#6-tool-catalogue); parameters, replies and request/response examples of every tool: [API reference](docs/api/README.md); how agents should use them:
 [agent guide](docs/agent-guide.md).
 
 ## Chandelier panel (experimental)
@@ -298,6 +298,7 @@ Earlier releases and the dated log of changes: [CHANGELOG](CHANGELOG.md). What's
 | | |
 |---|---|
 | [Agent guide](docs/agent-guide.md) | How an agent should build, check and export with Chandelier |
+| [API reference](docs/api/README.md) | Every tool: parameters, replies, errors, request/response examples |
 | [Plan](docs/plan.md) | Goals, architecture, decisions with pros and cons, tool catalogue, risks |
 | [Roadmap](docs/roadmap.md) | What's open and next; finished phases and milestones |
 | [Changelog](CHANGELOG.md) | Every release and the dated log of changes |

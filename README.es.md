@@ -200,7 +200,7 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 | Solo en modo panel | `events` — lo que seleccionas y escribes en el [panel](#chandelier-panel-experimental); respuestas en el panel |
 
 Coordenadas en todas las herramientas: `[x, y, w, h]` desde la esquina superior izquierda de la mesa de trabajo, y
-hacia abajo, en las unidades de la sesión (pt, mm, in o px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue);
+hacia abajo, en las unidades de la sesión (pt, mm, in o px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue); parámetros, respuestas y ejemplos de petición/respuesta de cada herramienta: [API reference](docs/api/README.md);
 cómo deben usarlas los agentes: [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>

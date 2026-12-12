@@ -196,7 +196,7 @@ Chandelier є в офіційному [MCP Registry](https://registry.modelconte
 | Лише в режимі панелі | `events` — що ви виділяєте й пишете в [панелі](#chandelier-panel-experimental); відповіді в панелі |
 
 Координати в усіх інструментах: `[x, y, w, h]` від верхнього лівого кута монтажної області, y вниз, в одиницях сесії
-(pt, mm, in або px). Повний каталог: [plan § 6](docs/plan.md#6-tool-catalogue); як агентам ними користуватися:
+(pt, mm, in або px). Повний каталог: [plan § 6](docs/plan.md#6-tool-catalogue); параметри, відповіді й приклади запитів для кожного інструмента: [API reference](docs/api/README.md); як агентам ними користуватися:
 [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>

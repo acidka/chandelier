@@ -1,0 +1,3076 @@
+{
+  "captured": "2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8",
+  "examples": [
+    {
+      "tool": "status",
+      "title": "Illustrator and server state",
+      "arguments": {},
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "running": true,
+            "version": "29.1.0",
+            "locale": "ru_RU",
+            "documents": [],
+            "mrap": {
+              "retried": 0,
+              "failed": 0
+            },
+            "last_call": {
+              "call": 80,
+              "cmd": "documents",
+              "finished": true,
+              "started": 1797074509799,
+              "ok": true,
+              "ms": 231,
+              "created": [],
+              "doc": null
+            },
+            "settings": {
+              "units": "pt",
+              "origin": "artboard",
+              "artboard": null,
+              "activate": false,
+              "reply": "brief",
+              "timeout": 300
+            },
+            "latency_ms": 139.9,
+            "runtime": "fd826b5e87",
+            "runtime_loads": 0,
+            "bridge_spawns": 1,
+            "server": "0.8.8",
+            "session": {
+              "hours": 0.5,
+              "calls": 469
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "status",
+      "title": "A section of the Illustrator skill (no Illustrator needed)",
+      "arguments": {
+        "guide": "print"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "# Print products: requirements and set-up\n\nCommon print-shop specs for each product, and how to set one up in two calls. These are sensible defaults; **the\nprinter's own spec sheet always wins** — when the user names a printer or gives a spec, use its numbers (pass them to\nthe recipe as `w`, `h`, `bleed`, `safe`, `pages`, panel widths…).\n\n## Set-up in two calls\n\n1. `documents new` at the trim size with the product's bleed, CMYK, units mm:\n   `{width: 85, height: 55, units: \"mm\", color: \"cmyk\", bleed: 3, title}` (one artboard is enough).\n2. `run_script {recipe: \"print-product\", args: [{product: \"business-card-eu\"}]}` — it lays out and names the\n   artboards (front/back, pages, outside/inside, months), draws the non-printing, locked layer **Print guides**\n   (safe area, bleed, folds, spine, wire-o zone, hanger, grommets, hidden zones), a **CutContour** die line for\n   stickers and labels, and leaves the **Artwork** layer active. It returns the specs (trim, bleed, safe, ppi, export).\n   `{product: \"list\"}` names every product.\n\nBuild the design on Artwork: backgrounds to the bleed line, text and logos inside the safe area. Finish with\n`preview {preflight: true}` and `documents save {export: [{format: \"pdf\", preset: \"[PDF/X-4:2008]\", path}]}`.\n\n## Requirements for every product\n\n- **Colour:** CMYK document; global process swatches; spot colours only when the job is printed with them. Rich black\n  for large areas `cmyk(60,40,40,100)`; small text and thin lines 100 K only. Total in… [12542 more chars]"
+        }
+      ]
+    },
+    {
+      "tool": "configure",
+      "title": "Session settings",
+      "arguments": {
+        "units": "pt",
+        "reply": "brief"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "units": "pt",
+            "origin": "artboard",
+            "artboard": null,
+            "timeout": 300,
+            "activate": false,
+            "reply": "brief"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "documents",
+      "title": "A new document with two artboards and a bleed",
+      "arguments": {
+        "action": "new",
+        "title": "API examples",
+        "width": 400,
+        "height": 300,
+        "units": "pt",
+        "artboards": 2,
+        "spacing": 40,
+        "bleed": 9,
+        "artboard_names": [
+          "Front",
+          "Back"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "API examples",
+            "colorSpace": "CMYK",
+            "artboards": [
+              {
+                "i": 0,
+                "name": "Front",
+                "rect": [
+                  0,
+                  0,
+                  400,
+                  300
+                ]
+              },
+              {
+                "i": 1,
+                "name": "Back",
+                "rect": [
+                  440,
+                  0,
+                  400,
+                  300
+                ]
+              }
+            ],
+            "bleed": 9
+          }
+        }
+      ]
+    },
+    {
+      "tool": "documents",
+      "title": "Open documents",
+      "arguments": {
+        "action": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": [
+            {
+              "name": "API examples",
+              "saved": false,
+              "active": true,
+              "path": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tool": "swatches",
+      "title": "Add a global swatch",
+      "arguments": {
+        "action": "add",
+        "name": "Brand",
+        "color": "cmyk(100,60,0,10)"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "Brand",
+            "kind": "global",
+            "color": "cmyk(100,60,0,10)"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "swatches",
+      "title": "A gradient swatch",
+      "arguments": {
+        "action": "add",
+        "kind": "gradient",
+        "name": "Sky",
+        "type": "linear",
+        "stops": [
+          {
+            "color": "swatch:Brand",
+            "at": 0
+          },
+          {
+            "color": "#ffffff",
+            "at": 100
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "Sky",
+            "kind": "gradient",
+            "type": "linear",
+            "stops": [
+              {
+                "color": "swatch:Brand",
+                "at": 0
+              },
+              {
+                "color": "cmyk(0,0,0,0)",
+                "at": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "swatches",
+      "title": "List the global swatches",
+      "arguments": {
+        "action": "list",
+        "kind": "global"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "swatches": [
+              {
+                "name": "Brand",
+                "kind": "global",
+                "color": "cmyk(100,60,0,10)"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "styles",
+      "title": "Create a paragraph style",
+      "arguments": {
+        "action": "create",
+        "name": "Headline",
+        "font": "Arial Bold",
+        "size": 24,
+        "fill": "swatch:Brand"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "kind": "paragraph",
+            "name": "Headline",
+            "spec": {
+              "font": "Arial Bold",
+              "size": 24,
+              "fill": "swatch:Brand"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "styles",
+      "title": "List paragraph styles",
+      "arguments": {
+        "action": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "paragraph": [
+              {
+                "name": "[Стандартный стиль абзацев]"
+              },
+              {
+                "name": "Headline",
+                "spec": {
+                  "font": "Arial Bold",
+                  "size": 24,
+                  "fill": "swatch:Brand"
+                }
+              }
+            ],
+            "character": [
+              {
+                "name": "[Стандартный стиль символов]"
+              }
+            ],
+            "graphic": [
+              {
+                "name": "[По умолчанию]"
+              },
+              {
+                "name": "Тень"
+              },
+              {
+                "name": "Скругленные углы 2 pt."
+              },
+              "… 5 more"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "create_shape",
+      "title": "A filled rectangle",
+      "arguments": {
+        "shape": "rect",
+        "x": 20,
+        "y": 20,
+        "w": 160,
+        "h": 100,
+        "fill": "swatch:Brand",
+        "stroke": "none",
+        "name": "Card"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "693",
+                "box": [
+                  20,
+                  20,
+                  160,
+                  100
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_shape",
+      "title": "Several shapes in one call (items)",
+      "arguments": {
+        "stroke": "none",
+        "items": [
+          {
+            "shape": "ellipse",
+            "x": 200,
+            "y": 20,
+            "w": 60,
+            "h": 60,
+            "fill": "#d9822b",
+            "name": "Dot A"
+          },
+          {
+            "shape": "ellipse",
+            "x": 230,
+            "y": 20,
+            "w": 60,
+            "h": 60,
+            "fill": "#d9822b",
+            "name": "Dot B"
+          },
+          {
+            "shape": "star",
+            "x": 310,
+            "y": 20,
+            "w": 70,
+            "h": 70,
+            "points": 5,
+            "inner": 0.45,
+            "fill": "gradient:Sky@90",
+            "name": "Star"
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 3,
+            "items": [
+              {
+                "uuid": "694",
+                "box": [
+                  200,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "695",
+                "box": [
+                  230,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "696",
+                "box": [
+                  311.71,
+                  20,
+                  66.57,
+                  63.32
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_shape",
+      "title": "A dashed line",
+      "arguments": {
+        "shape": "line",
+        "x1": 20,
+        "y1": 140,
+        "x2": 380,
+        "y2": 140,
+        "stroke": "gray(60)",
+        "stroke_width": 1,
+        "dash": [
+          4,
+          2
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "697",
+                "box": [
+                  20,
+                  139.5,
+                  360,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_path",
+      "title": "An open path from points with Bézier handles",
+      "arguments": {
+        "points": [
+          [
+            20,
+            200
+          ],
+          {
+            "a": [
+              120,
+              170
+            ],
+            "in": [
+              80,
+              170
+            ],
+            "out": [
+              160,
+              170
+            ]
+          },
+          [
+            220,
+            200
+          ]
+        ],
+        "stroke": "#d9822b",
+        "stroke_width": 3,
+        "name": "Wave"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "698",
+                "box": [
+                  19.33,
+                  168.5,
+                  201.34,
+                  32.84
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_path",
+      "title": "A compound path from SVG path data",
+      "arguments": {
+        "d": "M0 0 H40 V40 H0 Z M10 10 V30 H30 V10 Z",
+        "x": 240,
+        "y": 160,
+        "fill": "swatch:Brand",
+        "name": "Frame"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "699",
+                "box": [
+                  240,
+                  160,
+                  40,
+                  40
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_text",
+      "title": "Point text with a paragraph style",
+      "arguments": {
+        "text": "Hello, Illustrator",
+        "x": 20,
+        "y": 260,
+        "paragraph_style": "Headline",
+        "name": "Title"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "702",
+                "box": [
+                  20,
+                  239.41,
+                  183,
+                  29.63
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_text",
+      "title": "Area text",
+      "arguments": {
+        "kind": "area",
+        "text": "Area text wraps inside its frame and reports overset text when it does not fit.",
+        "x": 240,
+        "y": 210,
+        "w": 140,
+        "h": 60,
+        "font": "Arial",
+        "size": 10
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "704",
+                "box": [
+                  239.98,
+                  208.58,
+                  142.31,
+                  61.42
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_text",
+      "title": "A small table with grid",
+      "note": "Put on the second artboard with batch, or move it later; here it lands on the reference artboard.",
+      "arguments": {
+        "font": "Arial",
+        "size": 9,
+        "grid": {
+          "x": 20,
+          "y": 40,
+          "cols": 3,
+          "dx": 50,
+          "dy": 14,
+          "cells": [
+            "Mo",
+            "Tu",
+            "We",
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        "layer": "Table"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 6,
+            "items": [
+              {
+                "uuid": "706",
+                "box": [
+                  20,
+                  32.28,
+                  12.5,
+                  10.65
+                ]
+              },
+              {
+                "uuid": "707",
+                "box": [
+                  70,
+                  32.28,
+                  10.17,
+                  10.65
+                ]
+              },
+              {
+                "uuid": "708",
+                "box": [
+                  120,
+                  32.28,
+                  13.34,
+                  10.65
+                ]
+              },
+              "… 3 more"
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "edit_text",
+      "title": "Colour one word",
+      "arguments": {
+        "refs": "702",
+        "ranges": [
+          {
+            "match": "Illustrator",
+            "fill": "#d9822b"
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "702",
+                "box": [
+                  20,
+                  239.41,
+                  183,
+                  29.63
+                ]
+              }
+            ],
+            "edits": 1
+          }
+        }
+      ]
+    },
+    {
+      "tool": "edit_text",
+      "title": "Find and replace in the whole document",
+      "arguments": {
+        "replace": {
+          "find": "Hello",
+          "with": "Hi"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "702",
+                "box": [
+                  20,
+                  239.41,
+                  148.33,
+                  29.63
+                ]
+              }
+            ],
+            "edits": 1
+          }
+        }
+      ]
+    },
+    {
+      "tool": "find_items",
+      "title": "Find text frames",
+      "arguments": {
+        "type": "text",
+        "fields": [
+          "uuid",
+          "name",
+          "text",
+          "font",
+          "size"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 8,
+            "by_type": {
+              "text": 8
+            },
+            "items": [
+              {
+                "uuid": "711",
+                "text": "3",
+                "font": "ArialMT",
+                "size": 9
+              },
+              {
+                "uuid": "710",
+                "text": "2",
+                "font": "ArialMT",
+                "size": 9
+              },
+              {
+                "uuid": "709",
+                "text": "1",
+                "font": "ArialMT",
+                "size": 9
+              },
+              "… 5 more"
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "find_items",
+      "title": "Count items by type",
+      "arguments": {
+        "count_only": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 15,
+            "by_type": {
+              "text": 8,
+              "compound": 1,
+              "path": 6
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "get_items",
+      "title": "Detail of a path, with points",
+      "arguments": {
+        "refs": "698",
+        "points": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "698",
+                "type": "path",
+                "name": "Wave",
+                "box": [
+                  19.33,
+                  168.5,
+                  201.34,
+                  32.84
+                ],
+                "geo": [
+                  20,
+                  170,
+                  200,
+                  30
+                ],
+                "path": [
+                  [
+                    20,
+                    200
+                  ],
+                  {
+                    "a": [
+                      120,
+                      170
+                    ],
+                    "in": [
+                      80,
+                      170
+                    ],
+                    "out": [
+                      160,
+                      170
+                    ]
+                  },
+                  [
+                    220,
+                    200
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "get_items",
+      "title": "Chosen fields of several items",
+      "arguments": {
+        "refs": [
+          "693",
+          "702"
+        ],
+        "fields": [
+          "uuid",
+          "type",
+          "name",
+          "box",
+          "fill",
+          "contents"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "693",
+                "type": "path",
+                "name": "Card",
+                "box": [
+                  20,
+                  20,
+                  160,
+                  100
+                ],
+                "fill": "swatch:Brand"
+              },
+              {
+                "uuid": "702",
+                "type": "text",
+                "name": "Title",
+                "box": [
+                  20,
+                  239.41,
+                  148.33,
+                  29.63
+                ],
+                "contents": "Hi, Illustrator"
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "get_tree",
+      "title": "Outline of the document",
+      "arguments": {
+        "depth": 2,
+        "limit": 5
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "tree": [
+              {
+                "layer": "Table",
+                "count": 6,
+                "children": [
+                  {
+                    "type": "text",
+                    "uuid": "711",
+                    "text": "3"
+                  },
+                  {
+                    "type": "text",
+                    "uuid": "710",
+                    "text": "2"
+                  },
+                  {
+                    "type": "text",
+                    "uuid": "709",
+                    "text": "1"
+                  },
+                  "… 3 more"
+                ]
+              },
+              {
+                "layer": "Слой 1",
+                "count": 9,
+                "children": [
+                  {
+                    "type": "text",
+                    "uuid": "704",
+                    "text": "Area text wraps inside its fra..."
+                  },
+                  {
+                    "type": "text",
+                    "uuid": "702",
+                    "name": "Title",
+                    "text": "Hi, Illustrator"
+                  },
+                  {
+                    "type": "compound",
+                    "uuid": "699",
+                    "name": "Frame",
+                    "count": 2
+                  },
+                  "… 3 more"
+                ]
+              }
+            ],
+            "note": "Partial outline (limit 5 per container, max_nodes 300): use root, depth or find_items to look deeper."
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "document_info",
+      "title": "Summary of the active document",
+      "arguments": {},
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "API examples",
+            "colorSpace": "CMYK",
+            "units": "pt",
+            "bleed": {
+              "left": 9,
+              "top": 9,
+              "right": 9,
+              "bottom": 9,
+              "source": "xmp"
+            },
+            "artboardCount": 2,
+            "counts": {
+              "all": 15,
+              "text": 8,
+              "compound": 1,
+              "path": 6
+            },
+            "issues": {
+              "unnamedText": 7,
+              "unstyledText": 7
+            },
+            "issueItems": {
+              "unnamedText": [
+                {
+                  "uuid": "711",
+                  "text": "3"
+                },
+                {
+                  "uuid": "710",
+                  "text": "2"
+                },
+                {
+                  "uuid": "709",
+                  "text": "1"
+                }
+              ],
+              "unstyledText": [
+                {
+                  "uuid": "711",
+                  "text": "3"
+                },
+                {
+                  "uuid": "710",
+                  "text": "2"
+                },
+                {
+                  "uuid": "709",
+                  "text": "1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "document_info",
+      "title": "With artboards and swatches",
+      "arguments": {
+        "fields": [
+          "artboards",
+          "swatches"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "API examples",
+            "colorSpace": "CMYK",
+            "units": "pt",
+            "bleed": {
+              "left": 9,
+              "top": 9,
+              "right": 9,
+              "bottom": 9,
+              "source": "xmp"
+            },
+            "artboardCount": 2,
+            "counts": {
+              "all": 15,
+              "text": 8,
+              "compound": 1,
+              "path": 6
+            },
+            "issues": {
+              "unnamedText": 7,
+              "unstyledText": 7
+            },
+            "issueItems": {
+              "unnamedText": [
+                {
+                  "uuid": "711",
+                  "text": "3"
+                },
+                {
+                  "uuid": "710",
+                  "text": "2"
+                },
+                {
+                  "uuid": "709",
+                  "text": "1"
+                }
+              ],
+              "unstyledText": [
+                {
+                  "uuid": "711",
+                  "text": "3"
+                },
+                {
+                  "uuid": "710",
+                  "text": "2"
+                },
+                {
+                  "uuid": "709",
+                  "text": "1"
+                }
+              ]
+            },
+            "activeArtboard": 0,
+            "artboards": [
+              {
+                "i": 0,
+                "name": "Front",
+                "rect": [
+                  0,
+                  0,
+                  400,
+                  300
+                ]
+              },
+              {
+                "i": 1,
+                "name": "Back",
+                "rect": [
+                  440,
+                  0,
+                  400,
+                  300
+                ]
+              }
+            ],
+            "globalSwatches": [
+              "Brand = cmyk(100,60,0,10)"
+            ],
+            "spotColors": [],
+            "swatchCount": 67
+          }
+        }
+      ]
+    },
+    {
+      "tool": "selection",
+      "title": "Select items",
+      "arguments": {
+        "action": "set",
+        "refs": [
+          "694",
+          "695"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "695",
+                "type": "path",
+                "name": "Dot B",
+                "box": [
+                  230,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "694",
+                "type": "path",
+                "name": "Dot A",
+                "box": [
+                  200,
+                  20,
+                  60,
+                  60
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "selection",
+      "title": "Read the selection",
+      "arguments": {},
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "695",
+                "type": "path",
+                "name": "Dot B",
+                "box": [
+                  230,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "694",
+                "type": "path",
+                "name": "Dot A",
+                "box": [
+                  200,
+                  20,
+                  60,
+                  60
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "modify_items",
+      "title": "Change appearance of several items",
+      "arguments": {
+        "refs": [
+          "694",
+          "695"
+        ],
+        "opacity": 80,
+        "blend": "multiply"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "694",
+                "box": [
+                  200,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "695",
+                "box": [
+                  230,
+                  20,
+                  60,
+                  60
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "modify_items",
+      "title": "Resize from the centre",
+      "arguments": {
+        "refs": "693",
+        "w": 180,
+        "anchor": "center",
+        "bounds": "geometric"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "693",
+                "box": [
+                  10,
+                  20,
+                  180,
+                  100
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "transform_items",
+      "title": "Rotate an item",
+      "arguments": {
+        "refs": "696",
+        "rotate": 15
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "696",
+                "box": [
+                  314.78,
+                  21.08,
+                  64.31,
+                  66.48
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "transform_items",
+      "title": "Step and repeat",
+      "arguments": {
+        "refs": "name:Dot A",
+        "dx": 0,
+        "dy": 18,
+        "scale": 50,
+        "copies": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "712",
+                "box": [
+                  215,
+                  53,
+                  30,
+                  30
+                ]
+              },
+              {
+                "uuid": "713",
+                "box": [
+                  222.5,
+                  78.5,
+                  15,
+                  15
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "duplicate_items",
+      "title": "Copy to another artboard at the same position",
+      "arguments": {
+        "refs": "693",
+        "to_artboards": [
+          1
+        ],
+        "name_suffix": "-{artboard}"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "714",
+                "box": [
+                  450,
+                  20,
+                  180,
+                  100
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "align_items",
+      "title": "Centre on the artboard",
+      "arguments": {
+        "refs": "702",
+        "horizontal": "center",
+        "to": "artboard"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "702",
+                "box": [
+                  125.84,
+                  239.41,
+                  148.33,
+                  29.63
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "arrange_items",
+      "title": "Group items",
+      "arguments": {
+        "action": "group",
+        "refs": [
+          "name:Dot A",
+          "name:Dot B"
+        ],
+        "name": "Dots"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "715",
+                "box": [
+                  200,
+                  20,
+                  90,
+                  73.5
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "arrange_items",
+      "title": "Send to back",
+      "arguments": {
+        "action": "back",
+        "refs": "693"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "693",
+                "box": [
+                  10,
+                  20,
+                  180,
+                  100
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "arrange_items",
+      "title": "Ungroup",
+      "arguments": {
+        "action": "ungroup",
+        "refs": "name:Dots"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 4,
+            "items": [
+              {
+                "uuid": "695",
+                "box": [
+                  230,
+                  20,
+                  60,
+                  60
+                ]
+              },
+              {
+                "uuid": "713",
+                "box": [
+                  222.5,
+                  78.5,
+                  15,
+                  15
+                ]
+              },
+              {
+                "uuid": "712",
+                "box": [
+                  215,
+                  53,
+                  30,
+                  30
+                ]
+              },
+              "… 1 more"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "path_ops",
+      "title": "Unite two shapes",
+      "arguments": {
+        "op": "unite",
+        "refs": [
+          "name:Dot A",
+          "name:Dot B"
+        ],
+        "name": "Blob"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "804",
+                "box": [
+                  200,
+                  20,
+                  90,
+                  73.5
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "path_ops",
+      "title": "Offset a path outwards",
+      "arguments": {
+        "op": "offset",
+        "refs": "name:Frame",
+        "distance": 4,
+        "joins": "round",
+        "keep_original": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "843",
+                "box": [
+                  236,
+                  156,
+                  48,
+                  48
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "effects",
+      "title": "A drop shadow",
+      "arguments": {
+        "refs": "name:Card",
+        "add": [
+          {
+            "type": "drop_shadow",
+            "x": 3,
+            "y": 3,
+            "blur": 4,
+            "color": "#000000",
+            "opacity": 40
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "693",
+                "box": [
+                  0.96,
+                  10.8,
+                  204.24,
+                  124.32
+                ]
+              }
+            ],
+            "effects": 1,
+            "note": "box includes the effects (visible bounds)"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "layers",
+      "title": "Add a non-printing layer",
+      "arguments": {
+        "action": "add",
+        "name": "Notes",
+        "printable": false,
+        "position": "top"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "name": "Notes",
+            "items": 0,
+            "printable": false,
+            "color": "#4fff4f"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "layers",
+      "title": "List layers",
+      "arguments": {
+        "action": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "active": "Notes",
+            "layers": [
+              {
+                "name": "Notes",
+                "items": 0,
+                "printable": false,
+                "color": "#4fff4f"
+              },
+              {
+                "name": "Table",
+                "items": 6,
+                "color": "#ff4f4f"
+              },
+              {
+                "name": "Слой 1",
+                "items": 10,
+                "color": "#4f80ff"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "artboards",
+      "title": "List artboards",
+      "arguments": {
+        "action": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "active": 0,
+            "artboards": [
+              {
+                "i": 0,
+                "name": "Front",
+                "rect": [
+                  0,
+                  0,
+                  400,
+                  300
+                ]
+              },
+              {
+                "i": 1,
+                "name": "Back",
+                "rect": [
+                  440,
+                  0,
+                  400,
+                  300
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "artboards",
+      "title": "Add an artboard",
+      "arguments": {
+        "action": "add",
+        "w": 200,
+        "h": 200,
+        "name": "Extra"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "i": 2,
+            "name": "Extra",
+            "rect": [
+              860,
+              0,
+              200,
+              200
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "artboards",
+      "title": "Crop marks around an artboard",
+      "arguments": {
+        "action": "crop_marks",
+        "index": 0
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "uuid": "908",
+            "name": "Crop Marks",
+            "type": "group",
+            "box": [
+              -23.17,
+              -23.17,
+              446.35,
+              346.35
+            ],
+            "marks": 8,
+            "offset": 9,
+            "length": 14.17
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "symbols",
+      "title": "Make a symbol from an item",
+      "arguments": {
+        "action": "create",
+        "refs": "name:Star",
+        "name": "Star symbol"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "symbol": "Star symbol",
+            "instance": {
+              "uuid": "922",
+              "type": "symbol",
+              "box": [
+                314.78,
+                21.08,
+                64.31,
+                66.48
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "symbols",
+      "title": "Place an instance",
+      "arguments": {
+        "action": "place",
+        "name": "Star symbol",
+        "x": 20,
+        "y": 20,
+        "w": 40,
+        "h": 40
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "uuid": "923",
+            "type": "symbol",
+            "box": [
+              20,
+              20,
+              38.69,
+              40
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "symbols",
+      "title": "List symbols",
+      "arguments": {
+        "action": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "symbols": [
+              {
+                "name": "Обработать прямоугольник",
+                "instances": 0
+              },
+              {
+                "name": "Векторная сажа",
+                "instances": 0
+              },
+              {
+                "name": "Подсвеченный оранжевый",
+                "instances": 0
+              },
+              "… 4 more"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "place",
+      "title": "Import SVG markup as editable art",
+      "arguments": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><circle cx=\"20\" cy=\"20\" r=\"18\" fill=\"#2a9d8f\"/></svg>",
+        "x": 330,
+        "y": 230,
+        "name": "Badge"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "uuid": "926",
+            "name": "Badge",
+            "type": "group",
+            "box": [
+              330,
+              230,
+              36,
+              36
+            ],
+            "how": "editable"
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "fonts",
+      "title": "Search installed fonts",
+      "arguments": {
+        "query": "Arial",
+        "limit": 3
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 17,
+            "fonts": [
+              {
+                "name": "Arial-Black",
+                "family": "Arial Black",
+                "style": "Regular"
+              },
+              {
+                "name": "Arial-BoldItalicMT",
+                "family": "Arial",
+                "style": "Bold Italic"
+              },
+              {
+                "name": "Arial-BoldMT",
+                "family": "Arial",
+                "style": "Bold"
+              }
+            ],
+            "more": "narrow the query or raise limit"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "fonts",
+      "title": "Which font a fuzzy name picks",
+      "arguments": {
+        "resolve": "Arial Bold"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "asked": "Arial Bold",
+            "name": "Arial-BoldMT",
+            "family": "Arial",
+            "style": "Bold"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "menu_command",
+      "title": "Run a menu command",
+      "arguments": {
+        "command": "deselectall"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 0,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "tool": "history",
+      "title": "Undo the last call",
+      "arguments": {
+        "action": "undo"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "action": "undo",
+            "done": 1,
+            "note": "One step = one earlier tool call or batch (the current call cannot undo itself)."
+          }
+        }
+      ]
+    },
+    {
+      "tool": "history",
+      "title": "Redo it",
+      "arguments": {
+        "action": "redo"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "action": "redo",
+            "done": 1,
+            "note": "One step = one earlier tool call or batch (the current call cannot undo itself)."
+          }
+        }
+      ]
+    },
+    {
+      "tool": "run_script",
+      "title": "ExtendScript code with a return value",
+      "arguments": {
+        "code": "var d = app.activeDocument; return {artboards: d.artboards.length, items: d.pageItems.length};"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "result": {
+              "artboards": 3,
+              "items": 32
+            },
+            "doc": "API examples",
+            "ms": 19
+          }
+        }
+      ]
+    },
+    {
+      "tool": "run_script",
+      "title": "Helpers: AIA.* in a script",
+      "arguments": {
+        "code": "AIA.fresh(\"Scripted\"); var t = AIA.text(\"By script\", {x: 20, y: 290, size: 9, color: \"gray(70)\"}); return t;"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "result": {
+              "type": "TextFrame",
+              "uuid": "929",
+              "box": [
+                20,
+                282.47,
+                31.84,
+                9.78
+              ],
+              "text": "By script"
+            },
+            "doc": "API examples",
+            "ms": 59
+          }
+        }
+      ]
+    },
+    {
+      "tool": "run_script",
+      "title": "The built-in recipes",
+      "arguments": {
+        "recipe": "list"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "recipes": [
+              {
+                "name": "barcode",
+                "does": "a scannable EAN-13 / UPC-A or QR code as vector art in 100 K (or one ink), with its quiet zone kept white, grouped and named \"barcode ...\" / \"qr ...\" so preflight checks its colour and size",
+                "args": "{type: \"ean13\" | \"upca\" | \"qr\", data (EAN: 12 or 13 digits, UPC-A: 11 or 12; QR: text or URL, up to ~200 bytes), x: 0, y: 0 (top-left of the quiet zone, session units), size (QR: side incl. quiet zone, default 20 mm; EAN: magnification 0.8-2.0, default 1 = 37.29 x 25.93 mm), ecc: \"M\" (QR: L|M|Q|H), color: \"cmyk(0,0,0,100)\", background: true (white quiet zone behind it), digits: true (EAN text), fo… [96 more chars]"
+              },
+              {
+                "name": "business-card",
+                "does": "one card at x, y: colour band with the company, name (bold), title and contact lines; the band runs into the bleed",
+                "args": "{name, title, lines: [\"+1 555 0100\", \"name@example.com\", ...], company, x: 0, y: 0, w: 85 mm, h: 55 mm (session units), bleed: 0, band: \"left\"|\"top\", colors: {band, text, accent}, font: \"Arial\", bold_font: \"Arial Bold\", group: \"Card\"}"
+              },
+              {
+                "name": "calendar-month",
+                "does": "one month block: month + year title, weekday row, date grid (weekends in their colour), optional ISO week numbers; paragraph styles per role, named by what sets them apart (\"Cal Title 40pt Month 07\"), so months with other colours or sizes never restyle each other (#41)",
+                "args": "{year, month: 1-12, x: 0, y: 0, w, h (session units; default the reference artboard), lang: \"en\"|\"uk\", week_start: \"mon\"|\"sun\", week_numbers: false, font: \"Arial\", bold_font: \"Arial Bold\", colors: {title, text, weekend, muted}, style_prefix: \"Cal \", name}"
+              },
+              "… 4 more"
+            ],
+            "how": "run_script {recipe: name, args: [{...options}]} - positions and sizes in session units, type sizes in pt"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "batch",
+      "title": "Several steps in one call, with an @n ref",
+      "arguments": {
+        "steps": [
+          {
+            "tool": "create_shape",
+            "args": {
+              "shape": "rect",
+              "x": 20,
+              "y": 20,
+              "w": 80,
+              "h": 40,
+              "fill": "#e9c46a",
+              "name": "Note box"
+            },
+            "artboard": 1
+          },
+          {
+            "tool": "create_text",
+            "args": {
+              "text": "On the back",
+              "x": 26,
+              "y": 44,
+              "font": "Arial",
+              "size": 10
+            },
+            "artboard": 1
+          },
+          {
+            "tool": "arrange_items",
+            "args": {
+              "action": "group",
+              "refs": [
+                "@0",
+                "@1"
+              ],
+              "name": "Note"
+            }
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 3,
+            "completed": 3,
+            "results": [
+              {
+                "ok": true,
+                "data": {
+                  "count": 1,
+                  "items": [
+                    {
+                      "uuid": "930",
+                      "box": [
+                        20,
+                        20,
+                        80,
+                        40
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "ok": true,
+                "data": {
+                  "count": 1,
+                  "items": [
+                    {
+                      "uuid": "931",
+                      "box": [
+                        26,
+                        35.42,
+                        53.92,
+                        11.83
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "ok": true,
+                "data": {
+                  "count": 1,
+                  "items": [
+                    {
+                      "uuid": "932",
+                      "box": [
+                        460,
+                        20,
+                        80,
+                        40
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "frame (pt): steps 0-1: artboard 1; other steps: the active artboard"
+        }
+      ]
+    },
+    {
+      "tool": "batch",
+      "title": "Only failures in the reply",
+      "arguments": {
+        "results": "errors",
+        "steps": [
+          {
+            "tool": "selection",
+            "args": {
+              "action": "clear"
+            }
+          },
+          {
+            "tool": "modify_items",
+            "args": {
+              "refs": "name:Note",
+              "opacity": 90
+            }
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 2,
+            "completed": 2,
+            "results": []
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "preview",
+      "title": "Render an artboard",
+      "arguments": {
+        "artboard": 0,
+        "max_px": 400
+      },
+      "content": [
+        {
+          "type": "image",
+          "mimeType": "image/png",
+          "kb": 13
+        },
+        {
+          "type": "text",
+          "json": {
+            "of": "artboard 0",
+            "rect": [
+              0,
+              0,
+              400,
+              300
+            ],
+            "px": [
+              400,
+              300
+            ],
+            "scale": 1,
+            "method": "imageCapture"
+          }
+        },
+        {
+          "type": "text",
+          "text": "frame: artboard 0, pt"
+        }
+      ]
+    },
+    {
+      "tool": "preview",
+      "title": "Render an artboard with preflight and document info",
+      "arguments": {
+        "artboard": 1,
+        "max_px": 300,
+        "preflight": true,
+        "info": true
+      },
+      "content": [
+        {
+          "type": "image",
+          "mimeType": "image/png",
+          "kb": 1
+        },
+        {
+          "type": "text",
+          "json": {
+            "of": "artboard 1",
+            "rect": [
+              0,
+              0,
+              400,
+              300
+            ],
+            "px": [
+              300,
+              225
+            ],
+            "scale": 0.75,
+            "method": "exportFile"
+          }
+        },
+        {
+          "type": "text",
+          "text": "preflight: {\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":2,\"info\":2},\"color_space\":\"CMYK\",\"skipped_non_printing\":0,\"inks\":{\"process\":[\"Cyan\",\"Magenta\",\"Yellow\",\"Black\"],\"spot\":[],\"spot_defined\":[]},\"checks\":{\"transparency\":{\"severity\":\"info\",\"count\":1,\"items\":[{\"layer\":\"Scripted\",\"detail\":\"opacity 90, normal\",\"count\":1,\"uuid\":\"932\",\"name\":\"Note\"}]},\"tint\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"930\",\"name\":\"Note box\",\"type\":\"path\",\"detail\":\"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out\"}]},\"black_knockout\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"931\",\"type\":\"text\",\"detail\":\"text 10 pt 100 K knocks out of colour: set it to overprint\"}]},\"live_text\":{\"severity\":\"info\",\"count\":1,\"items\":[],\"note\":\"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it\"}},\"bleed_pt\":{\"left\":9,\"top\":9,\"right\":9,\"bottom\":9,\"source\":\"xmp\"}}"
+        },
+        {
+          "type": "text",
+          "text": "document_info: {\"name\":\"API examples\",\"colorSpace\":\"CMYK\",\"units\":\"pt\",\"bleed\":{\"left\":9,\"top\":9,\"right\":9,\"bottom\":9,\"source\":\"xmp\"},\"artboardCount\":3,\"counts\":{\"all\":32,\"group\":3,\"text\":10,\"path\":15,\"symbol\":2,\"compound\":2},\"issues\":{\"unnamedText\":8,\"unstyledText\":9},\"issueItems\":{\"unnamedText\":[{\"uuid\":\"929\",\"text\":\"By script\"},{\"uuid\":\"711\",\"text\":\"3\"},{\"uuid\":\"710\",\"text\":\"2\"}],\"unstyledText\":[{\"uuid\":\"931\",\"text\":\"On the back\"},{\"uuid\":\"929\",\"text\":\"By script\"},{\"uuid\":\"711\",\"text\":\"3\"}]}}"
+        },
+        {
+          "type": "text",
+          "text": "frame: artboard 1, pt"
+        }
+      ]
+    },
+    {
+      "tool": "export",
+      "title": "Export an artboard as PNG",
+      "arguments": {
+        "format": "png",
+        "path": "/tmp/chandelier-api/front.png",
+        "artboards": [
+          0
+        ],
+        "scale": 1
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "files": [
+              {
+                "path": "/tmp/chandelier-api/front.png",
+                "artboards": [
+                  0
+                ],
+                "bytes": 14310
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "export",
+      "title": "Export a print PDF with bleed",
+      "arguments": {
+        "format": "pdf",
+        "path": "/tmp/chandelier-api/print.pdf",
+        "artboards": "all",
+        "bleed": "document"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "files": [
+              {
+                "path": "/tmp/chandelier-api/print.pdf",
+                "artboards": [
+                  0,
+                  1,
+                  2
+                ],
+                "bytes": 793091,
+                "pages": 3,
+                "pdfx": "PDF/X-4",
+                "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
+                "boxes": [
+                  {
+                    "media": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      400,
+                      300
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ]
+                  },
+                  {
+                    "media": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      400,
+                      300
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ]
+                  },
+                  {
+                    "media": [
+                      9,
+                      9,
+                      218,
+                      218
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      200,
+                      200
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      218,
+                      218
+                    ]
+                  }
+                ]
+              }
+            ],
+            "bleed_pt": {
+              "left": 9,
+              "top": 9,
+              "right": 9,
+              "bottom": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "preview",
+      "title": "Look at an image file (no document needed)",
+      "arguments": {
+        "image": "/tmp/chandelier-api/front.png",
+        "grid": 100,
+        "sample": [
+          [
+            100,
+            70
+          ]
+        ],
+        "max_px": 300
+      },
+      "content": [
+        {
+          "type": "image",
+          "mimeType": "image/png",
+          "kb": 17
+        },
+        {
+          "type": "text",
+          "json": {
+            "file": "/tmp/chandelier-api/front.png",
+            "px": [
+              418,
+              318
+            ],
+            "ppi": 72,
+            "color": "rgb",
+            "shown_px": [
+              300,
+              228
+            ],
+            "zoom": 0.72,
+            "content_box": [
+              19,
+              29,
+              370,
+              272
+            ],
+            "background": "#ffffff",
+            "grid": 100,
+            "samples": [
+              {
+                "at": [
+                  100,
+                  70
+                ],
+                "hex": "#00569d",
+                "rgb": [
+                  0,
+                  86,
+                  157
+                ],
+                "cmyk": [
+                  100,
+                  45,
+                  0,
+                  38
+                ]
+              }
+            ],
+            "box_format": "[x, y, w, h]"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "preflight",
+      "title": "Print checks",
+      "arguments": {
+        "max_items": 3
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 29,
+              "info": 12
+            },
+            "color_space": "CMYK",
+            "skipped_non_printing": 0,
+            "inks": {
+              "process": [
+                "Cyan",
+                "Magenta",
+                "Yellow",
+                "… 1 more"
+              ],
+              "spot": [],
+              "spot_defined": []
+            },
+            "checks": {
+              "transparency": {
+                "severity": "info",
+                "count": 2,
+                "items": [
+                  {
+                    "layer": "Scripted",
+                    "detail": "opacity 90, normal",
+                    "count": 1,
+                    "uuid": "932",
+                    "name": "Note"
+                  },
+                  {
+                    "layer": "Слой 1",
+                    "detail": "opacity 80, multiply",
+                    "count": 1,
+                    "uuid": "804",
+                    "name": "Blob"
+                  }
+                ]
+              },
+              "tint": {
+                "severity": "warning",
+                "count": 5,
+                "items": [
+                  {
+                    "uuid": "930",
+                    "name": "Note box",
+                    "type": "path",
+                    "detail": "fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"
+                  },
+                  {
+                    "uuid": "927",
+                    "type": "path",
+                    "detail": "fill cmyk(76.2,14.8,49.6,1.2): K 1.2 % < 3 %: drops out"
+                  },
+                  {
+                    "uuid": "702",
+                    "name": "Title",
+                    "type": "text",
+                    "detail": "fill cmyk(12.6,55,90.2,2.2): K 2.2 % < 3 %: drops out"
+                  }
+                ]
+              },
+              "registration_color": {
+                "severity": "warning",
+                "count": 8,
+                "items": [
+                  {
+                    "uuid": "916",
+                    "type": "path",
+                    "detail": "stroke"
+                  },
+                  {
+                    "uuid": "915",
+                    "type": "path",
+                    "detail": "stroke"
+                  },
+                  {
+                    "uuid": "914",
+                    "type": "path",
+                    "detail": "stroke"
+                  }
+                ]
+              },
+              "unsafe": {
+                "severity": "warning",
+                "count": 1,
+                "items": [
+                  {
+                    "uuid": "929",
+                    "type": "text",
+                    "detail": "text \"By script\" closer than 3 mm to the trim"
+                  }
+                ]
+              },
+              "black_knockout": {
+                "severity": "warning",
+                "count": 7,
+                "items": [
+                  {
+                    "uuid": "931",
+                    "type": "text",
+                    "detail": "text 10 pt 100 K knocks out of colour: set it to overprint"
+                  },
+                  {
+                    "uuid": "711",
+                    "type": "text",
+                    "detail": "text 9 pt 100 K knocks out of colour: set it to overprint"
+                  },
+                  {
+                    "uuid": "710",
+                    "type": "text",
+                    "detail": "text 9 pt 100 K knocks out of colour: set it to overprint"
+                  }
+                ]
+              },
+              "rich_black": {
+                "severity": "warning",
+                "count": 8,
+                "items": [
+                  {
+                    "uuid": "916",
+                    "type": "path",
+                    "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
+                  },
+                  {
+                    "uuid": "915",
+                    "type": "path",
+                    "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
+                  },
+                  {
+                    "uuid": "914",
+                    "type": "path",
+                    "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
+                  }
+                ]
+              },
+              "live_text": {
+                "severity": "info",
+                "count": 10,
+                "items": [],
+                "note": "live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it"
+              }
+            },
+            "bleed_pt": {
+              "left": 9,
+              "top": 9,
+              "right": 9,
+              "bottom": 9,
+              "source": "xmp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "data_merge",
+      "title": "Check fields against data (dry run)",
+      "arguments": {
+        "refs": "name:Greeting",
+        "rows": [
+          {
+            "name": "Ada"
+          },
+          {
+            "name": "Grace"
+          }
+        ],
+        "dry_run": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "rows": 2,
+            "selected": 2,
+            "columns": [
+              "name"
+            ],
+            "template": {
+              "artboard": 0,
+              "items": 1,
+              "fields": [
+                {
+                  "field": "name",
+                  "as": [
+                    "text"
+                  ]
+                }
+              ]
+            },
+            "missing_in_data": [],
+            "unused_columns": [],
+            "sample": {
+              "name": "Ada"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "data_merge",
+      "title": "One artboard per row",
+      "arguments": {
+        "refs": "name:Greeting",
+        "rows": [
+          {
+            "name": "Ada"
+          },
+          {
+            "name": "Grace"
+          }
+        ],
+        "mode": "artboards",
+        "name": "Letter {n}"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "rows": 2,
+            "artboards": 2,
+            "first": {
+              "i": 3,
+              "name": "Letter 1"
+            },
+            "last": {
+              "i": 4,
+              "name": "Letter 2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "scene",
+      "title": "Analyze an image into regions",
+      "arguments": {
+        "action": "analyze",
+        "image": "/tmp/chandelier-api/front.png",
+        "colors": 4,
+        "overlay": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-ONgO3E/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":1613}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 reg… [383 more chars]"
+        }
+      ]
+    },
+    {
+      "tool": "scene",
+      "title": "Build the scene on an artboard",
+      "arguments": {
+        "action": "build",
+        "id": "s1",
+        "artboard": 2,
+        "layer": "Scene"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "id": "s1",
+            "layer": "Scene",
+            "items": 65,
+            "swatches": 4,
+            "rect": [
+              0,
+              0,
+              200,
+              200
+            ],
+            "units": "pt",
+            "undo": "one step"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "delete_items",
+      "title": "Delete items",
+      "arguments": {
+        "refs": [
+          "name:Badge",
+          "name:Blob"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "deleted": 2
+          }
+        }
+      ]
+    },
+    {
+      "tool": "get_items",
+      "title": "Error: a ref that finds nothing",
+      "arguments": {
+        "refs": "999999"
+      },
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.",
+            "doc": "API examples"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "transform_items",
+      "title": "Error: an unknown argument",
+      "arguments": {
+        "refs": "693",
+        "move": [
+          10,
+          0
+        ]
+      },
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "unknown argument \"move\" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes."
+        }
+      ]
+    },
+    {
+      "tool": "create_shape",
+      "title": "Error: an argument the schema refuses",
+      "arguments": {
+        "shape": "hexagon",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 10
+      },
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of \"rect\"|\"rounded_rect\"|\"ellipse\"|\"polygon\"|\"star\"|\"line\" at shape"
+        }
+      ]
+    },
+    {
+      "tool": "documents",
+      "title": "Save as .ai, export a PDF and close, in one call",
+      "arguments": {
+        "action": "save_as",
+        "path": "/tmp/chandelier-api/api-examples.ai",
+        "export": [
+          {
+            "format": "pdf",
+            "path": "/tmp/chandelier-api/api-examples.pdf"
+          }
+        ],
+        "close": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "saved": {
+              "name": "api-examples.ai",
+              "renamed_from": "API examples",
+              "path": "/tmp/chandelier-api/api-examples.ai",
+              "saved": true
+            },
+            "exported": [
+              {
+                "path": "/tmp/chandelier-api/api-examples.pdf",
+                "artboards": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "bytes": 799961,
+                "pages": 5,
+                "pdfx": "PDF/X-4",
+                "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
+                "boxes": [
+                  {
+                    "media": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      400,
+                      300
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ]
+                  },
+                  {
+                    "media": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      400,
+                      300
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      418,
+                      318
+                    ]
+                  },
+                  {
+                    "media": [
+                      9,
+                      9,
+                      218,
+                      218
+                    ],
+                    "trim": [
+                      18,
+                      18,
+                      200,
+                      200
+                    ],
+                    "bleed": [
+                      9,
+                      9,
+                      218,
+                      218
+                    ]
+                  },
+                  "… 2 more"
+                ]
+              }
+            ],
+            "closed": {
+              "closed": "api-examples.ai",
+              "open": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "events",
+      "title": "Read the latest events and the current state (no wait)",
+      "arguments": {
+        "types": [
+          "selection",
+          "document"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "events": [],
+            "next": 1,
+            "state": {
+              "doc": null,
+              "path": "",
+              "docs": 0,
+              "saved": true,
+              "count": 0,
+              "items": []
+            },
+            "panel": "connected"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "events",
+      "title": "Wait up to 2 s for a message (nothing arrives: an empty list)",
+      "note": "A bridge loops this with wait: 300; see [Writing your own panel bridge](../panel-bridge.md).",
+      "arguments": {
+        "types": [
+          "message"
+        ],
+        "wait": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "events": [],
+            "next": 1,
+            "state": {
+              "doc": null,
+              "path": "",
+              "docs": 0,
+              "saved": true,
+              "count": 0,
+              "items": []
+            },
+            "panel": "connected"
+          }
+        }
+      ]
+    }
+  ]
+}

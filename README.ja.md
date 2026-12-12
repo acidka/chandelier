@@ -192,7 +192,7 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
 | パネルモードのみ | `events` — [パネル](#chandelier-panel-experimental)で選んだものと書いたこと。返答はパネルに |
 
 すべてのツールの座標：`[x, y, w, h]`、アートボード左上が原点、y は下向き、単位はセッション単位（pt、mm、in、px）。
-全カタログ：[plan § 6](docs/plan.md#6-tool-catalogue)、エージェント向けの使い方：[agent guide](docs/agent-guide.md)。
+全カタログ：[plan § 6](docs/plan.md#6-tool-catalogue)、各ツールのパラメータ・応答・リクエスト/レスポンス例：[API reference](docs/api/README.md)、エージェント向けの使い方：[agent guide](docs/agent-guide.md)。
 
 <a id="chandelier-panel-experimental"></a>
 ## Chandelier パネル（実験的）

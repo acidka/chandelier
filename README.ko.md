@@ -187,7 +187,7 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
 | 패널 모드 전용 | `events` — [패널](#chandelier-panel-experimental)에서 선택하고 쓴 내용, 답은 패널에 |
 
 모든 도구의 좌표: `[x, y, w, h]`, 대지 왼쪽 위 기준, y는 아래로, 세션 단위(pt, mm, in, px). 전체 목록:
-[plan § 6](docs/plan.md#6-tool-catalogue), 에이전트용 사용법: [agent guide](docs/agent-guide.md).
+[plan § 6](docs/plan.md#6-tool-catalogue), 도구별 매개변수·응답·요청/응답 예시: [API reference](docs/api/README.md), 에이전트용 사용법: [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>
 ## Chandelier 패널(실험적)

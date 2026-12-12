@@ -180,7 +180,7 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 | 仅面板模式 | `events` — 你在[面板](#chandelier-panel-experimental)中选择和输入的内容；在面板中回答 |
 
 所有工具的坐标：`[x, y, w, h]`，从画板左上角起，y 向下，单位为会话单位（pt、mm、in 或 px）。完整目录：
-[plan § 6](docs/plan.md#6-tool-catalogue)；智能体使用方法：[agent guide](docs/agent-guide.md)。
+[plan § 6](docs/plan.md#6-tool-catalogue)；每个工具的参数、返回值和请求/响应示例：[API reference](docs/api/README.md)；智能体使用方法：[agent guide](docs/agent-guide.md)。
 
 <a id="chandelier-panel-experimental"></a>
 ## Chandelier 面板（实验性）

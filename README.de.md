@@ -199,7 +199,7 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
 | Nur im Panel-Modus | `events` — was du im [Panel](#chandelier-panel-experimental) auswählst und schreibst; Antworten im Panel |
 
 Koordinaten in allen Werkzeugen: `[x, y, w, h]` ab der linken oberen Ecke der Zeichenfläche, y nach unten, in den
-Einheiten der Sitzung (pt, mm, in oder px). Vollständiger Katalog: [plan § 6](docs/plan.md#6-tool-catalogue); wie
+Einheiten der Sitzung (pt, mm, in oder px). Vollständiger Katalog: [plan § 6](docs/plan.md#6-tool-catalogue); Parameter, Antworten und Anfrage-/Antwort-Beispiele jedes Werkzeugs: [API reference](docs/api/README.md); wie
 Agenten sie nutzen sollen: [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>

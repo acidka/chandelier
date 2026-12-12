@@ -45,6 +45,8 @@ scripts/windows/run-interactive.ps1  # over SSH: run a command in the VM's deskt
 node test/live-scene.mjs           # scene tool: analyze → build → undo/redo → rebuild with hand work → refine → part crop (own document); REPLY=brief for the default reply mode
 node bench/scene-bench.mjs <image>  # scene timings and payload; bench/scene-headroom.mjs <image> [crop] [roi]: error per pipeline stage
 claude plugin validate plugin     # Claude Code plugin (plugin/: manifest, skill, commands); marketplace in .claude-plugin/
+node scripts/api-docs.mjs         # API reference docs/api/*.md from the tool schemas + params.json + examples.json (after npm run build; --check)
+node scripts/api-examples.mjs     # re-capture docs/api/examples.json from Illustrator (own scratch document; PANEL=0 without the panel)
 node scripts/schema-size.mjs      # size of the tool list agents re-read on every request (budget: unit test)
 node scripts/reply-size.mjs       # reply sizes, configure reply "full" vs "brief" (after npm run build; exit 1 if a brief shape drifts)
 node dist/index.js install-skill --dir <p>  # copy the Illustrator skill into an agent's skills folder (Codex by default; --uninstall)
@@ -65,6 +67,11 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
  fast-forwards `main` to the tag — npm has the version **before** `main` does, since the plugin on `main` starts that
  exact version. By hand (fallback): the owner publishes to npm, then push `main`, tag, GitHub release with the `.mcpb`
  (that runs `github-packages.yml`), `mcp-publisher publish`.
+- **The API reference is ALWAYS current.** Any change to a tool — a parameter added, renamed or removed, its type,
+  range or default, the description, the reply shape, the errors — updates [docs/api](docs/api/README.md) in the same
+  commit: the meaning in `docs/api/params.json`, the examples (`node scripts/api-examples.mjs` re-captures them; add
+  calls for a new tool or option there), then `node scripts/api-docs.mjs`. Changes to the transport, the reply
+  envelope, errors or conventions update `docs/api/README.md` by hand. Unit test `api-docs` fails when they drift.
 - **The README is the project's face.** When status, numbers, tools or install steps change, update it too; every
   number in it comes from `docs/research/benchmarks.md`.
   Its translations (`README.<lang>.md`: uk, zh-CN, ja, ko, es, pt-BR, de, fr) follow it in the same commit: intro,

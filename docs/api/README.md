@@ -1,0 +1,188 @@
+# API reference
+
+The contract of the Chandelier MCP server: how a client talks to it, what every tool takes and what it returns, with
+requests and responses captured from Illustrator. It is for anyone who writes a client, a bridge or an agent
+integration and wants to know how the server behaves without reading the code. To make a design with an agent, read
+the [agent guide](../agent-guide.md); to answer the panel's chat from your own agent, read
+[Writing your own panel bridge](../panel-bridge.md).
+
+The tool pages are generated from the code (`scripts/api-docs.mjs`), so they match the schemas the server sends.
+The meaning of each parameter is in [params.json](params.json). The examples are in [examples.json](examples.json),
+captured by `scripts/api-examples.mjs` from a scratch document. A unit test fails when a tool or parameter changes and
+these files don't.
+
+## Talking to the server
+
+Chandelier is an [MCP](https://modelcontextprotocol.io) server over **stdio**: newline-delimited JSON-RPC 2.0 on the
+process's stdin and stdout (stderr is for logs). Start it with `npx -y chandelier-mcp` (or `node dist/index.js` from a
+checkout). Any MCP client works: the official SDKs, or plain JSON lines.
+
+```jsonc
+// → client                                                    ← server
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},
+  "clientInfo":{"name":"my-client","version":"1.0"}}}
+                                                               {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",
+                                                                 "capabilities":{"tools":{…},"prompts":{…},"resources":{…}},
+                                                                 "serverInfo":{"name":"chandelier","version":"0.8.8"},
+                                                                 "instructions":"chandelier drives Adobe Illustrator…"}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+                                                               {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"status",
+                                                                 "description":"…","inputSchema":{…}}, …]}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"create_shape",
+  "arguments":{"shape":"rect","x":20,"y":20,"w":160,"h":100,"fill":"#1e2a44"}}}
+                                                               {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text",
+                                                                 "text":"{\"count\":1,\"items\":[{\"uuid\":\"1123\",\"box\":[20,20,160,100]}]}"}]}}
+```
+
+The `instructions` string in the `initialize` result holds the conventions below in short form. Agents read it once
+per session instead of in every tool description. The server also offers MCP **prompts** (`recreate_design`, `print_export`)
+and **resources** `chandelier://skill/<name>`, the Illustrator skill that `status {guide}` returns.
+
+### Environment
+
+| Variable | Effect |
+|----------|--------|
+| `CHANDELIER_TRANSPORT=panel` | Run scripts through the Chandelier panel (faster; falls back to the OS bridge while the panel is closed) and add the `events` tool |
+| `CHANDELIER_CHANNEL=1` | With the panel: push the designer's messages as `notifications/claude/channel` instead of `events` ([panel bridge](../panel-bridge.md#waking-an-idle-agent-instead-of-polling)) |
+| `CHANDELIER_TOOLS=lean` (or a comma list) | A smaller tool list (`status`, `documents`, `batch`, `run_script`, `preview`, `export`, `find_items`, `get_items`) plus a `tools` tool that lists, searches, describes and calls the rest |
+| `CHANDELIER_REPLY=full` | Every reply in full (default `brief`; also `configure {reply}`) |
+| `CHANDELIER_LOG=debug`, `CHANDELIER_LOG_FILE=<path>` | One JSON line per tool call, to stderr or to that file |
+| `CHANDELIER_BRIDGE_START_MS` | How long to wait for the OS bridge to start (default 15 000; slow or emulated machines) |
+
+## Replies
+
+A tool call returns `content`, a list of items:
+
+- **Text with JSON.** Almost every tool returns one text item whose text is a JSON value: the result (pages show it
+  pretty-printed). Parse `content[0].text`.
+- **Warnings.** A second text item `warnings: [ … ]` when Illustrator or Chandelier noticed something that didn't stop
+  the call (a font substituted, a locked item skipped).
+- **Units / frame note.** Tools that take or return positions end with a text item `units: pt`, or `frame: …` when
+  the coordinates are not from the active artboard (a pinned `configure {artboard}`, `origin: "document"`, a batch
+  step's `artboard`).
+- **Images.** `preview`, `scene` and `events {image}` return `{"type": "image", "mimeType": "image/png", "data":
+  "<base64>"}` items, usually after a text item with the measurements.
+- **Brief by default.** Replies keep the keys an agent usually needs (for example `uuid` and `box` of created items).
+  `fields` on the reading tools asks for other keys; `configure {reply: "full"}` returns every key.
+- **Size cap.** A text reply over 20 000 characters is cut with a note: `… [truncated N chars: ask for less (limit,
+  fields)]`. Lists also stop at their `limit` with a `more` count.
+
+### Errors
+
+A failed call is a normal result with `isError: true`. Its text is usually JSON:
+
+```json
+{"error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.", "doc": "API examples"}
+```
+
+| Key | When |
+|-----|------|
+| `error` | always: what went wrong and, where possible, what to do |
+| `line`, `where` | an ExtendScript error: the line in your `run_script` code (or in the runtime module) |
+| `doc` | the document the call ran against |
+| `warnings` | anything noticed before the failure |
+
+Arguments are checked before Illustrator is touched. A wrong type or a value outside an enum or range comes back as an
+`isError` result with plain text from the MCP SDK, naming the parameter and the allowed values:
+
+```text
+MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of "rect"|"rounded_rect"|"ellipse"|"polygon"|"star"|"line" at shape
+```
+
+An **unknown key** is refused too, rather than ignored, so a guessed name doesn't silently do nothing:
+
+```text
+unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.
+```
+
+**Timeouts.** A call that runs past the `timeout` (`configure`, default 300 s) is reported as timed out. Illustrator
+may still finish it: `status` shows `last_call` (finished? created uuids) so you can check before retrying.
+
+## Conventions
+
+- **Coordinates.** `[x, y, w, h]` from the **top-left of the reference artboard**, **y grows down**, in the session
+  **units** (`pt` by default; `configure {units: "mm" | "in" | "px"}`; `documents new {units}` sets them too). The
+  reference artboard is the active one unless `configure {artboard}` pins it; a `batch` step's `artboard` moves the origin
+  for that step. Type sizes and stroke widths are always pt. `configure {origin: "document"}` switches to Illustrator's
+  own coordinates (y up).
+- **Refs** pick items, alone or in a list: a **uuid** (string or number, from any reply; uuids change when a document is
+  reopened), `"selection"`, `"name:Glob*"` (`*` and `?`), `"layer:Name"` (the layer's items), `"artboard:N"` (items on
+  that artboard), `"@n"` (the items of step n in the same `batch`).
+- **Colours** are strings: `"cmyk(100,85,30,25)"`, `"#1e2a44"`, `"rgb(30,42,68)"`, `"gray(60)"` (K 60 % in CMYK
+  documents), `"swatch:Name"`, `"swatch:Name@50"` (a 50 % tint), `"gradient:Name@45"` (at 45°), `"none"`. Replies use
+  the same forms.
+- **Many at once.** The create tools and `modify_items` take `items: [{…}, …]`; top-level props are shared defaults.
+  `batch` runs many tool calls in one round trip; `@n` refs link its steps.
+- **Undo.** Each tool call is one undo step in Illustrator (a whole `batch` too); `history {undo}` goes back by calls.
+- **Which document.** Tools work on the active document. The server remembers the documents it created and returns to
+  the one it was working on if the user switched in between. `run_script` refuses to run on a document with unsaved
+  changes that this session didn't make (a crash would lose them) unless `unsaved_ok: true`.
+- **No launch.** Tools never start Illustrator, except `status {launch: true}`.
+
+## Tools
+
+Each page has the description the agent reads, a parameter table (type, required, meaning), examples (request and
+response) and the full JSON Schema of the arguments.
+
+<!-- tools:start (generated by scripts/api-docs.mjs) -->
+
+| Tool | What it does |
+|------|--------------|
+| [`status`](status.md) | Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency. launch: |
+| [`configure`](configure.md) | Session settings used by every tool (and by AIA.* helpers in run_script). units: "pt" (default) \| "mm" \| "in" \| "px" for positions and sizes (type sizes and str |
+| [`documents`](documents.md) | Manage documents. Sizes are in session units (configure) unless "units" is given. |
+| [`document_info`](document_info.md) | Compact summary of a document (default: active): colour space, bleed (session units, source xmp\|file\|unknown), artboards (rect [x,y,w,h] in session coordinates) |
+| [`find_items`](find_items.md) | Find items in the active document (all depths) in one pass. All filters are optional and combine (AND): |
+| [`get_items`](get_items.md) | Full detail of items by refs: box (visible) and geo (geometric) [x,y,w,h], layer, parent, opacity, blend, hidden/locked; paths: closed, points count, area, fill |
+| [`get_tree`](get_tree.md) | Outline of the active document: layers → sublayers → groups → items, as {tree:[{layer, count, sublayers?, children:[{type, uuid, name, text?, count?, children?} |
+| [`selection`](selection.md) | Read or change the selection in the active document. action: "get" (default) \| "set" (refs) \| "add" (refs) \| "remove" (refs) \| "clear" \| "all" (top-level items; |
+| [`create_shape`](create_shape.md) | Create shapes. rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it) |
+| [`create_path`](create_path.md) | Create a path from points, several point lists (compound path), SVG path data "d" (y down, session units; scale and x, y place it) or measured points (fit). |
+| [`create_text`](create_text.md) | Create text frames. |
+| [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). In order: |
+| [`modify_items`](modify_items.md) | Change many items in one call. refs + props apply the same props to all; items:[{ref, …props}] gives per-item values (top-level props are shared defaults). |
+| [`delete_items`](delete_items.md) | Delete items by refs (a group and its children listed together are deleted once). Locked items are skipped unless force:true (items on locked layers are always  |
+| [`transform_items`](transform_items.md) | Move / scale / rotate / reflect items (in that order: scale, reflect, rotate, move). |
+| [`duplicate_items`](duplicate_items.md) | Copy items. One of: |
+| [`arrange_items`](arrange_items.md) | Structure and stacking. action: |
+| [`align_items`](align_items.md) | Align and/or distribute items. horizontal: "left" \| "center" \| "right"; vertical: "top" \| "middle" \| "bottom". |
+| [`path_ops`](path_ops.md) | Path operations (results replace the inputs and become the selection). op: |
+| [`layers`](layers.md) | Layers of the active document. Names may be "Parent/Child" paths; a bare name is looked up at any depth; "@active" / "@first" name the active / top layer; "Laye |
+| [`artboards`](artboards.md) | Artboards of the active document. Rects are [x, y, w, h] with y = TOP, in session units, measured from the top-left of ARTBOARD 0 (stable: the active artboard c |
+| [`swatches`](swatches.md) | Swatches of the active document. kind: "global" (default for add: edit once, every use updates) \| "spot" \| "process" \| "gradient". |
+| [`fonts`](fonts.md) | Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); familie |
+| [`styles`](styles.md) | Paragraph, character and graphic styles (kind, default "paragraph"). |
+| [`place`](place.md) | Bring a file or SVG markup into the active document. |
+| [`symbols`](symbols.md) | Symbols. action: "list" → [{name, instances}] · "create" (refs, name; the items become one instance, keep:true leaves them) · "place" (name, x, y, w?, h?, layer |
+| [`menu_command`](menu_command.md) | Escape hatch: run an Illustrator menu command by its internal name (app.executeMenuCommand), e.g. "group", "expandStyle", "Live Pathfinder Add", "OffsetPath v22 |
+| [`history`](history.md) | Undo or redo in the active document. One step = one earlier tool call (a whole batch is one step); a call cannot undo itself. action "undo" (default) \| "redo",  |
+| [`run_script`](run_script.md) | Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones. |
+| [`batch`](batch.md) | Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, p |
+| [`preview`](preview.md) | Render the active document to a PNG image. One of: artboard (default active), refs (framed by pad, default 5%), region ([x,y,w,h] from the artboard's top-left;  |
+| [`export`](export.md) | Export the active document (left unchanged). |
+| [`preflight`](preflight.md) | Print checks of the active document in one pass; hidden items and hidden/non-printing layers are skipped (skipped_non_printing) unless include_non_printing. |
+| [`data_merge`](data_merge.md) | Variable data (certificates, badges, labels, cards): fill a template once per data row. |
+| [`effects`](effects.md) | Live effects on items (editable later in Illustrator; lengths in session units, opacity 0-100). add: [{type, …}] in order: |
+| [`scene`](scene.md) | Image → editable vector scene (pixel work here; image px until build). |
+| [`events`](events.md) | What the designer does in Illustrator, reported by the Chandelier panel: selection (count, first 10 items with uuids — usable as refs — names, text), document ( |
+
+<!-- tools:end -->
+
+`events` exists only with `CHANDELIER_TRANSPORT=panel`. With `CHANDELIER_TOOLS` set, a `tools` tool also appears
+(catalog, `query`, schema by `name`, `call` with `args`); it reaches the same tools documented here.
+
+The examples were captured on a Russian-language Illustrator, so names Illustrator makes itself (the default paragraph
+style, the default symbols) appear in Russian; in your Illustrator they are in its language.
+
+## Keeping it current
+
+```sh
+npm run build
+node scripts/api-examples.mjs   # Illustrator running (and the panel open for the events examples, else PANEL=0)
+node scripts/api-docs.mjs       # writes docs/api/*.md; --check only reports
+```
+
+A new or renamed parameter needs a line in [params.json](params.json); a new tool needs examples in
+`scripts/api-examples.mjs`. The unit test `api-docs` checks both, checks that every example's arguments still pass the
+current schema, and that the pages match the code.

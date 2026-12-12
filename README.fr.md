@@ -203,7 +203,7 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
 | Mode panneau uniquement | `events` — ce que vous sélectionnez et écrivez dans le [panneau](#chandelier-panel-experimental) ; réponses dans le panneau |
 
 Coordonnées dans tous les outils : `[x, y, w, h]` depuis le coin supérieur gauche du plan de travail, y vers le bas,
-dans les unités de la session (pt, mm, in ou px). Catalogue complet : [plan § 6](docs/plan.md#6-tool-catalogue) ;
+dans les unités de la session (pt, mm, in ou px). Catalogue complet : [plan § 6](docs/plan.md#6-tool-catalogue) ; paramètres, réponses et exemples de requête/réponse de chaque outil : [API reference](docs/api/README.md) ;
 comment les agents doivent les utiliser : [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>

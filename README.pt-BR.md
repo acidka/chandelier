@@ -199,7 +199,7 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
 | Só no modo painel | `events` — o que você seleciona e escreve no [painel](#chandelier-panel-experimental); respostas no painel |
 
 Coordenadas em todas as ferramentas: `[x, y, w, h]` a partir do canto superior esquerdo da prancheta, y para baixo, nas
-unidades da sessão (pt, mm, in ou px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue); como os agentes
+unidades da sessão (pt, mm, in ou px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue); parâmetros, respostas e exemplos de requisição/resposta de cada ferramenta: [API reference](docs/api/README.md); como os agentes
 devem usá-las: [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel-experimental"></a>
