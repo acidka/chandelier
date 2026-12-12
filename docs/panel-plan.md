@@ -52,7 +52,14 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
   pause sharing (`paused` / `resumed` events; no state is sent while paused). The panel pushes the whole snapshot
   (`{state}`) with its first look after a connect or a resume and before every batch of events, so the server never
   patches state together; a document switch reports a selection only when something is selected in the new document.
-  Live panel resizing defers background snapshots until 150 ms after the last resize event; agent commands still run.
+  While any mouse button is held, the panel defers automatic snapshots, including those triggered by host events.
+  It checks button state outside Illustrator through a local helper (GetAsyncKeyState on Windows,
+  NSEvent.pressedMouseButtons on macOS). On Windows, the helper also checks for native dialogs on Illustrator's
+  UI thread, so snapshots stay paused after sampling a color until the color picker closes. It checks again
+  every 40 ms and retries the snapshot once the interaction ends. A snapshot that returns during an interaction
+  is discarded. If the helper fails, the panel warns in the DevTools console and returns to normal polling.
+  Live panel resizing defers snapshots until 150 ms
+  after the last resize event. Explicit agent commands still run.
 - **Server:** `PanelTransport` (`src/transport/panel.ts`) extends `Transport`: scripts through the panel when it is
   connected, else the OS bridge; reconnects every 3 s while the panel is closed; keeps an `EventLog` (200 events,
   sequence numbers, long-poll wait) and the latest state. A panel that closes mid-call fails the call with a clear
@@ -101,7 +108,9 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
   `--disable-features=TSFImeSupport` (embedded Chromium on Windows drops back from the TSF input path to IMM32, the
   documented workaround for IME trouble; unknown flags are ignored on hosts whose CEF predates TSF), and the Send
   shortcut ignores keys during an IME composition (`isComposing` / keyCode 229, so Enter that picks a candidate never
-  sends). If an IME still fails, the user-side fallback is Windows' "use the previous version of Microsoft IME"
+  sends). On Windows, switching away from the focused chat box releases its IME focus. When the panel regains
+  keyboard focus, the chat box regains focus with its draft and caret intact unless another control took focus.
+  If an IME still fails, the user-side fallback is Windows' "use the previous version of Microsoft IME"
   compatibility toggle (Settings → Time & language → Language → Microsoft Pinyin → General → Compatibility).
 - **Activity line (2026-11-24, owner's request)** under the chat: "Sent · waiting for the agent to pick it up" (a
   message no agent has read), "Agent is thinking…" (the `events` tool handed the message to the agent; protocol op
@@ -145,9 +154,18 @@ leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --unins
 
 Contributed by [ChiayenGu](https://github.com/ChiayenGu) in PR #1 (2026-12-10), with the panel changes above.
 
-Install Codex CLI and configure its authentication, then open the Chandelier panel and run
-`chandelier-mcp codex-bridge`. From a checkout, build first and run `node dist/index.js codex-bridge`.
-Use `--status` to see the panel connection and queue and Ctrl+C to stop the foreground bridge.
+The Status tab detects local Codex and Claude Code installations and remembers the assistant you select. Explicitly
+selecting an assistant sends new chat messages to its most recently connected handler. Automatic keeps the existing
+broadcast to connected clients. The same panel conversation and attachment history is available across selections.
+Claude Code needs a running session with [channels enabled](#4-set-it-up). Detection checks common install
+locations and the panel’s `PATH`. Use the refresh control to scan again after installing an assistant.
+
+Install Codex CLI and configure its authentication, then select Codex in Status. The panel starts its local bridge
+in the background if it needs one, including when reopening with Codex selected. A copied panel uses the local
+Chandelier installation and Node executable recorded by `install-panel`. If the CLI was installed from a temporary
+`npx` cache and later removed, install Chandelier locally and run `install-panel` again. The bridge can also run
+manually with `chandelier-mcp codex-bridge` or, from a built checkout, `node dist/index.js codex-bridge`.
+Use `--status` to see the panel connection and queue and Ctrl+C to stop a foreground bridge.
 
 Each new panel message starts `codex exec` with the current selection, recent messages in that conversation,
 and the original attachment when present. The bridge queues requests and writes the reply to the originating

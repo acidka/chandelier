@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { PanelTransport, EventLog, panelFile } from '../../src/transport/panel.js';
+import { PanelTransport, EventLog, panelFile, type PanelOptions } from '../../src/transport/panel.js';
 import { createServer } from '../../src/server.js';
 
 const require = createRequire(import.meta.url);
@@ -87,6 +87,47 @@ describe('panel socket', () => {
     expect(T!.spawns).toBe(0); // the OS bridge was never started
   });
 
+  it('sends new messages only to the selected assistant and one connection per explicit choice', async () => {
+    const connect = (agent?: PanelOptions['agent']) => new PanelTransport({ file: panelFile(home), retryMs: 0, agent });
+    const external = connect();
+    const codex = connect('codex');
+    const firstClaude = connect('claude');
+    const lastClaude = connect('claude');
+    const transports = [external, codex, firstClaude, lastClaude];
+    try {
+      await Promise.all([external.ensure(), codex.ensure()]);
+      expect(panel.setAgent('claude')).toBe(true);
+      expect(panel.info()).toMatchObject({ agent: 'claude', clients: 2, chatClients: 0, agentClients: { codex: 1, claude: 0 } });
+      expect(panel.message('Wait for Claude')).toBe(false);
+      expect(panel.info().chat).toEqual([]);
+
+      await firstClaude.ensure();
+      await lastClaude.ensure();
+      expect(panel.info()).toMatchObject({ chatClients: 1, agentClients: { codex: 1, claude: 2 } });
+      expect(panel.message('Claude only')).toBe(true);
+      expect(panel.setAgent('codex')).toBe(true);
+      expect(panel.message('Codex only')).toBe(true);
+      expect(panel.setAgent('auto')).toBe(true);
+      expect(panel.message('All connected clients')).toBe(true);
+      await Promise.all(transports.map((transport) => transport.history()));
+      expect(transports.map((transport) => transport.events.since(0, ['message']).map((event) => event.text))).toEqual([
+        ['All connected clients'],
+        ['Codex only', 'All connected clients'],
+        ['All connected clients'],
+        ['Claude only', 'All connected clients'],
+      ]);
+
+      lastClaude.stop();
+      expect(await until(() => panel.info().agentClients.claude === 1)).toBe(true);
+      panel.setAgent('claude');
+      expect(panel.message('Claude fallback')).toBe(true);
+      await firstClaude.history();
+      expect(firstClaude.events.since(0, ['message']).at(-1)?.text).toBe('Claude fallback');
+    } finally {
+      for (const transport of transports) transport.stop();
+    }
+  });
+
   it('reports a script that threw in the panel engine', async () => {
     makeT();
     const r = await T!.js('throw');
@@ -157,6 +198,104 @@ describe('panel socket', () => {
     expect(await T!.js('during resize')).toMatchObject({ ok: true, result: 'ran:during resize' });
     expect(await until(() => (T!.state as any)?.count === 3)).toBe(true);
     expect(T!.events.since(0, ['selection']).map((event) => event.count)).toEqual([3]);
+  });
+
+  it('skips startup, connection, host, and timed snapshots while a button is held, then refreshes on release', async () => {
+    panel.stop();
+    let pressed = true;
+    let snapshots = 0;
+    panel = createPanel({
+      home, snapshot: SNAP, pollMs: 800,
+      mousePressed: async () => pressed,
+      evalScript: (code: string, cb: (r: string) => void) => {
+        if (code === SNAP) snapshots++;
+        fakeEval(code, cb);
+      },
+    });
+    await panel.start();
+    makeT();
+    await T!.ensure();
+    panel.poke();
+    await sleep(850); // Check beyond a full regular poll interval.
+    expect(snapshots).toBe(0);
+    expect(T!.state).toBeNull();
+    expect(await T!.js('during drag')).toMatchObject({ ok: true, result: 'ran:during drag' });
+
+    world.count = 1;
+    pressed = false;
+    expect(await until(() => (T!.state as any)?.count === 1, 400)).toBe(true);
+    expect(snapshots).toBe(1);
+
+    world.count = 2;
+    expect(await until(() => (T!.state as any)?.count === 2)).toBe(true);
+  });
+
+  it('discards a snapshot when a button is pressed before Illustrator returns it', async () => {
+    panel.stop();
+    let pressed = false;
+    let capture = false;
+    let reply: ((r: string) => void) | undefined;
+    panel = createPanel({
+      home, snapshot: SNAP, pollMs: 800,
+      mousePressed: async () => pressed,
+      evalScript: (code: string, cb: (r: string) => void) => {
+        if (code === SNAP && capture) { reply = cb; return; }
+        fakeEval(code, cb);
+      },
+    });
+    await panel.start();
+    makeT();
+    await T!.ensure();
+    expect(await until(() => (T!.state as any)?.count === 0)).toBe(true);
+
+    capture = true;
+    panel.poke();
+    expect(await until(() => Boolean(reply))).toBe(true);
+    pressed = true;
+    reply!(JSON.stringify({ ...world, count: 1 }));
+    await sleep(100);
+    expect((T!.state as any)?.count).toBe(0);
+    expect(T!.events.since(0, ['selection'])).toEqual([]);
+
+    capture = false;
+    world.count = 2;
+    pressed = false;
+    expect(await until(() => (T!.state as any)?.count === 2, 400)).toBe(true);
+    expect(T!.events.since(0, ['selection']).map((event) => event.count)).toEqual([2]);
+  });
+
+  it('keeps automatic snapshots out of a color picker after mouse release', async () => {
+    panel.stop();
+    let pressed = false;
+    let dialogOpen = false;
+    let snapshots = 0;
+    panel = createPanel({
+      home, snapshot: SNAP, pollMs: 50,
+      mousePressed: async () => pressed || dialogOpen,
+      evalScript: (code: string, cb: (r: string) => void) => {
+        if (code === SNAP) snapshots++;
+        fakeEval(code, cb);
+      },
+    });
+    await panel.start();
+    makeT();
+    await T!.ensure();
+    expect(await until(() => T!.state !== null)).toBe(true);
+
+    const before = snapshots;
+    pressed = true;
+    dialogOpen = true;
+    panel.poke();
+    await sleep(75);
+    pressed = false;
+    panel.poke();
+    await sleep(150);
+    expect(snapshots).toBe(before);
+
+    dialogOpen = false;
+    world.saved = false;
+    expect(await until(() => T!.events.since(0, ['edited']).length === 1)).toBe(true);
+    expect(T!.state).toMatchObject({ saved: false });
   });
 
   it('pausing stops events; the designer decides', async () => {
@@ -441,6 +580,7 @@ describe('unread messages are never skipped', () => {
 describe('channel mode (Claude Code channels)', () => {
   it('pushes panel messages into the session with the selection, not into events; next call = thinking', async () => {
     makeT();
+    await T!.ensure();
     const { server } = createServer({ transport: T!, channel: true });
     const [a, b] = InMemoryTransport.createLinkedPair();
     await server.connect(a);
@@ -450,7 +590,8 @@ describe('channel mode (Claude Code channels)', () => {
     await client.connect(b);
     expect((client.getServerCapabilities() as any).experimental).toEqual({ 'claude/channel': {} });
     expect(client.getInstructions()).toMatch(/<channel source=/);
-    await T!.ensure();
+    panel.setAgent('claude');
+    expect(await until(() => panel.info().chatClients === 1)).toBe(true);
     world.count = 1; world.items = [{ uuid: '683', type: 'TextFrame', name: 'Headline' }];
     await until(() => (T!.state as any)?.count === 1);
     panel.message('make this red');
