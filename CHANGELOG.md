@@ -407,3 +407,4 @@ One row per change, oldest first, kept since the project started (2026-11-22). N
 | 2026-12-12 | Panel Status detects local Codex and Claude Code, remembers the selected assistant, routes new messages to it, and starts the Codex bridge on selection. |
 | 2026-12-12 | Windows CEP chat refreshes IME focus when returning to the composer after switching windows, preserving the draft and caret. |
 | 2026-12-12 | Merged PR #4 (ChiayenGu): the four rows above. Checks after the merge: unit, ES3 lint, typecheck, build, `test:codex-bridge`; CI green on macOS and Windows. Live checks still open: [bugs](docs/bugs.md) V5, V6. Contributors section (README and translations) and panel plan credit PR #4 |
+| 2026-12-12 | README status lists the last five releases (0.8.4–0.8.8); earlier ones are in this file |
