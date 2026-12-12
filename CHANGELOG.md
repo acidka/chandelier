@@ -416,3 +416,4 @@ One row per change, oldest first, kept since the project started (2026-11-22). N
 | 2026-12-12 | Roadmap header: current release 0.8.9 |
 | 2026-12-12 | Owner decision: the panel stays unsigned (`install-panel` with `PlayerDebugMode` is the supported install, no ZXP); roadmap exit conditions and panel plan updated |
 | 2026-12-12 | Panel hidden-panel check (V4) passed on macOS, Illustrator 29.1: scripts, selection events and `say` keep working while the panel is collapsed or behind another tab; removed from the bugs to verify; panel plan and roadmap |
+| 2026-12-12 | windows-plan § 17: the 0.6.0 Windows VM pass written up (it was only in the release row); the VM check shows the panel never ran in Illustrator on Windows there (ARM Illustrator refuses it), so V3 stays open |

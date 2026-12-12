@@ -410,3 +410,21 @@ Same VM (Windows 11 Pro ARM64, 4 vCPU, 6 GB, Parallels 27.1, macOS 27.2), Illust
   (incl. the re-runnable batch, bugs #7/#10) and `live-look` (after its rollback test stopped relying on a failing
   `delete_items`) pass; `live-edit` passes except C31 on its first run.
 
+
+## 17. 0.6.0 pass (2026-11-27) and the panel on this VM
+
+Written up on 2026-12-12 from the 0.6.0 release row and the VM itself (it was only in the CHANGELOG).
+
+Same VM (Windows 11 Pro ARM64, Parallels, macOS), Illustrator 2027 31.0.0 native ARM64; repo at `12628c4` (2026-11-27).
+
+- **Unit:** 327 tests pass (321 on macOS at the time; the rest are Windows-only).
+- **Live (OS bridge):** `live`, `live-release`, `live-layout`, `live-look`, `live-scene` and `live-bugs-1127` pass;
+  `live-edit` fails only its undo check — [quirk C31](research/illustrator-quirks.md): Illustrator merged two calls
+  into one undo step; the same probe on 0.5.3 did it too (3/5 vs 1/5), so not a regression.
+- **The panel was never run in Illustrator on Windows.** It was installed in this VM on 2026-11-24 and refused (§ P3
+  of the [panel plan](panel-plan.md): Windows ARM Illustrator loads only Adobe's own CEP panels). The VM has no
+  Chandelier CEP log and no `~/.chandelier`, which a running panel writes. Its unit tests (`panel-core` with a fake
+  Illustrator) did run here, and found the pause race fixed on 2026-11-24.
+- **Since 0.6.0** Windows is covered only by CI (`windows-latest`, x64: unit tests and the fake-COM bridge test). The
+  panel on Windows has been run only by ChiayenGu (Windows 11 x64, Illustrator 29.5.1: the 2026-12-10 resize check
+  and the PR #1 / #4 work). The roadmap's Windows run (bug list V3) is still open.
