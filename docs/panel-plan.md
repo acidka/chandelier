@@ -142,10 +142,17 @@ From a checkout:
 ```sh
 npm run build
 node scripts/cep/install.mjs --link --debug   # symlink dist/cep, PlayerDebugMode=1, DevTools on http://localhost:8098
-# restart Illustrator → Window > Extensions > Chandelier (the panel doesn't reopen by itself after a restart)
+# restart Illustrator → Window > Extensions > Chandelier (later launches open it: the starter, below)
 CHANDELIER_TRANSPORT=panel npm run test:live  # the live suites through the panel
 claude mcp add chandelier-panel -s local -e CHANDELIER_TRANSPORT=panel -- node "$PWD/dist/index.js"
 ```
+
+Opening at launch (issue #2): Illustrator 31 ignores the panel's `AutoVisible`, so the bundle carries a second,
+hidden extension `io.github.acidka.chandelier.starter` (`Type=Custom`, `StartOn` applicationActivate /
+ApplicationInitialized, `starter.html`) that calls `requestOpenExtension` for the panel once per Illustrator session.
+It stays loaded: closing it would let the next activate event start it again and reopen a panel the user closed.
+A `Type=Custom` extension without `<Geometry><Size>` is dropped as "incomplete" (CEP log). Checked 2026-12-12 on
+Illustrator 29.1, macOS: the starter loads at launch and its request reaches the panel; Illustrator 31: bug V7.
 
 After `npm run build` reload the panel (close and reopen it, or `location.reload()` in DevTools). Switching branches
 leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --uninstall`.

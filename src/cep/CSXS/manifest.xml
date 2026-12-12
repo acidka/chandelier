@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Chandelier panel (CEP). Illustrator 2021 (25) and later; CEP 9+ (CSXS 9.0). Unsigned: needs PlayerDebugMode
-     (scripts/cep/install.mjs sets it). Window > Extensions > Chandelier opens it. -->
+     (scripts/cep/install.mjs sets it). Window > Extensions > Chandelier opens it. Illustrator 31 ignores AutoVisible
+     on launch (issue #2), so a hidden starter extension (StartOn) opens the panel once per Illustrator session. -->
 <ExtensionManifest Version="7.0" ExtensionBundleId="io.github.acidka.chandelier" ExtensionBundleVersion="0.8.8"
   ExtensionBundleName="Chandelier" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
     <Extension Id="io.github.acidka.chandelier.panel" Version="0.8.8" />
+    <Extension Id="io.github.acidka.chandelier.starter" Version="0.8.8" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -41,6 +43,30 @@
             <Size><Height>440</Height><Width>360</Width></Size>
             <MaxSize><Height>2160</Height><Width>2560</Width></MaxSize>
             <MinSize><Height>160</Height><Width>200</Width></MinSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+    <!-- Starter: no UI, started by Illustrator at launch; asks CEP to open the panel and stays loaded (closing it
+         would let the next activate event start it again and reopen a panel the user closed). A Custom extension is
+         dropped as "incomplete" without a Geometry Size. -->
+    <Extension Id="io.github.acidka.chandelier.starter">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./starter.html</MainPath>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>false</AutoVisible>
+          <StartOn>
+            <Event>applicationActivate</Event>
+            <Event>com.adobe.csxs.events.ApplicationActivate</Event>
+            <Event>com.adobe.csxs.events.ApplicationInitialized</Event>
+          </StartOn>
+        </Lifecycle>
+        <UI>
+          <Type>Custom</Type>
+          <Geometry>
+            <Size><Height>1</Height><Width>1</Width></Size>
           </Geometry>
         </UI>
       </DispatchInfo>

@@ -249,7 +249,9 @@ x64 Illustrator (Illustrator on Windows ARM loads only Adobe's own panels).
 
 **Set up** (Claude Code):
 
-1. `npx chandelier-mcp install-panel`, restart Illustrator, then **Window → Extensions → Chandelier**.
+1. `npx chandelier-mcp install-panel`, restart Illustrator, then **Window → Extensions → Chandelier**. After that the
+   panel opens by itself whenever Illustrator starts (a hidden starter extension opens it: Illustrator 31 ignores
+   the usual auto-open setting).
 2. Add the server in panel mode — pick one:
    - *Listening* (any MCP client): `claude mcp add chandelier-panel -e CHANDELIER_TRANSPORT=panel -- npx -y chandelier-mcp`,
      then tell the agent: "I'll write to you from the Chandelier panel."

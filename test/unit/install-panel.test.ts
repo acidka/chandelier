@@ -28,6 +28,16 @@ describe('install-panel', () => {
       expect(max[axis]).toBeGreaterThan(preferred[axis]);
     }
   });
+  it('ships a hidden starter that opens the panel at launch (Illustrator 31 ignores AutoVisible, issue #2)', () => {
+    const manifest = readFileSync(new URL('../../src/cep/CSXS/manifest.xml', import.meta.url), 'utf8');
+    const starter = manifest.slice(manifest.lastIndexOf(`<Extension Id="${PANEL_ID}.starter">`));
+    expect(manifest).toContain(`<Extension Id="${PANEL_ID}.starter" Version=`);
+    expect(starter).toMatch(/<MainPath>\.\/starter\.html<\/MainPath>/);
+    expect(starter).toMatch(/<StartOn>[\s\S]*<Event>applicationActivate<\/Event>[\s\S]*<\/StartOn>/);
+    expect(starter).toMatch(/<Type>Custom<\/Type>[\s\S]*<Size><Height>\d+<\/Height><Width>\d+<\/Width><\/Size>/);
+    const page = readFileSync(new URL('../../src/cep/starter.html', import.meta.url), 'utf8');
+    expect(page).toContain(`requestOpenExtension('${PANEL_ID}.panel'`);
+  });
   it('macOS: copies the panel (without .debug) and sets PlayerDebugMode for CSXS 9-14', () => {
     const f = fixture();
     const calls: string[][] = [], lines: string[] = [];

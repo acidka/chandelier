@@ -408,3 +408,4 @@ One row per change, oldest first, kept since the project started (2026-11-22). N
 | 2026-12-12 | Windows CEP chat refreshes IME focus when returning to the composer after switching windows, preserving the draft and caret. |
 | 2026-12-12 | Merged PR #4 (ChiayenGu): the four rows above. Checks after the merge: unit, ES3 lint, typecheck, build, `test:codex-bridge`; CI green on macOS and Windows. Live checks still open: [bugs](docs/bugs.md) V5, V6. Contributors section (README and translations) and panel plan credit PR #4 |
 | 2026-12-12 | README status lists the last five releases (0.8.4–0.8.8); earlier ones are in this file |
+| 2026-12-12 | Issue #2: Illustrator 31 ignores the panel's `AutoVisible`; a hidden starter extension (`StartOn`, `starter.html`) opens the panel at every launch. Checked on 29.1 (starter loads, request reaches the panel); 31 open as bug V7. README, panel plan |

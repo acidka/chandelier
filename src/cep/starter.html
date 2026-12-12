@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chandelier starter</title>
+</head>
+<body>
+  <!-- Hidden CEP extension (manifest: io.github.acidka.chandelier.starter, StartOn): Illustrator starts it at launch,
+       it opens the Chandelier panel. Illustrator 31 no longer honours the panel's AutoVisible (issue #2). -->
+  <script>
+    (function () {
+      var cep = window.__adobe_cep__;
+      if (cep && cep.requestOpenExtension) cep.requestOpenExtension('io.github.acidka.chandelier.panel', '');
+    })();
+  </script>
+</body>
+</html>
