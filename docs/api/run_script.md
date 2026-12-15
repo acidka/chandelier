@@ -32,7 +32,7 @@ Type sizes and stroke widths are pt. "gray(60)" = K60 in CMYK documents.
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `code` | string |  | ExtendScript function body; `return` a value to get it back as JSON. |
+| `code` | string |  | ExtendScript function body; `return` a value to get it back as JSON. Checked as ES3 before it is sent: a syntax error is refused with its line (add // es3:off for a false alarm). |
 | `file` | string |  | A UTF-8 .jsx file with the same kind of body (instead of code). |
 | `recipe` | string |  | A built-in builder instead of code ("list" names them, "help" lists the AIA helpers). |
 | `args` | any[] |  | Arguments for the code / file (arguments[0…]) or the recipe's options (args[0]). |
@@ -68,8 +68,8 @@ Response:
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 34,
-  "call": "9f4423-54"
+  "ms": 17,
+  "call": "0806e8-54"
 }
 ```
 
@@ -98,8 +98,8 @@ Response:
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 95,
-  "call": "9f4423-55"
+  "ms": 154,
+  "call": "0806e8-55"
 }
 ```
 
@@ -151,7 +151,7 @@ Request (`tools/call` params):
   "name": "run_script",
   "arguments": {
     "code": "return 1;",
-    "key": "api-examples-run-1797346281341"
+    "key": "api-examples-run-1797357320168"
   }
 }
 ```
@@ -163,8 +163,8 @@ Response:
   "result": 1,
   "doc": "API examples",
   "saved": false,
-  "ms": 4,
-  "call": "9f4423-60"
+  "ms": 8,
+  "call": "0806e8-60"
 }
 ```
 
@@ -212,4 +212,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

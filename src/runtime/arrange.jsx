@@ -39,19 +39,34 @@
       return A.outList([g]);
     }
     if (act === 'ungroup') {
+      // a clipping path outside its clip group is no mask, so "ungroup but keep the clip" can't exist (issue #5):
+      // release_clip true releases the mask, false keeps clipped groups whole, unset refuses before any change
+      var clippedNames = [];
+      for (i = 0; i < items.length; i++) {
+        if (items[i].typename !== 'GroupItem') throw new Error((items[i].name || items[i].uuid) + ' is not a group.');
+        if (items[i].clipped) clippedNames.push(items[i].name || items[i].uuid);
+      }
+      if (clippedNames.length && a.release_clip === undefined) throw new Error('Clipped group(s) ' + clippedNames.slice(0, 5).join(', ') + (clippedNames.length > 5 ? ' and ' + (clippedNames.length - 5) + ' more' : '') + ': nothing ungrouped. release_clip:true ungroups and removes the mask, release_clip:false keeps clipped groups as they are.');
+      var kept = [];
       for (i = 0; i < items.length; i++) {
         g = items[i];
-        if (g.typename !== 'GroupItem') throw new Error((g.name || g.uuid) + ' is not a group.');
+        if (g.clipped && a.release_clip === false) { kept.push(g); continue; }
         var kids = [], k;
         for (k = 0; k < g.pageItems.length; k++) kids.push(g.pageItems[k]);
         for (k = kids.length - 1; k >= 0; k--) {
-          if (g.clipped && kids[k].clipping && a.release_clip !== false) { try { kids[k].clipping = false; } catch (e) {} }
+          if (g.clipped && kids[k].clipping) { try { kids[k].clipping = false; } catch (e) {} }
           kids[k].move(g, ElementPlacement.PLACEAFTER);
         }
         for (k = 0; k < kids.length; k++) out.push(kids[k]);
         g.remove();
       }
-      return A.outList(out);
+      var res = A.outList(out);
+      if (kept.length) {
+        res.kept_clipped = [];
+        for (i = 0; i < kept.length; i++) res.kept_clipped.push(kept[i].uuid);
+        A.warn(kept.length + ' clipped group(s) kept whole (release_clip:false): ' + res.kept_clipped.join(', '));
+      }
+      return res;
     }
     if (act === 'clip') {
       var mask = a.mask !== undefined ? A.ref(a.mask) : frontToBack(items)[0];

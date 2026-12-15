@@ -102,7 +102,7 @@ describe('batch reply for an inner caller', () => {
     const ctx = { T: { call: async () => ({}) }, rt, tmp: '/tmp', created: new Set<string>(), settings: { ...defaultSettings(), reply: 'full' as const }, tools } as never;
     const args = { steps: [{ tool: 'create_shape', args: { items: [{ type: 'rect', rect: [0, 0, 10, 10] }] } }] };
     const plain = await tools.get('batch')!.run!(args, ctx);
-    expect((plain.content[0] as { text: string }).text).toContain('[truncated');
+    expect(JSON.parse((plain.content[0] as { text: string }).text).truncated.cuts[0].path).toBe('results[0].data.items');
     const inner = await tools.get('batch')!.run!(args, { ...(ctx as object), unclipped: true } as never);
     const d = JSON.parse((inner.content[0] as { text: string }).text);
     expect(d.results[0].data.items).toHaveLength(2000);

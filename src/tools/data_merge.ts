@@ -52,15 +52,21 @@ name: artboard name pattern (default "{n}"). remove_template:true deletes the te
     const mode = a.mode ?? 'artboards';
     if (mode === 'grid' && !a.grid) return fail('mode "grid" needs grid {cols, rows, dx, dy} (dx, dy: step between copies, session units)');
     const tpl = { artboard: a.artboard ?? ctx.settings.artboard ?? 0, refs: a.refs };
-    const scan = await rt.cmd<{ artboard: number; items: number; template: string[]; fields: { field: string; as: string[] }[] }>('merge', { action: 'scan', ...tpl });
+    const scan = await rt.cmd<{ artboard: number; items: number; template: string[]; fields: { field: string; as: string[] }[]; grid_outside?: number[] }>('merge', { action: 'scan', ...tpl, grid: mode === 'grid' ? a.grid : undefined });
     if (!scan.ok) return fail(errorText(scan));
     const columns = [...new Set(all.flatMap((r) => Object.keys(r)))];
     const used = scan.data!.fields.map((f) => f.field);
     const missing = used.filter((f) => !columns.includes(f));
     const report = { rows: all.length, selected: rows.length, columns, template: { artboard: scan.data!.artboard, items: scan.data!.items, fields: scan.data!.fields }, missing_in_data: missing, unused_columns: columns.filter((c) => !used.includes(c)) };
-    if (a.dry_run) return text({ ...report, sample: rows[0] });
+    const outside = scan.data!.grid_outside;
+    const gridNote = outside?.length ? `Grid cell(s) ${outside.join(', ')} of ${a.grid.cols * a.grid.rows} reach past the artboard: each new artboard has the template artboard's size, so make it hold all cols × rows copies, or lower dx/dy.` : null;
+    if (a.dry_run) {
+      const notes = [...(used.length ? [] : ['The template has no {{field}} placeholders and no items named {{field}}: a merge would fill nothing (it is refused).']), ...(gridNote ? [gridNote] : [])];
+      return text({ ...report, ...(outside?.length ? { grid_outside: outside } : {}), sample: rows[0], ...(notes.length ? { warnings: notes } : {}) });
+    }
     if (!used.length) return fail(J({ error: 'The template has no {{field}} placeholders and no items named {{field}}: nothing to fill.', ...report }));
     const warnings: string[] = missing.length ? [`Not in the data (left as is): ${missing.join(', ')}`] : [];
+    if (gridNote) warnings.push(gridNote);
     const problems: unknown[] = [];
     const at = { artboard: scan.data!.artboard, template: scan.data!.template };
 

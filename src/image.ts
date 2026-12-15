@@ -234,6 +234,29 @@ export async function readImage(path: string, tmpPng: string): Promise<Img> {
 }
 
 /** Shrink a PNG file in place so its longest side is `max`. */
+/** background "transparent" promises an alpha channel, but Illustrator writes RGB (colour type 2) for some captures
+ *  (issue #5: one of two refs in one export). Re-save such a file as RGBA, every pixel opaque. true if rewritten. */
+export function ensureRgbaPngFile(path: string): boolean {
+  const buf = readFileSync(path);
+  if (!buf.subarray(0, 8).equals(SIG) || buf[25] === 6) return false;
+  const img = decodePng(buf);
+  writeFileSync(path, encodePng(img.a ? img : { ...img, a: new Uint8Array(img.w * img.h).fill(255) }));
+  return true;
+}
+
+/** One colour over the whole image (sampled on a grid of up to 128 × 128): "#rrggbb", "transparent", or null when
+ *  the image has content. A blank export is usually a wrong artboard or hidden art (issue #5). */
+export function blankColor(img: Img): string | null {
+  const nx = Math.min(img.w, 128), ny = Math.min(img.h, 128);
+  let first: string | null = null;
+  for (let j = 0; j < ny; j++) for (let k = 0; k < nx; k++) {
+    const i = Math.floor((j + 0.5) * img.h / ny) * img.w + Math.floor((k + 0.5) * img.w / nx);
+    const c = img.a && img.a[i] === 0 ? 'transparent' : '#' + [0, 1, 2].map((q) => img.rgb[i * 3 + q].toString(16).padStart(2, '0')).join('');
+    if (first === null) first = c; else if (c !== first) return null;
+  }
+  return first;
+}
+
 export function shrinkPngFile(path: string, max: number): { w: number; h: number } {
   const img = fitLongest(decodePng(readFileSync(path)), max);
   writeFileSync(path, encodePng(img));

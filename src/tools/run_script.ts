@@ -6,6 +6,7 @@ import { text, fail, J, ArgError } from './types.js';
 import { clip } from './respond.js';
 import { asset } from '../paths.js';
 import { withReceipt } from './receipt.js';
+import { es3Problem, es3LibraryHint } from '../es3check.js';
 
 export const HELPERS = `Helpers (global AIA, always loaded; positions/sizes in session units, origin per configure — default pt, artboard top-left, y down):
   AIA.layer(name) → get/create layer and make it active (new items go to the active layer) · AIA.fresh(name): same, emptied first (re-runnable builders)
@@ -106,6 +107,11 @@ function codeOf(a: { code?: string; file?: string; recipe?: string }): string {
     body = readFileSync(file, 'utf8');
   }
   if (!body) throw new ArgError('give code, file or recipe');
+  if (!a.recipe) {
+    const p = es3Problem(body);
+    // JSON like Illustrator's own script errors ({error, line}), so callers read both the same way
+    if (p) throw new ArgError(J({ error: `not run: the code is not ES3 (Illustrator's script language): ${p.message}${p.hint ? ` (${p.hint})` : ''}. var only; no let/const, arrow functions, template strings, classes, spread, trailing commas. A false alarm: add the comment // es3:off.`, line: p.line, column: p.column }));
+  }
   return body;
 }
 
@@ -148,7 +154,8 @@ ${HELPERS}`,
     const extra = attempts > 1 ? { attempts } : {};
     // saved: whether the document has unsaved changes after the script (its path: status / documents list)
     const state = r.docState ? { saved: r.docState.saved } : {};
-    if (!r.ok) return { res: fail(J({ error: r.error, line: r.line, where: r.where, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra })), outcome: r.bridge ? 'unknown' : 'failed', doc: r.doc, error: r.error };
+    const es3 = !r.ok && !a.recipe ? es3LibraryHint(r.error ?? '', body) : undefined;
+    if (!r.ok) return { res: fail(J({ error: r.error, ...(es3 ? { hint: es3 } : {}), line: r.line, where: r.where, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra })), outcome: r.bridge ? 'unknown' : 'failed', doc: r.doc, error: r.error };
     return { res: text(clip(J({ result: r.data, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra }))), outcome: 'ok', doc: r.doc };
     });
   },

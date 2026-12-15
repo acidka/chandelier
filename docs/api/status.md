@@ -41,12 +41,28 @@ Response:
   "running": true,
   "version": "29.1.0",
   "locale": "ru_RU",
-  "documents": [],
+  "documents": [
+    {
+      "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
+      "saved": true,
+      "active": true,
+      "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+    }
+  ],
   "mrap": {
-    "retried": 0,
-    "failed": 0
+    "retried": 1,
+    "failed": 2
   },
-  "last_call": null,
+  "last_call": {
+    "call": "ebba35-83",
+    "cmd": "documents",
+    "finished": true,
+    "started": 1797357191819,
+    "ok": true,
+    "ms": 270,
+    "created": [],
+    "doc": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+  },
   "settings": {
     "units": "pt",
     "origin": "artboard",
@@ -55,17 +71,21 @@ Response:
     "reply": "brief",
     "timeout": 300
   },
-  "latency_ms": 152.8,
-  "runtime": "2f31f1249c",
-  "runtime_loads": 1,
+  "latency_ms": 151.3,
+  "runtime": "68e97b60fb",
+  "runtime_loads": 0,
   "bridge_spawns": 1,
-  "server": "0.8.10",
+  "server": "0.8.12",
   "transport": "bridge",
   "session": {
-    "hours": 0,
-    "calls": 3
+    "hours": 3,
+    "calls": 1677
   }
 }
+```
+
+```text
+Illustrator has taken scripts for 3.0 h (1677 calls) since it started: long sessions crash more often, and a crash loses unsaved work. At the next pause: save the documents, then status {restart} (it reopens them).
 ```
 
 ### A section of the Illustrator skill (no Illustrator needed)
@@ -101,12 +121,12 @@ the recipe as `w`, `h`, `bleed`, `safe`, `pages`, panel widths…).
    `{product: "list"}` names every product.
 
 Build the design on Artwork: backgrounds to the bleed line, text and logos inside the safe area. Finish with
-`preview {preflight: true}` and `documents save {export: [{format: "pdf", preset: "[PDF/X-4:2008]", path}]}`.
+`preview {preflight: true}` and `documents save {export: [{format: "pdf", path}]}` (PDF/X-4 by default, whatever the installed preset is called).
 
 ## Requirements for every product
 
 - **Colour:** CMYK document; global process swatches; spot colours only when the job is printed with them. Rich black
-  for large areas `cmyk(60,40,40,100)`; small text and thin lines 100 K only. Total in… [12542 more chars]
+  for large areas `cmyk(60,40,40,100)`; small text… [12578 more chars]
 ```
 
 ### Did a call finish? (its id from a reply)
@@ -117,7 +137,7 @@ Request (`tools/call` params):
 {
   "name": "status",
   "arguments": {
-    "call": "9f4423-60"
+    "call": "0806e8-60"
   }
 }
 ```
@@ -126,20 +146,20 @@ Response:
 
 ```json
 {
-  "id": "9f4423-60",
+  "id": "0806e8-60",
   "tool": "run_script",
-  "key": "api-examples-run-1797346281341",
-  "started": "2026-12-15T14:51:21.341Z",
+  "key": "api-examples-run-1797357320168",
+  "started": "2026-12-15T17:55:20.169Z",
   "status": "ok",
-  "finished": "2026-12-15T14:51:21.346Z",
-  "ms": 5,
+  "finished": "2026-12-15T17:55:20.177Z",
+  "ms": 8,
   "doc": "API examples",
   "reply": {
     "result": 1,
     "doc": "API examples",
     "saved": false,
-    "ms": 4,
-    "call": "9f4423-60"
+    "ms": 8,
+    "call": "0806e8-60"
   }
 }
 ```
@@ -170,4 +190,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

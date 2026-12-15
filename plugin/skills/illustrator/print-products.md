@@ -15,7 +15,7 @@ the recipe as `w`, `h`, `bleed`, `safe`, `pages`, panel widths…).
    `{product: "list"}` names every product.
 
 Build the design on Artwork: backgrounds to the bleed line, text and logos inside the safe area. Finish with
-`preview {preflight: true}` and `documents save {export: [{format: "pdf", preset: "[PDF/X-4:2008]", path}]}`.
+`preview {preflight: true}` and `documents save {export: [{format: "pdf", path}]}` (PDF/X-4 by default, whatever the installed preset is called).
 
 ## Requirements for every product
 

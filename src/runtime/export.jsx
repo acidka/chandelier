@@ -77,8 +77,14 @@
     var path = null;
     try { if (String(doc.path) !== '') path = doc.fullName.fsName; } catch (e) {}
     return { doc: doc.name, path: path, saved: doc.saved, all: idx.length === doc.artboards.length, boards: boards,
-      bleed: A.metaGet ? A.metaGet('bleed', doc) : null, variable_fonts: a.format === 'pdf' ? variableFonts() : [], trapped: trapped(doc), transparent: a.format === 'pdf' ? transparent() : 0 };
+      bleed: A.metaGet ? A.metaGet('bleed', doc) : null, variable_fonts: a.format === 'pdf' ? variableFonts() : [], trapped: trapped(doc), transparent: a.format === 'pdf' ? transparent() : 0, presets: a.format === 'pdf' ? presets() : null };
   };
+  // installed PDF presets: their names are localized (a Chinese Illustrator has no "[PDF/X-4:2008]", issue #5)
+  function presets() {
+    var out = [];
+    try { var l = app.PDFPresetsList; for (var i = 0; i < l.length; i++) out.push(String(l[i])); } catch (e) { return null; }
+    return out;
+  }
 
   function scaleOpts(o, a) {
     if (a.width) { o.scaleType = ExportForScreensScaleType.SCALEBYWIDTH; o.scaleTypeValue = a.width; }

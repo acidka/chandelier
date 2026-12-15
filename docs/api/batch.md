@@ -127,7 +127,7 @@ Response:
       }
     }
   ],
-  "call": "9f4423-56",
+  "call": "0806e8-56",
   "saved": false
 }
 ```
@@ -171,7 +171,7 @@ Response:
   "total": 2,
   "completed": 2,
   "results": [],
-  "call": "9f4423-57",
+  "call": "0806e8-57",
   "saved": false
 }
 ```
@@ -192,7 +192,7 @@ Request (`tools/call` params):
       "name": "API examples"
     },
     "timings": true,
-    "key": "api-examples-1797346281303",
+    "key": "api-examples-1797357320115",
     "steps": [
       {
         "tool": "run_script",
@@ -237,10 +237,10 @@ Response:
           }
         ]
       },
-      "ms": 0
+      "ms": 4
     }
   ],
-  "call": "9f4423-58",
+  "call": "0806e8-58",
   "saved": false
 }
 ```
@@ -390,4 +390,4 @@ Response (`isError: true`):
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

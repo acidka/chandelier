@@ -155,7 +155,25 @@
     if (tab >= doc.artboards.length) throw new Error('Artboard ' + tab + ' does not exist.');
     var items = templateItems(a, doc), tr = doc.artboards[tab].artboardRect;
     if (!items.length) throw new Error('The template is empty: no visible items on artboard ' + tab + (a.refs !== undefined ? ' / for refs' : '') + '.');
-    if (act === 'scan') return { artboard: tab, items: items.length, template: uuids(items), fields: scan(items) };
+    if (act === 'scan') {
+      var sc = { artboard: tab, items: items.length, template: uuids(items), fields: scan(items) };
+      // grid: cells (1-based) whose copy would reach past the artboard, which is the template artboard's size
+      // (issue #5: a card-sized artboard with dx/dy of a card put 2 of 3 copies on no artboard)
+      if (a.grid && items.length) {
+        var bb = null, q;
+        for (q = 0; q < items.length; q++) {
+          var vb = A.vb(items[q]);
+          bb = bb ? [Math.min(bb[0], vb[0]), Math.max(bb[1], vb[1]), Math.max(bb[2], vb[2]), Math.min(bb[3], vb[3])] : [vb[0], vb[1], vb[2], vb[3]];
+        }
+        var gx = A.u(a.grid.dx), gy = A.u(a.grid.dy), out0 = [];
+        for (q = 0; q < a.grid.cols * a.grid.rows; q++) {
+          var ox = (q % a.grid.cols) * gx, oy = Math.floor(q / a.grid.cols) * gy;
+          if (bb[0] + ox < tr[0] - 0.5 || bb[2] + ox > tr[2] + 0.5 || bb[1] - oy > tr[1] + 0.5 || bb[3] - oy < tr[3] - 0.5) out0.push(q + 1);
+        }
+        if (out0.length) sc.grid_outside = out0;
+      }
+      return sc;
+    }
 
     if (act === 'done') {
       // remove the template items and their artboard

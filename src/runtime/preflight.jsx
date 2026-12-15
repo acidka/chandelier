@@ -202,8 +202,7 @@
     var installed = {};
     function fontOk(name) {
       if (installed.hasOwnProperty(name)) return installed[name];
-      var ok = true;
-      try { app.textFonts.getByName(name); } catch (e) { ok = false; }
+      var ok = !!A.fontByName(name);
       installed[name] = ok;
       return ok;
     }
@@ -320,7 +319,7 @@
         if (it.parent.typename === 'Layer') {
           var vb = A.vb(it);
           if (!onSomeArtboard(vb)) hit('off_artboard', it);
-          else if (crossesEdge(vb)) edgeItems++;
+          else if (crossesEdge(vb)) { edgeItems++; if (t === 'TextFrame') hit('off_artboard', it, 'text crosses the artboard edge'); }
         }
       } catch (e) {}
       try { if (it.opacity < 100 || String(it.blendingMode) !== 'BlendModes.NORMAL') hit('transparency', it, 'opacity ' + it.opacity + ', ' + String(it.blendingMode).replace('BlendModes.', '').toLowerCase()); } catch (e) {}

@@ -57,7 +57,8 @@ Response:
       "uuid": "804",
       "box": [200, 20, 90, 73.5]
     }
-  ]
+  ],
+  "replaced": ["713", "712", "694", "… 1 more"]
 }
 ```
 
@@ -167,4 +168,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

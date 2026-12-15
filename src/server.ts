@@ -18,6 +18,7 @@ import { defaultSettings } from './settings.js';
 import { profile, toolsTool } from './tools/tools_meta.js';
 import { guideNames, guideText, guideSummary } from './skill.js';
 import { staleSkills } from './install-skill.js';
+import { Breaker } from './breaker.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
 Conventions: coordinates [x, y, w, h] from the top-left of the active artboard, y down, in points (configure: units mm/in/px, origin, artboard). Colours "cmyk(100,85,30,25)", "gray(60)", "#1e2a44", "swatch:Name", "swatch:Name@50", "gradient:Name@45", "none". Refs (one or a list): uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (an earlier batch step). Uuids change when a document is reopened.
@@ -32,10 +33,15 @@ Build a document (aim for ~8 Illustrator calls; no status call first):
 Only touch documents you created or were asked to change. Leave a finished document open for the user to look at; close it only when asked or when a job opens many files (batch files closes each itself).
 No Illustrator skill loaded? Read status {guide: "main"} once before a job (recreating from an image: also guide "recreate").`;
 
+const breaker = Breaker.fromEnv();
+
 /** Run one tool: custom run(), or its runtime step. Never throws. */
 export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<CallToolResult> {
   const t = performance.now();
+  const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
+  if (refused) return fail(refused);
   const r = await callToolInner(tool, args, ctx);
+  breaker?.record(bk, !r.isError, r.isError ? firstText(r) : '');
   // every positional reply says its units (a session left in pt while the agent thought mm cost a round), and the frame
   // when it isn't the default one
   const note = !r.isError && POSITIONAL.has(tool.name) && !(tool.name === 'preview' && args?.image) ? frameNote(ctx.settings, callFrames(tool.name, args)) ?? `units: ${ctx.settings.units}` : null;

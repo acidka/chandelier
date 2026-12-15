@@ -8,7 +8,7 @@ What an agent reads in `tools/list`:
 
 ```text
 Structure and stacking. action:
-"group" (refs → one group at the frontmost item's place, order kept; name) · "ungroup" (groups → their items; clipping released unless release_clip:false) ·
+"group" (refs → one group at the frontmost item's place, order kept; name) · "ungroup" (groups → their items; a clipped group needs release_clip: true removes the mask, false keeps it whole) ·
 "clip" (refs → clipping group; mask = the frontmost item or mask ref; must be a path/compound) · "compound" (paths → compound path) · "release_compound" ·
 "front" | "forward" | "backward" | "back" (z-order, relative order kept) ·
 "move_into" (target: "layer:Name" (created if missing) or a group; position "front" (default) | "back") · "move_above" | "move_below" (target item).
@@ -23,7 +23,7 @@ Returns the resulting items.
 | `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `name` | string |  | group: name of the new group. |
 | `mask` | string or number |  | clip: the mask path ref (default the frontmost item). |
-| `release_clip` | boolean |  | ungroup: release clipping groups too (default true). |
+| `release_clip` | boolean |  | ungroup of a clipped group: true removes the mask and ungroups, false keeps the group whole (listed in kept_clipped). Required when a group is clipped (since 0.8.12: refused without it). |
 | `target` | string or number |  | move_into: "layer:Name" or a group. move_above / move_below: the item to stack against. |
 | `position` | `"front"` \| `"back"` |  | move_into: front (default) or back of the target. |
 
@@ -186,4 +186,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

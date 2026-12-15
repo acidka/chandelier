@@ -103,11 +103,46 @@
     }
     return tf;
   }
+  // Point text can't overset: it grows, past its artboard (issue #5: 126 -> 504 pt on a 232 pt artboard, silently).
+  // How far a point text frame sticks out of the artboard it overlaps most, in pt (0 = inside; -1 = on no artboard).
+  A.overhang = function (tf) {
+    try { if (tf.kind !== TextType.POINTTEXT) return 0; } catch (e) { return 0; }
+    var b = A.vb(tf), abs = A.doc().artboards, best = null, bestArea = 0;
+    for (var i = 0; i < abs.length; i++) {
+      var r = abs[i].artboardRect;
+      var w = Math.min(b[2], r[2]) - Math.max(b[0], r[0]), h = Math.min(b[1], r[1]) - Math.max(b[3], r[3]);
+      if (w > 0 && h > 0 && w * h > bestArea) { bestArea = w * h; best = r; }
+    }
+    if (!best) return -1;
+    var o = Math.max(best[0] - b[0], b[2] - best[2], b[1] - best[1], best[3] - b[3]);
+    return o > 0.5 ? o : 0;
+  };
+  function reportOffArtboard(frames, res, grownFrom) {
+    var off = [], notes = [];
+    for (var i = 0; i < frames.length; i++) {
+      var o = A.overhang(frames[i]);
+      if (!o) continue;
+      off.push(frames[i].uuid);
+      notes.push(frames[i].uuid + (o < 0 ? ' (on no artboard)' : ' (' + (Math.round(A.toU(o) * 10) / 10) + ' ' + A.S.units + ' out)'));
+    }
+    if (off.length) { res.off_artboard = off; A.warn(off.length + ' point text frame(s) reach past the artboard: ' + notes.join(', ') + '. Shorten the text, lower the size, or use area text (w, h).'); }
+    if (grownFrom) {
+      var grown = [];
+      for (i = 0; i < frames.length; i++) {
+        var w0 = grownFrom[frames[i].uuid];
+        if (!w0) continue;
+        var w1 = A.vb(frames[i]); w1 = w1[2] - w1[0];
+        if (w1 > w0 * 1.5) grown.push(frames[i].uuid + ' ' + (Math.round(A.toU(w0) * 10) / 10) + ' -> ' + (Math.round(A.toU(w1) * 10) / 10) + ' ' + A.S.units);
+      }
+      if (grown.length) A.warn('Point text grew wider: ' + grown.join(', ') + '. Check its neighbours.');
+    }
+  }
   A.cmd.create_text = function (a) {
     var made = A.createEach(a, makeText), res = A.outList(made);
     var over = [];
     for (var i = 0; i < made.length; i++) if (A.overset(made[i])) over.push(made[i].uuid);
     if (over.length) { res.overset = over; A.warn(over.length + ' area/path text frame(s) are too small for their text (overset): ' + over.join(', ')); }
+    reportOffArtboard(made, res, null);
     return res;
   };
 
@@ -139,9 +174,10 @@
     } else if (a.replace) A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); });
     else throw new Error('Give refs (text frames or groups), or replace:{find, with} to work on every text frame.');
     if (!frames.length) throw new Error('No text frames in ' + A.json(a.refs) + '.');
-    var changed = [];
+    var changed = [], widths = {};
     for (i = 0; i < frames.length; i++) {
       var tf = frames[i], n = 0;
+      try { if (tf.kind === TextType.POINTTEXT) { var vb0 = A.vb(tf); widths[tf.uuid] = vb0[2] - vb0[0]; } } catch (e) {}
       if (tf.locked) { A.warn('Skipped locked text frame ' + tf.uuid + '.'); continue; }
       if (a.contents !== undefined) { tf.contents = String(a.contents).replace(/\r\n|\n/g, '\r'); n++; }
       if (a.replace) {
@@ -179,6 +215,7 @@
     var over = [];
     for (i = 0; i < changed.length; i++) if (A.overset(changed[i])) over.push(changed[i].uuid);
     if (over.length) { res.overset = over; A.warn(over.length + ' text frame(s) now overset: ' + over.join(', ')); }
+    reportOffArtboard(changed, res, widths);
     return res;
   };
 })($.global.AIA);

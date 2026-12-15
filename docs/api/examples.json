@@ -1,5 +1,5 @@
 {
-  "captured": "2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10",
+  "captured": "2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12",
   "examples": [
     {
       "tool": "status",
@@ -12,12 +12,28 @@
             "running": true,
             "version": "29.1.0",
             "locale": "ru_RU",
-            "documents": [],
+            "documents": [
+              {
+                "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
+                "saved": true,
+                "active": true,
+                "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+              }
+            ],
             "mrap": {
-              "retried": 0,
-              "failed": 0
+              "retried": 1,
+              "failed": 2
             },
-            "last_call": null,
+            "last_call": {
+              "call": "ebba35-83",
+              "cmd": "documents",
+              "finished": true,
+              "started": 1797357191819,
+              "ok": true,
+              "ms": 270,
+              "created": [],
+              "doc": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+            },
             "settings": {
               "units": "pt",
               "origin": "artboard",
@@ -26,17 +42,21 @@
               "reply": "brief",
               "timeout": 300
             },
-            "latency_ms": 152.8,
-            "runtime": "2f31f1249c",
-            "runtime_loads": 1,
+            "latency_ms": 151.3,
+            "runtime": "68e97b60fb",
+            "runtime_loads": 0,
             "bridge_spawns": 1,
-            "server": "0.8.10",
+            "server": "0.8.12",
             "transport": "bridge",
             "session": {
-              "hours": 0,
-              "calls": 3
+              "hours": 3,
+              "calls": 1677
             }
           }
+        },
+        {
+          "type": "text",
+          "text": "Illustrator has taken scripts for 3.0 h (1677 calls) since it started: long sessions crash more often, and a crash loses unsaved work. At the next pause: save the documents, then status {restart} (it reopens them)."
         }
       ]
     },
@@ -49,7 +69,7 @@
       "content": [
         {
           "type": "text",
-          "text": "# Print products: requirements and set-up\n\nCommon print-shop specs for each product, and how to set one up in two calls. These are sensible defaults; **the\nprinter's own spec sheet always wins** — when the user names a printer or gives a spec, use its numbers (pass them to\nthe recipe as `w`, `h`, `bleed`, `safe`, `pages`, panel widths…).\n\n## Set-up in two calls\n\n1. `documents new` at the trim size with the product's bleed, CMYK, units mm:\n   `{width: 85, height: 55, units: \"mm\", color: \"cmyk\", bleed: 3, title}` (one artboard is enough).\n2. `run_script {recipe: \"print-product\", args: [{product: \"business-card-eu\"}]}` — it lays out and names the\n   artboards (front/back, pages, outside/inside, months), draws the non-printing, locked layer **Print guides**\n   (safe area, bleed, folds, spine, wire-o zone, hanger, grommets, hidden zones), a **CutContour** die line for\n   stickers and labels, and leaves the **Artwork** layer active. It returns the specs (trim, bleed, safe, ppi, export).\n   `{product: \"list\"}` names every product.\n\nBuild the design on Artwork: backgrounds to the bleed line, text and logos inside the safe area. Finish with\n`preview {preflight: true}` and `documents save {export: [{format: \"pdf\", preset: \"[PDF/X-4:2008]\", path}]}`.\n\n## Requirements for every product\n\n- **Colour:** CMYK document; global process swatches; spot colours only when the job is printed with them. Rich black\n  for large areas `cmyk(60,40,40,100)`; small text and thin lines 100 K only. Total in… [12542 more chars]"
+          "text": "# Print products: requirements and set-up\n\nCommon print-shop specs for each product, and how to set one up in two calls. These are sensible defaults; **the\nprinter's own spec sheet always wins** — when the user names a printer or gives a spec, use its numbers (pass them to\nthe recipe as `w`, `h`, `bleed`, `safe`, `pages`, panel widths…).\n\n## Set-up in two calls\n\n1. `documents new` at the trim size with the product's bleed, CMYK, units mm:\n   `{width: 85, height: 55, units: \"mm\", color: \"cmyk\", bleed: 3, title}` (one artboard is enough).\n2. `run_script {recipe: \"print-product\", args: [{product: \"business-card-eu\"}]}` — it lays out and names the\n   artboards (front/back, pages, outside/inside, months), draws the non-printing, locked layer **Print guides**\n   (safe area, bleed, folds, spine, wire-o zone, hanger, grommets, hidden zones), a **CutContour** die line for\n   stickers and labels, and leaves the **Artwork** layer active. It returns the specs (trim, bleed, safe, ppi, export).\n   `{product: \"list\"}` names every product.\n\nBuild the design on Artwork: backgrounds to the bleed line, text and logos inside the safe area. Finish with\n`preview {preflight: true}` and `documents save {export: [{format: \"pdf\", path}]}` (PDF/X-4 by default, whatever the installed preset is called).\n\n## Requirements for every product\n\n- **Colour:** CMYK document; global process swatches; spot colours only when the job is printed with them. Rich black\n  for large areas `cmyk(60,40,40,100)`; small text… [12578 more chars]"
         }
       ]
     },
@@ -125,6 +145,56 @@
       ]
     },
     {
+      "tool": "events",
+      "title": "Read the latest events and the current state (no wait)",
+      "arguments": {
+        "types": [
+          "selection",
+          "document"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "events": [],
+            "next": 1,
+            "state": null,
+            "panel": "connected"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "events",
+      "title": "Wait up to 2 s for a message (nothing arrives: an empty list)",
+      "note": "A bridge loops this with wait: 300; see [Writing your own panel bridge](../panel-bridge.md).",
+      "arguments": {
+        "types": [
+          "message"
+        ],
+        "wait": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "events": [],
+            "next": 1,
+            "state": {
+              "doc": null,
+              "path": "",
+              "docs": 0,
+              "saved": true,
+              "count": 0,
+              "items": []
+            },
+            "panel": "connected"
+          }
+        }
+      ]
+    },
+    {
       "tool": "documents",
       "title": "Open documents",
       "arguments": {
@@ -139,6 +209,12 @@
               "saved": false,
               "active": true,
               "path": null
+            },
+            {
+              "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
+              "saved": true,
+              "active": false,
+              "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
             }
           ]
         }
@@ -1589,6 +1665,12 @@
                   73.5
                 ]
               }
+            ],
+            "replaced": [
+              "713",
+              "712",
+              "694",
+              "… 1 more"
             ]
           }
         }
@@ -2049,8 +2131,8 @@
             },
             "doc": "API examples",
             "saved": false,
-            "ms": 34,
-            "call": "9f4423-54"
+            "ms": 17,
+            "call": "0806e8-54"
           }
         }
       ]
@@ -2078,8 +2160,8 @@
             },
             "doc": "API examples",
             "saved": false,
-            "ms": 95,
-            "call": "9f4423-55"
+            "ms": 154,
+            "call": "0806e8-55"
           }
         }
       ]
@@ -2218,7 +2300,7 @@
                 }
               }
             ],
-            "call": "9f4423-56",
+            "call": "0806e8-56",
             "saved": false
           }
         },
@@ -2256,7 +2338,7 @@
             "total": 2,
             "completed": 2,
             "results": [],
-            "call": "9f4423-57",
+            "call": "0806e8-57",
             "saved": false
           }
         },
@@ -2274,7 +2356,7 @@
           "name": "API examples"
         },
         "timings": true,
-        "key": "api-examples-1797346281303",
+        "key": "api-examples-1797357320115",
         "steps": [
           {
             "tool": "run_script",
@@ -2321,10 +2403,10 @@
                     }
                   ]
                 },
-                "ms": 0
+                "ms": 4
               }
             ],
-            "call": "9f4423-58",
+            "call": "0806e8-58",
             "saved": false
           }
         },
@@ -2366,7 +2448,7 @@
       "title": "A key: the call is logged and runs once",
       "arguments": {
         "code": "return 1;",
-        "key": "api-examples-run-1797346281341"
+        "key": "api-examples-run-1797357320168"
       },
       "content": [
         {
@@ -2375,8 +2457,8 @@
             "result": 1,
             "doc": "API examples",
             "saved": false,
-            "ms": 4,
-            "call": "9f4423-60"
+            "ms": 8,
+            "call": "0806e8-60"
           }
         }
       ]
@@ -2385,26 +2467,26 @@
       "tool": "status",
       "title": "Did a call finish? (its id from a reply)",
       "arguments": {
-        "call": "9f4423-60"
+        "call": "0806e8-60"
       },
       "content": [
         {
           "type": "text",
           "json": {
-            "id": "9f4423-60",
+            "id": "0806e8-60",
             "tool": "run_script",
-            "key": "api-examples-run-1797346281341",
-            "started": "2026-12-15T14:51:21.341Z",
+            "key": "api-examples-run-1797357320168",
+            "started": "2026-12-15T17:55:20.169Z",
             "status": "ok",
-            "finished": "2026-12-15T14:51:21.346Z",
-            "ms": 5,
+            "finished": "2026-12-15T17:55:20.177Z",
+            "ms": 8,
             "doc": "API examples",
             "reply": {
               "result": 1,
               "doc": "API examples",
               "saved": false,
-              "ms": 4,
-              "call": "9f4423-60"
+              "ms": 8,
+              "call": "0806e8-60"
             }
           }
         }
@@ -2543,7 +2625,7 @@
                   1,
                   2
                 ],
-                "bytes": 792570,
+                "bytes": 792566,
                 "pages": 3,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -2639,7 +2721,7 @@
         {
           "type": "image",
           "mimeType": "image/png",
-          "kb": 16
+          "kb": 17
         },
         {
           "type": "text",
@@ -2937,7 +3019,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-Ji4mG3/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":932}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 regi… [382 more chars]"
+          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-BoUb3j/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":858}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 regi… [382 more chars]"
         }
       ]
     },
@@ -3075,7 +3157,7 @@
                   3,
                   4
                 ],
-                "bytes": 799400,
+                "bytes": 799399,
                 "pages": 5,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -3146,58 +3228,10 @@
             ],
             "closed": {
               "closed": "api-examples.ai",
-              "open": []
+              "open": [
+                "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+              ]
             }
-          }
-        }
-      ]
-    },
-    {
-      "tool": "events",
-      "title": "Read the latest events and the current state (no wait)",
-      "arguments": {
-        "types": [
-          "selection",
-          "document"
-        ]
-      },
-      "content": [
-        {
-          "type": "text",
-          "json": {
-            "events": [],
-            "next": 1,
-            "state": null,
-            "panel": "connected"
-          }
-        }
-      ]
-    },
-    {
-      "tool": "events",
-      "title": "Wait up to 2 s for a message (nothing arrives: an empty list)",
-      "note": "A bridge loops this with wait: 300; see [Writing your own panel bridge](../panel-bridge.md).",
-      "arguments": {
-        "types": [
-          "message"
-        ],
-        "wait": 2
-      },
-      "content": [
-        {
-          "type": "text",
-          "json": {
-            "events": [],
-            "next": 1,
-            "state": {
-              "doc": null,
-              "path": "",
-              "docs": 0,
-              "saved": true,
-              "count": 0,
-              "items": []
-            },
-            "panel": "connected"
           }
         }
       ]

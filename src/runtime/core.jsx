@@ -483,9 +483,39 @@ $.global.AIA = (function () {
   var COMMON = ['Helvetica Neue', 'Arial', 'Inter', 'Roboto', 'Open Sans', 'Montserrat', 'Poppins', 'Lato', 'Source Sans 3',
     'Source Sans Pro', 'Myriad Pro', 'Futura', 'Avenir Next', 'Gill Sans', 'Georgia', 'PT Serif', 'Times New Roman',
     'Minion Pro', 'Merriweather', 'Playfair Display', 'Garamond'];
+  // Some installed fonts can't be read by scripts: their .name / .style throw GFKU (issue #5: 8 entries of a variable
+  // font on Illustrator 31). One guarded pass lists the readable ones; A.fontAt is the hook a live test overrides.
+  A.fontAt = function (i) { return app.textFonts[i]; };
+  A.fontList = function () {
+    if (A.fontCacheList) return A.fontCacheList;
+    var out = [], bad = 0, badFam = {}, n = app.textFonts.length;
+    for (var i = 0; i < n; i++) {
+      try {
+        var tf = A.fontAt(i);
+        out.push({ font: tf, name: String(tf.name), family: String(tf.family), style: String(tf.style) });
+      } catch (e) {
+        bad++;
+        try { badFam[String(app.textFonts[i].family)] = true; } catch (e2) {}
+      }
+    }
+    var fams = [];
+    for (var f in badFam) if (badFam.hasOwnProperty(f)) fams.push(f);
+    A.brokenFonts = bad ? { count: bad, families: fams } : null;
+    if (bad) A.warn(bad + ' installed font entr' + (bad === 1 ? 'y' : 'ies') + ' cannot be read by scripts' + (fams.length ? ' (' + fams.join(', ') + ')' : '') + ': skipped.');
+    A.fontCacheList = out;
+    return out;
+  };
+  // installed font by exact PostScript name, or null (getByName throws for a missing font, and for every name when
+  // an unreadable entry is installed: then the guarded list decides)
+  A.fontByName = function (name) {
+    try { return app.textFonts.getByName(name); } catch (e) {}
+    var all = A.fontList();
+    for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i].font;
+    return null;
+  };
   function commonFamilies() {
-    var fams = {}, out = [], i;
-    for (i = 0; i < app.textFonts.length; i++) fams[String(app.textFonts[i].family)] = true;
+    var fams = {}, out = [], i, all = A.fontList();
+    for (i = 0; i < all.length; i++) fams[all[i].family] = true;
     for (i = 0; i < COMMON.length; i++) if (fams[COMMON[i]]) out.push(COMMON[i]);
     if (!out.length) for (var f in fams) { if (out.length >= 12) break; out.push(f); }
     return out;
@@ -495,17 +525,18 @@ $.global.AIA = (function () {
     var f = null;
     try { f = app.textFonts.getByName(name); } catch (e) {}
     if (!f) {
+      var all = A.fontList();
       // exact "Family Style" or PostScript name -> family name alone = its regular style -> PostScript prefix
       var norm = function (s) { return String(s).toLowerCase().replace(/[\s\-_]+/g, ''); };
       var want = norm(name), famRegular = null, famRank = -1, prefix = null, close = [], first = norm(String(name).split(/[\s\-_]+/)[0]);
-      for (var i = 0; i < app.textFonts.length; i++) {
-        var tf = app.textFonts[i], st = String(tf.style), fam = norm(tf.family);
-        if (norm(tf.family + st) === want || norm(tf.name) === want) { f = tf; break; }
+      for (var i = 0; i < all.length; i++) {
+        var tf = all[i], st = tf.style, fam = norm(tf.family);
+        if (norm(tf.family + st) === want || norm(tf.name) === want) { f = tf.font; break; }
         if (fam === want) {
           var rank = /^(regular|roman|book|normal)$/i.test(st) ? 2 : (/^medium$/i.test(st) ? 1 : 0);
-          if (famRegular === null || rank > famRank) { famRegular = tf; famRank = rank; }
+          if (famRegular === null || rank > famRank) { famRegular = tf.font; famRank = rank; }
         }
-        if (prefix === null && norm(tf.name).indexOf(want) === 0) prefix = tf;
+        if (prefix === null && norm(tf.name).indexOf(want) === 0) prefix = tf.font;
         // same first word of the family (Myriad Pro Bold -> Myriad Variable Concept): named in the error
         if (first.length >= 3 && close.length < 6 && fam.indexOf(first) === 0) close.push(tf.name);
       }
@@ -657,6 +688,13 @@ $.global.AIA = (function () {
   A.warnings = [];
   A.warn = function (msg) { A.warnings.push(String(msg)); };
 
+  // the active document as a person names it: its file path once saved, else its name
+  function docLabel() {
+    if (!app.documents.length) return null;
+    var d = app.activeDocument;
+    try { if (String(d.path) !== '') return d.fullName.fsName; } catch (e) {}
+    return d.name;
+  }
   function docName() { try { return app.documents.length ? app.activeDocument.name : null; } catch (e) { return null; } }
   // A document's identity: its file path once saved (two open files may share a name, e.g. two runs.ai), else its name
   function docKey(d) {
@@ -742,8 +780,8 @@ $.global.AIA = (function () {
   var READ_ONLY = { ping: 1, status: 1, calls: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
   // req = {cmd, args, settings}
   A.dispatch = function (req) {
-    var env, lvl = null;
-    A.warnings = []; A.created = []; A.steps = null;
+    var env, lvl = null, docAtStart;
+    A.warnings = []; A.created = []; A.steps = null; A.fontCacheList = null;
     A.count++;
     try { A.docsBefore = A.docNames(); } catch (e) { A.docsBefore = []; }
     // the last call that may have changed something: after a timeout, status shows whether it finished and what it made
@@ -757,6 +795,7 @@ $.global.AIA = (function () {
     try {
       setSettings(req.settings);
       keepDoc(req.doc);
+      if (req.cmd === 'script' || req.cmd === 'batch') { try { docAtStart = docLabel(); } catch (e) {} }
       var data;
       var c = A.cmd[req.cmd];
       if (!c) throw new Error('Unknown runtime command "' + req.cmd + '".');
@@ -778,6 +817,12 @@ $.global.AIA = (function () {
       A.last.doc = docName();
     }
     env.doc = docName();
+    // a script that saved under another name or switched documents: later calls work on the new one (issue #5 C14)
+    if (docAtStart !== undefined) {
+      var docAtEnd = null;
+      try { docAtEnd = docLabel(); } catch (e) {}
+      if (docAtEnd !== docAtStart) A.warn('The active document changed during this call: ' + (docAtStart || 'none') + ' -> ' + (docAtEnd || 'none') + '. Later calls work on the new one.');
+    }
     // what the document looks like after a script or a batch: its file and whether it has unsaved changes
     if (req.cmd === 'script' || req.cmd === 'batch') { try { env.docState = A.docState(); } catch (e) {} }
     try { env.docKey = app.documents.length ? docKey(app.activeDocument) : null; } catch (e) { env.docKey = null; }
@@ -957,7 +1002,11 @@ $.global.AIA = (function () {
         if (t !== 'TextFrame') return false;
         var ca = firstRun(it);
         if (!ca) return false;
-        if (font !== null && lower(ca.textFont.name).indexOf(font) < 0 && lower(ca.textFont.family + ' ' + ca.textFont.style).indexOf(font) < 0) return false;
+        if (font !== null) {
+          var fnm = '', ffs = '';
+          try { var tfo = ca.textFont; fnm = tfo.name; ffs = tfo.family + ' ' + tfo.style; } catch (e) {}
+          if (lower(fnm).indexOf(font) < 0 && lower(ffs).indexOf(font) < 0) return false;
+        }
         if (sizeMin !== null && (ca.size < sizeMin || ca.size > sizeMax)) return false;
       }
       if (fill !== null && A.fillOf(it) !== fill) return false;

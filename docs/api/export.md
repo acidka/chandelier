@@ -11,7 +11,7 @@ Export the active document (left unchanged).
 format: pdf | png | jpg | svg | webp. artboards: [indices] | "all" (default: all for pdf, else active). refs: just these items (png).
 path: a file or a folder (several outputs: <document or stem>-<artboard>.<ext>). variants: [{name, show:[layers], hide}] → one export each (<stem>-<name>).
 Screen assets (png, refs): each:true → a file per item by name; scales:[1,2,3] → name@2x.png….
-PDF: preset (default "[PDF/X-4:2008]" or any installed), pages "one_file" | "per_artboard", bleed: "document" (default) | number | [l, t, r, b] session units → TrimBox = artboard, BleedBox = page; output_intent: CMYK profile name ("FOGRA39", "GRACoL") or .icc path; marks: true adds trim/registration marks + colour bar outside the bleed (only if the printer asks); impose: "saddle" = printer spreads of a one-file booklet. Warns about variable fonts.
+PDF: preset (default the installed PDF/X-4 preset, "[PDF/X-4:2008]" in English; or any installed), pages "one_file" | "per_artboard", bleed: "document" (default) | number | [l, t, r, b] session units → TrimBox = artboard, BleedBox = page; output_intent: CMYK profile name ("FOGRA39", "GRACoL") or .icc path; marks: true adds trim/registration marks + colour bar outside the bleed (only if the printer asks); impose: "saddle" = printer spreads of a one-file booklet. Warns about variable fonts.
 Raster: scale (default 1) | dpi | width px; background white|transparent (png, webp); jpg quality 80. SVG clipped to the artboard; svg_text outline|text.
 Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?, boxes?}]} (trapped: a "Traps" layer → /Trapped True).
 ```
@@ -24,13 +24,13 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
 | `path` | string | yes | Output file, or a folder (several outputs: <stem>-<artboard>.<ext>). |
 | `artboards` | number ≥ 0[] or `"all"` |  | Artboard indices or "all" (default: all for pdf, else the active one). |
 | `refs` | string or number or list of (string or number) |  | png: export just these items. |
-| `preset` | string |  | pdf: PDF preset (default "[PDF/X-4:2008]"). |
+| `preset` | string |  | pdf: PDF preset (default the installed PDF/X-4 preset: "[PDF/X-4:2008]" in English, its localized name elsewhere; without one, Illustrator's default). A name that isn't installed is refused with the installed names. |
 | `pages` | `"one_file"` \| `"per_artboard"` |  | pdf: "one_file" or "per_artboard". |
 | `bleed` | `"document"` or number ≥ 0 or number ≥ 0[] (4) |  | pdf: "document" (default), a number, or [l, t, r, b] in session units. |
 | `scale` | number ≥ 0 |  | Raster: scale factor (default 1). |
 | `dpi` | number ≥ 0 |  | Raster: resolution (instead of scale). |
 | `width` | number ≥ 0 |  | Raster: width in px (instead of scale). |
-| `background` | `"white"` \| `"transparent"` |  | png / webp: white or transparent. |
+| `background` | `"white"` \| `"transparent"` |  | png / webp: white or transparent (transparent PNGs are always RGBA). |
 | `svg_text` | `"outline"` \| `"text"` |  | svg: text as outlines or live text. |
 | `output_intent` | string |  | pdf: CMYK output intent, a profile name ("FOGRA39") or an .icc path. |
 | `marks` | boolean |  | pdf: add trim/registration marks and a colour bar outside the bleed. |
@@ -97,7 +97,7 @@ Response:
     {
       "path": "/tmp/chandelier-api/print.pdf",
       "artboards": [0, 1, 2],
-      "bytes": 792570,
+      "bytes": 792566,
       "pages": 3,
       "pdfx": "PDF/X-4",
       "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -272,4 +272,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

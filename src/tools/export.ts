@@ -8,7 +8,32 @@ import { errorText } from './respond.js';
 import { readAiBleed, type Bleed } from '../aifile.js';
 import { mergePdfs, setBleedBoxes, pdfInfo, setOutputIntent, setTrapped, addPrinterMarks, imposeSaddle } from '../pdf.js';
 import { findProfile, type Icc } from '../icc.js';
-import { shrinkPngFile } from '../image.js';
+
+/** Raster output that is one colour gets blank: true and a warning (no file content check for svg, webp, pdf). */
+function checkBlank(file: string, r: Record<string, unknown>, what: string, warnings: string[]): void {
+  let c: string | null = null;
+  try { c = blankColor(decodeImage(readFileSync(file))); } catch { return; }
+  if (c === null) return;
+  r.blank = true;
+  warnings.push(`${what} exported as one colour (${c}): nothing visible there? Check the artboard, hidden layers or the refs.`);
+}
+
+export const DEFAULT_PRESET = '[PDF/X-4:2008]';
+/** The PDF preset to export with. Preset names are localized, so on a non-English Illustrator the English default
+ *  may not exist (export failed with error 129, issue #5): then the installed PDF/X-4 preset, else Illustrator's own
+ *  default (""). A preset asked for by name must be installed. installed null = unknown (older runtime): as asked. */
+export function choosePreset(asked: string | undefined, installed: string[] | null | undefined): { preset: string; warning?: string; error?: string } {
+  if (!installed) return { preset: asked ?? DEFAULT_PRESET };
+  if (asked !== undefined) {
+    if (asked === '' || installed.includes(asked)) return { preset: asked };
+    return { preset: asked, error: `PDF preset ${J(asked)} is not installed; nothing exported. Installed: ${installed.map((p) => J(p)).join(', ')}.` };
+  }
+  if (installed.includes(DEFAULT_PRESET)) return { preset: DEFAULT_PRESET };
+  const x4 = installed.find((p) => /X-4/i.test(p));
+  if (x4) return { preset: x4, warning: `No preset named ${DEFAULT_PRESET} (localized Illustrator): used ${J(x4)}.` };
+  return { preset: '', warning: `No PDF/X-4 preset installed: exported with Illustrator's default PDF settings (not PDF/X). Installed presets: ${installed.map((p) => J(p)).join(', ')}.` };
+}
+import { shrinkPngFile, ensureRgbaPngFile, blankColor, decodeImage } from '../image.js';
 
 /** Clip an exported SVG to its viewBox (= the artboard): Illustrator keeps art that lies outside it, and renderers
  * other than browsers' <img> draw it. */
@@ -45,7 +70,7 @@ export const export_tool: ToolDef = {
 format: pdf | png | jpg | svg | webp. artboards: [indices] | "all" (default: all for pdf, else active). refs: just these items (png).
 path: a file or a folder (several outputs: <document or stem>-<artboard>.<ext>). variants: [{name, show:[layers], hide}] → one export each (<stem>-<name>).
 Screen assets (png, refs): each:true → a file per item by name; scales:[1,2,3] → name@2x.png….
-PDF: preset (default "[PDF/X-4:2008]" or any installed), pages "one_file" | "per_artboard", bleed: "document" (default) | number | [l, t, r, b] session units → TrimBox = artboard, BleedBox = page; output_intent: CMYK profile name ("FOGRA39", "GRACoL") or .icc path; marks: true adds trim/registration marks + colour bar outside the bleed (only if the printer asks); impose: "saddle" = printer spreads of a one-file booklet. Warns about variable fonts.
+PDF: preset (default the installed PDF/X-4 preset, "[PDF/X-4:2008]" in English; or any installed), pages "one_file" | "per_artboard", bleed: "document" (default) | number | [l, t, r, b] session units → TrimBox = artboard, BleedBox = page; output_intent: CMYK profile name ("FOGRA39", "GRACoL") or .icc path; marks: true adds trim/registration marks + colour bar outside the bleed (only if the printer asks); impose: "saddle" = printer spreads of a one-file booklet. Warns about variable fonts.
 Raster: scale (default 1) | dpi | width px; background white|transparent (png, webp); jpg quality 80. SVG clipped to the artboard; svg_text outline|text.
 Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?, boxes?}]} (trapped: a "Traps" layer → /Trapped True).`,
   shape: {
@@ -112,13 +137,16 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
           } catch { /* keep the larger image */ }
           delete env.data.resize_to;
         }
-        return { ok: true, data: { path: file, bytes: statSync(file).size, ...env.data } };
+        if (a.background === 'transparent') { try { ensureRgbaPngFile(file); } catch { /* keep Illustrator's file */ } }
+        const data: Record<string, unknown> = { path: file, bytes: statSync(file).size, ...env.data };
+        checkBlank(file, data, basename(file), warnings);
+        return { ok: true, data };
       };
       const baseDpi = a.dpi ?? 72 * (a.scale ?? 1);
       if (!a.each && !a.scales) {
         const r = await capture(a.refs, extname(target) ? target : join(target, 'items.png'), baseDpi);
         if (!r.ok) return { content: [{ type: 'text', text: errorText(r as any) }], isError: true };
-        return text({ files: [r.data] });
+        return text({ files: [r.data], ...(warnings.length ? { warnings } : {}) });
       }
       const scales: number[] = a.scales ?? [1];
       const suffix = (k: number) => (k === 1 ? '' : `@${k}x`);
@@ -150,6 +178,7 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
       if (a.format !== 'pdf') return fail('output_intent goes with format "pdf"');
       try { icc = findProfile(a.output_intent); } catch (e) { return fail('output_intent: ' + (e as Error).message); }
     }
+    let presetUsed: string | undefined;
     const prep = await rt.cmd<any>('export_prep', { artboards: a.artboards, format: a.format });
     if (!prep.ok) return { content: [{ type: 'text', text: errorText(prep) }], isError: true };
     const P = prep.data;
@@ -166,7 +195,11 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
         }
       }
       if (bleed && !(bleed.left || bleed.top || bleed.right || bleed.bottom)) bleed = null;
-      const preset = a.preset ?? '[PDF/X-4:2008]';
+      const pick = choosePreset(a.preset, P.presets);
+      if (pick.error) return fail(pick.error);
+      if (pick.warning) warnings.push(pick.warning);
+      presetUsed = pick.preset;
+      const preset = pick.preset;
       if (P.transparent && /X-1a|X-3|PDF\/X-1|PDF\/X-3/i.test(preset)) warnings.push(`${P.transparent} item(s) with opacity or a blend mode: ${preset} flattens transparency (text near it may be rasterised or stitched). Use PDF/X-4 unless the printer insists; then check the PDF at 400 %.`);
       if (P.variable_fonts.length) warnings.push(`Variable fonts in use (${P.variable_fonts.join(', ')}): Illustrator names their instances after the default instance in PDFs (B10). Check the fonts in the PDF; outline the text if a print shop rejects it.`);
     }
@@ -175,7 +208,7 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
     const oneFile = a.format === 'pdf' && (a.pages ?? 'one_file') === 'one_file';
     if (a.impose && !oneFile) return fail('impose needs one PDF: pages "one_file" (the default).');
     const env = await rt.cmd<any>('export', {
-      format: a.format, artboards: a.artboards, dir, one_file: oneFile, preset: a.format === 'pdf' ? (a.preset ?? '[PDF/X-4:2008]') : undefined,
+      format: a.format, artboards: a.artboards, dir, one_file: oneFile, preset: a.format === 'pdf' ? presetUsed : undefined,
       bleed_pt: bleed ? [bleed.left, bleed.top, bleed.right, bleed.bottom] : null,
       scale: a.scale, dpi: a.dpi, width: a.width, background: a.background, svg_text: a.svg_text,
     }, { timeout: Math.max(settings.timeout, 600) });
@@ -185,7 +218,7 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
     const produced: { file: string; artboards: number[] }[] = [];
     for (const o of env.data.outputs as { sub: string; artboards: number[] }[]) {
       const fs = filesIn(join(dir, o.sub));
-      if (!fs.length) return fail(`Illustrator wrote no file for artboard(s) ${o.artboards.join(',')} (check the preset name: ${J(a.preset ?? '[PDF/X-4:2008]')}).`);
+      if (!fs.length) return fail(`Illustrator wrote no file for artboard(s) ${o.artboards.join(',')} (check the preset name: ${J(presetUsed ?? '')}).`);
       produced.push({ file: fs[0], artboards: o.artboards });
     }
     const nameOf = (i: number) => safe(P.boards.find((b: any) => b.i === i)?.name ?? String(i));
@@ -205,6 +238,7 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
       else dest = join(target, outputs.length === 1 && o.artboards.length > 1 ? `${docStem}${ext}` : `${docStem}-${nameOf(o.artboards[0])}${ext}`);
       mkdirSync(dirname(dest), { recursive: true });
       copyFileSync(o.src, dest);
+      if (a.format === 'png' && a.background === 'transparent') { try { ensureRgbaPngFile(dest); } catch { /* keep Illustrator's file */ } }
       // always normalise PDF boxes: also removes a document bleed a preset added when bleed 0 was asked for
       if (a.format === 'pdf') await setBleedBoxes(dest, bleed ?? { left: 0, top: 0, right: 0, bottom: 0 });
       if (a.format === 'pdf' && a.impose) { const im = await imposeSaddle(dest); impose.push(im); }
@@ -213,6 +247,7 @@ Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?
       if (a.format === 'pdf' && a.marks) await addPrinterMarks(dest);
       if (a.format === 'svg') writeFileSync(dest, clipSvgToViewBox(readFileSync(dest, 'utf8')));
       const r: any = { path: dest, artboards: o.artboards, bytes: statSync(dest).size };
+      if (a.format === 'png' || a.format === 'jpg') checkBlank(dest, r, `Artboard ${o.artboards.join(', ')}`, warnings);
       if (a.format === 'pdf') { const info = await pdfInfo(dest); Object.assign(r, { pages: info.pages, pdfx: info.pdfx, output_intent: info.output_intent ?? undefined, trapped: info.trapped === 'True' || undefined, boxes: info.boxes }); }
       results.push(r);
     }

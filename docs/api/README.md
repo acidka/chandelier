@@ -48,6 +48,7 @@ and **resources** `chandelier://skill/<name>`, the Illustrator skill that `statu
 | `CHANDELIER_TOOLS=lean` (or a comma list) | A smaller tool list (`status`, `documents`, `batch`, `run_script`, `preview`, `export`, `find_items`, `get_items`) plus a `tools` tool that lists, searches, describes and calls the rest |
 | `CHANDELIER_REPLY=full` | Every reply in full (default `brief`; also `configure {reply}`) |
 | `CHANDELIER_LOG=debug`, `CHANDELIER_LOG_FILE=<path>` | One JSON line per tool call, to stderr or to that file |
+| `CHANDELIER_RETRY_LIMIT` | Refuse a call that failed this many times in a row with the same arguments (default 3; `0` = off) |
 | `CHANDELIER_BRIDGE_START_MS` | How long to wait for the OS bridge to start (default 15 000; slow or emulated machines) |
 
 ## Replies
@@ -65,8 +66,10 @@ A tool call returns `content`, a list of items:
   "<base64>"}` items, usually after a text item with the measurements.
 - **Brief by default.** Replies keep the keys an agent usually needs (for example `uuid` and `box` of created items).
   `fields` on the reading tools asks for other keys; `configure {reply: "full"}` returns every key.
-- **Size cap.** A text reply over 20 000 characters is cut with a note: `… [truncated N chars: ask for less (limit,
-  fields)]`. Lists also stop at their `limit` with a `more` count.
+- **Size cap.** A text reply over 20 000 characters stays valid JSON: its largest list keeps its first items and a
+  long string is cut, and the reply gets `truncated: {cuts: [{path: "items", shown: 35, total: 110} | {path, chars}],
+  hint}` (a top-level list or string is wrapped as `{result, truncated}`). Before 0.8.12 the text was cut mid-JSON.
+  Lists also stop at their `limit` with a `more` count.
 
 ### Errors
 
@@ -82,6 +85,14 @@ A failed call is a normal result with `isError: true`. Its text is usually JSON:
 | `line`, `where` | an ExtendScript error: the line in your `run_script` code (or in the runtime module) |
 | `doc` | the document the call ran against |
 | `warnings` | anything noticed before the failure |
+
+**`run_script` code is checked as ES3** before it is sent: a syntax error (`let`, arrow functions, template strings…)
+comes back at once as `{"error": "not run: the code is not ES3 …", "line": 2, "column": 5}`; a comment `// es3:off`
+skips the check. When Illustrator then fails on an ES5 call (`.map`, `JSON`, `Object.keys`), the error gets a `hint`.
+
+**Repeated failures.** The same call (tool and arguments) failing 3 times in a row, or 5 times in 10 minutes, is
+refused without running (`not run: this exact … call failed …`) until something changes: other arguments, a success,
+or time. `CHANDELIER_RETRY_LIMIT=0` turns this off for clients that retry by their own rules.
 
 Arguments are checked before Illustrator is touched. A wrong type or a value outside an enum or range comes back as an
 `isError` result with plain text from the MCP SDK, naming the parameter and the allowed values:
@@ -128,8 +139,11 @@ differs, no step runs and the call fails naming what it found. `timings: true` a
 
 **Several clients.** Each server runs its own calls one at a time, and the panel runs scripts one at a time for every
 server connected to it, but nothing orders the calls of two servers against each other. Let one client write to a
-document; other MCP servers that only read Illustrator can run alongside (a user reported Adobe's Illustrator MCP,
-read-only, working next to a panel-mode server, issue #5). `status` tells which way calls go: `transport` is `panel`
+document; other MCP servers that only read Illustrator can run alongside. A tested pairing (issue #5, Illustrator
+31): Chandelier as the only writer and Adobe's own Illustrator MCP as a read-only plane. The panel's socket doesn't
+compete with Adobe's MCP for its session; a second stdio MCP client connected to Adobe's MCP does (its session is
+taken over and it backs off), so connect one client to Adobe's MCP. Scripts and batches report a warning when the
+active document changed during the call (a save under another name, a switch). `status` tells which way calls go: `transport` is `panel`
 while the panel is connected, else `bridge` (the OS bridge), and in panel mode `panel {connected, version, protocol}`.
 
 ## Conventions

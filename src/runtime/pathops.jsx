@@ -141,6 +141,8 @@
     var op = a.op, items = A.refs(a.refs), out = [], i, res;
     if (!items.length) throw new Error('No items for ' + A.json(a.refs) + '.');
     editable(items);
+    var inUuids = [];
+    for (i = 0; i < items.length; i++) { try { inUuids.push(items[i].uuid); } catch (e) {} }
     if (PF[op]) {
       if (items.length < 2 && !(items.length === 1 && items[0].typename === 'GroupItem')) throw new Error(op + ' needs at least 2 items (or one group).');
       var g = items.length === 1 ? items[0] : A.groupOf(items);
@@ -297,6 +299,17 @@
     } else throw new Error('Unknown op "' + op + '".');
     if (a.name && out.length === 1) out[0].name = a.name;
     for (i = 0; i < out.length; i++) A.track(out[i]);
-    return A.outList(out);
+    var r = A.outList(out);
+    // inputs that no longer exist: the result replaced them (unite etc. give new uuids, issue #5)
+    var outU = {}, gone = [], d = A.doc();
+    for (i = 0; i < out.length; i++) { try { outU[out[i].uuid] = true; } catch (e) {} }
+    for (i = 0; i < inUuids.length; i++) {
+      if (outU[inUuids[i]]) continue;
+      var alive = false;
+      try { alive = !!d.getPageItemFromUuid(inUuids[i]); } catch (e) {}
+      if (!alive) gone.push(inUuids[i]);
+    }
+    if (gone.length) r.replaced = gone;
+    return r;
   };
 })($.global.AIA);

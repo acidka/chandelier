@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2026-12-15 (bugs #1–#26, #28–#43 fixed or closed; none open but #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2026-12-15 (bugs #1–#26, #28–#43 fixed or closed; #44 open, #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered
@@ -13,7 +13,7 @@ Illustrator-side issues seen on Windows are quirks C30, C31. #27 is on branch `f
 
 | # | Sev. | Found | Where | Bug | Workaround | Fix idea |
 |---|---|---|---|---|---|---|
-_None._
+| #44 | 🟠 | 2026-12-15 | issue #5 (Illustrator 31, reporter) | Persistent `MRAP` on some rasters: `modify_items {x}` and `align_items` on a freshly placed raster, `get_items` and `export {refs}` on fixture C's raster, also after retries; `modify_items {opacity}` works. Not reproduced on 29.1 | `run_script` with your own bounds | Repro matrix of image kinds; a fallback bounds source; `E_MRAP` code ([plan A5](issue-5-plan.md#a5--persistent-mrap-on-some-rasters-fresh-place-and-fixture-c)) |
 
 ## To verify
 
@@ -30,6 +30,7 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2026-12-15 | Issue #5 (0.8.11 field run, Illustrator 31): 🔴 one unreadable font broke `fonts`, `create_text {font}` and `preflight missing_font` (C37); 🔴 replies over 20 000 characters were cut mid-JSON; 🟠 `ungroup {release_clip: false}` still dissolved clipped groups; 🔴 PDF export failed on a localized Illustrator (C38); 🟠 transparent PNGs without alpha (C39) | [plan](issue-5-plan.md), `test/live-issue5.mjs` |
 | 2026-12-15 | V7 verified: the panel starter (issue #2) opens the panel on Illustrator 31.0.0, macOS, at the first activation after launch (reporter's check on 0.8.9) | [panel plan § 4](panel-plan.md#4-set-it-up) |
 | 2026-12-09 | #43 🟠 (recreate suite 08 v4, v5) `scene` edit `rN stroke` on a band with no single centreline (the figures' outline loops: branches, uneven width) left the region out of the fills and drew no stroke either: the summary said `stroke?` and the region vanished from the render and the build. Centrelines are now fitted first; a region without one goes back to a fill and the reply says so (`rN: no single centreline … kept as a fill`) | unit `block1-1127.test.ts` (fails without the fix) |
 | 2026-12-03 | #39 🟡 (recreate suite 01) `preview {region, reference, sample}` returned `outside: true` for points outside the region: an agent lost a call re-asking. Those points are now read from one more render around just them | live `test/live-bugs-1127.mjs` |

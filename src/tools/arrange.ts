@@ -5,7 +5,7 @@ import { one, refSchema } from './common.js';
 export const arrange_items: ToolDef = {
   name: 'arrange_items',
   description: `Structure and stacking. action:
-"group" (refs → one group at the frontmost item's place, order kept; name) · "ungroup" (groups → their items; clipping released unless release_clip:false) ·
+"group" (refs → one group at the frontmost item's place, order kept; name) · "ungroup" (groups → their items; a clipped group needs release_clip: true removes the mask, false keeps it whole) ·
 "clip" (refs → clipping group; mask = the frontmost item or mask ref; must be a path/compound) · "compound" (paths → compound path) · "release_compound" ·
 "front" | "forward" | "backward" | "back" (z-order, relative order kept) ·
 "move_into" (target: "layer:Name" (created if missing) or a group; position "front" (default) | "back") · "move_above" | "move_below" (target item).

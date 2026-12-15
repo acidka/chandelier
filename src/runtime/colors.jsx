@@ -344,10 +344,11 @@
       var f = A.font(a.resolve);
       return { asked: a.resolve, name: f.name, family: f.family, style: f.style };
     }
+    var all = A.fontList();
     var q = a.query !== undefined ? String(a.query).toLowerCase().replace(/[\s\-_]+/g, '') : null;
     var out = [], lim = a.limit || 50, total = 0, fams = {};
-    for (var i = 0; i < app.textFonts.length; i++) {
-      var tf = app.textFonts[i];
+    for (var i = 0; i < all.length; i++) {
+      var tf = all[i];
       if (a.family !== undefined && String(tf.family).toLowerCase() !== String(a.family).toLowerCase()) continue;
       if (q !== null) {
         var hay = (tf.name + '|' + tf.family + tf.style).toLowerCase().replace(/[\s\-_]+/g, '');
@@ -358,6 +359,7 @@
       if (out.length < lim) out.push({ name: tf.name, family: tf.family, style: tf.style });
     }
     var res = { total: total, fonts: out };
+    if (A.brokenFonts) res.broken = A.brokenFonts.count;
     if (out.length < (a.families_only ? out.length : total)) res.more = 'narrow the query or raise limit';
     return res;
   };
