@@ -164,7 +164,7 @@ activation, so an Illustrator launched in the background opens the panel only on
 (`tell application "Adobe Illustrator" to activate` is enough; the panel then answers in ~0.4 s). A panel the user
 closes stays closed until Illustrator is relaunched: the starter has already run and stays loaded, and only
 **Window → Extensions → Chandelier** reopens it. On quit the panel removes `~/.chandelier/panel.json`; after a crash
-the file can stay, so clients check that its `pid` is alive (and, in releases after 0.8.9, compare `started`).
+the file can stay, so clients check that its `pid` is alive (and, since 0.8.10, compare `started`).
 
 After `npm run build` reload the panel (close and reopen it, or `location.reload()` in DevTools). Switching branches
 leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --uninstall`.

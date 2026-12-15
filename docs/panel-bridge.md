@@ -294,4 +294,4 @@ first call, an attached image, history, and two messages sent back to back.
 - **Versions.** Server and panel check only `protocol` (1 since 0.5); a 0.8.8 server with a 0.8.9 panel was reported
   working (issue #5). After an upgrade run `install-panel` again so both come from the same release. `status` shows
   `transport` (`panel` or `bridge`) and, in panel mode, `panel {connected, version, protocol}`; `panel.json` holds
-  `pid` and `started` (newer than 0.8.9: tells a file left behind by a killed panel from a live one).
+  `pid` and `started` (since 0.8.10: tells a file left behind by a killed panel from a live one).
