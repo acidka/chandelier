@@ -320,8 +320,8 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
 
 ### Production grade (owner, 2026-12-15)
 
-From pet project to production tool: the plan with reasons, priorities and sizes is
-[production-plan.md](production-plan.md); tick items in both places. P0 first:
+From pet project to production tool, released as **0.9.0** (owner): the plan with reasons, priorities and sizes is
+[production-plan.md](production-plan.md); tick items in both places. P0 items are the 0.9.0 scope:
 
 - [ ] ⏳ R1 Green CI as a release gate (why the macOS job is cancelled; `ci` required before `release.yml` publishes)
 - [ ] ⏳ D4 Breaking-change marker in CHANGELOG release rows until 1.0 (first one: call ids are strings since 0.8.11)

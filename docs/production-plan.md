@@ -1,7 +1,7 @@
 # Production-grade plan
 
 Started 2026-12-15 (after 0.8.11). Goal (owner): Chandelier is a production tool people can run a business on, not a
-pet project. This page lists what that takes, by area, with a priority and a rough size. The open items are also in
+pet project. Target (owner, 2026-12-15): this upgrade ships as **0.9.0**. This page lists what that takes, by area, with a priority and a rough size. The open items are also in
 the [roadmap](roadmap.md#production-grade-owner-2026-12-15); tick them there and here together.
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
@@ -95,8 +95,13 @@ What still reads as a pet project:
 
 ## Order
 
+**0.9.0** (the production upgrade):
+
 1. R1 green CI as a gate · D4 breaking-change marker · D1 contributing and templates · S1 security policy (all S)
 2. O1 `doctor` · O2 error codes · T1 tool-list budget
 3. R2 live runner · R6 Windows x64 → P1 panel out of experimental
+
+**1.0**:
+
 4. D2 support policy · D3 1.0 contract → release 1.0
 5. The rest by demand (pipeline users first: F1–F3)
