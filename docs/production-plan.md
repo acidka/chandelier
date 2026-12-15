@@ -1,0 +1,102 @@
+# Production-grade plan
+
+Started 2026-12-15 (after 0.8.11). Goal (owner): Chandelier is a production tool people can run a business on, not a
+pet project. This page lists what that takes, by area, with a priority and a rough size. The open items are also in
+the [roadmap](roadmap.md#production-grade-owner-2026-12-15); tick them there and here together.
+
+Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
+
+## Where it stands (2026-12-15)
+
+Strong already:
+
+- 481 unit tests; 264 live checks that pass through the OS bridge and through the panel (Illustrator 29.1, macOS).
+- An API reference generated from the tool schemas, with examples captured from Illustrator; a unit test fails when
+  they drift. Tool-list and reply-size budgets are unit tests too.
+- Releases publish from a tag: npm with provenance (trusted publishing), GitHub release with the `.mcpb`, GitHub
+  Packages, MCP Registry; `main` moves only after npm has the version.
+- Command receipts, `expect_doc`, the unsaved-document guard and the B1 style-read guard protect users' work.
+
+What still reads as a pet project:
+
+- CI on `develop` is red: the macOS job has been cancelled without a failing step (2026-12-12, 2026-12-15). Live
+  tests run only when someone runs them by hand.
+- No `SECURITY.md`, `CONTRIBUTING.md`, issue or PR templates, Dependabot.
+- No logs: a bug report depends on what the user remembers. Errors are text only, so pipelines match on wording.
+- The panel is experimental, unsigned (needs `PlayerDebugMode`) and has never run on x64 Windows (V3).
+- The tool list is at its budget (62.3 of 62.5 KB): every new option now costs a trim elsewhere.
+- No written support policy or API contract: a reply shape change (the call id went from number to string in 0.8.11)
+  is not marked as breaking anywhere.
+
+## 1. Reliability
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| R1 | **Green CI as a release gate.** Find why the macOS job is cancelled (the `cancel-in-progress` concurrency group explains a newer push, not the 2026-12-15 13:40 cancel); make `ci` on the release commit a required check in `release.yml` | A red CI that everyone ignores hides real failures | P0 | S |
+| R2 | **Self-hosted live runner.** A Mac with Illustrator runs `npm run test:live` (OS bridge and panel) on each release tag; the release waits for it | Today "tested live" means "someone remembered" | P0 | M |
+| R3 | **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
+| R4 | **Server/panel compatibility test**: old server + new panel and the reverse at `protocol: 1`, in CI with the fake panel | Staged upgrades (issue #5) rely on it; today only a user report covers it | P1 | S |
+| R5 | **Long-session watchdog**: opt-in save-and-`status {restart}` at a pause once the session passes the C30/C35 thresholds | Long sessions crash Illustrator and lose work; today we only warn | P2 | M |
+| R6 | **Windows x64 run** (roadmap item, closes V3) | Half the market; the panel has never run there | P0 | M |
+
+## 2. Observability
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| O1 | **`chandelier-mcp doctor`**: Node, Illustrator running and version, panel installed / linked / its version, `PlayerDebugMode` per CSXS, `panel.json` pid alive and `started`, starter present, server↔panel protocol, recorded `bridge-launch.json` entry exists. Prints a report to paste into an issue | Issue #5's user built this themselves; every bug report needs it | P0 | S |
+| O2 | **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY_UNKNOWN`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
+| O3 | **Opt-in local log**: `CHANDELIER_LOG=<file>` (JSON lines: time, tool, call id, ms, outcome, error code, transport; never arguments or document text) | Lets a user send facts instead of memories | P1 | S |
+| O4 | **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
+
+## 3. Security and trust
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| S1 | **`SECURITY.md`** with how to report, and a short **threat model**: the panel's 127.0.0.1 socket and token, `run_script` = arbitrary ExtendScript, `codex-bridge` running an agent on document text, `~/.chandelier` files and their modes | Companies ask for it before installing | P0 | S |
+| S2 | **Panel socket check**: token per panel start (done), `panel.json` and `calls.json` private on Windows too (ACL, not only `0600`), reject non-loopback peers | The socket runs scripts in Illustrator | P1 | S |
+| S3 | **Dependabot** for npm and GitHub Actions; CI fails on known vulnerabilities in the 4 runtime dependencies | Supply chain | P1 | S |
+| S4 | npm provenance | Already on (`npm publish --provenance` in `release.yml`) | ✅ | — |
+| S5 | **Revisit panel signing** (decided unsigned on 2026-12-12): `PlayerDebugMode` lets *any* unsigned panel load, which company IT will refuse; a signed ZXP as an option next to `install-panel` | Enterprise installs | P2 | M |
+
+## 4. Tokens and performance
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| T1 | **Tool-list budget**: make `CHANDELIER_TOOLS=lean` the default for new installs, or split each description into a short part (always sent) and a long part (`tools {name}` / `status {guide}`) | 62.3 of 62.5 KB: no room for new options | P0 | M |
+| T2 | **Scene analysis cache on disk** by image hash | Re-runs of the same reference repeat seconds of work | P2 | S |
+| T3 | Keep reply-size and schema budgets as CI gates (already unit tests); add the per-job budget (O4) | — | P1 | S |
+
+## 5. Pipelines (issue #5 users)
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| F1 | **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
+| F2 | **`batch {dry_run}` without `files`**: check every step against the current document (refs exist, fonts installed, artboards exist) and change nothing | Catch a bad job before it half-runs | P1 | M |
+| F3 | **Headless CLI**: `chandelier-mcp run job.json` runs a batch (with `key`, `expect_doc`) without an MCP client | Print shops and CI jobs want a command, not an agent | P1 | M |
+| F4 | **Pipeline mode**: one setting that turns on what a pipeline needs (receipts with keys, no auto-retry of writes, the lock, error codes) | One switch instead of five conventions | P2 | S |
+| F5 | **Events out**: export finished, preflight failed, call finished, as a webhook or a JSON-lines file | Pipelines can react instead of polling | P2 | M |
+
+## 6. Product
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| P1 | **Panel out of experimental** (roadmap item; needs R6) | The most visible part still says "not ready" | P0 | — |
+| P2 | **First-run check**: `status {launch}` → sample document → preview, in two minutes, from the README | A new user sees success before reading docs | P1 | S |
+| P3 | **Results gallery**: job → result image → tokens / time / tool calls, from `docs/research/benchmarks.md` | Production users buy measured results, not feature lists | P2 | M |
+
+## 7. Process
+
+| | Item | Why | Pri. | Size |
+|---|---|---|---|---|
+| D1 | **`CONTRIBUTING.md`** (from AGENTS.md: build, tests, docs rules, release order), **issue templates** (bug: versions, transport, `doctor` output; feature), **PR template** with the docs checklist | Outside contributors (PR #1, #4) already exist | P0 | S |
+| D2 | **Support policy**: Illustrator versions (29.x, 31.x…), macOS and Windows versions, Node ≥ 22.15, how long each stays supported | Users need to know what they can rely on | P1 | S |
+| D3 | **1.0 contract**: tool names, reply shapes, error codes (O2) and `protocol` frozen; then minor = features, patch = fixes, a breaking change = major with a migration note | 0.8.x patch releases add features and changed a reply field type | P1 | M |
+| D4 | **Breaking-change marker** in the CHANGELOG release rows until 1.0 (e.g. "⚠ call ids are strings") | Integrators read release notes | P0 | S |
+
+## Order
+
+1. R1 green CI as a gate · D4 breaking-change marker · D1 contributing and templates · S1 security policy (all S)
+2. O1 `doctor` · O2 error codes · T1 tool-list budget
+3. R2 live runner · R6 Windows x64 → P1 panel out of experimental
+4. D2 support policy · D3 1.0 contract → release 1.0
+5. The rest by demand (pipeline users first: F1–F3)

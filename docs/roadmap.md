@@ -318,6 +318,26 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
   tokens per step)
 - [x] ✅ Panel Status tab: "N connected clients · M waiting for messages" (nine languages)
 
+### Production grade (owner, 2026-12-15)
+
+From pet project to production tool: the plan with reasons, priorities and sizes is
+[production-plan.md](production-plan.md); tick items in both places. P0 first:
+
+- [ ] ⏳ R1 Green CI as a release gate (why the macOS job is cancelled; `ci` required before `release.yml` publishes)
+- [ ] ⏳ D4 Breaking-change marker in CHANGELOG release rows until 1.0 (first one: call ids are strings since 0.8.11)
+- [ ] ⏳ D1 `CONTRIBUTING.md`, issue templates (bug report asks for `doctor` output), PR template with the docs checklist
+- [ ] ⏳ S1 `SECURITY.md` and a short threat model (panel socket, `run_script`, `codex-bridge`, `~/.chandelier`)
+- [ ] ⏳ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
+- [ ] ⏳ O2 Stable error codes next to every error text
+- [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
+- [ ] ⏳ R2 Self-hosted Mac runner: `test:live` (bridge and panel) on every release tag
+- [ ] ⏳ R6 Windows x64 run (the existing item under Platforms and panel), then the panel out of experimental
+- [ ] ⏳ P1 items: R3 two Illustrator versions live, R4 server/panel compatibility test, O3 opt-in log, O4 per-job
+  token budget, S2 socket hardening, S3 Dependabot, F1 write lock, F2 batch dry run, F3 headless CLI, P2 first-run
+  check, D2 support policy, D3 1.0 contract
+- [ ] 🧊 P2 items: R5 long-session watchdog, S5 signed panel option, T2 scene cache, F4 pipeline mode, F5 events out,
+  P3 results gallery
+
 ### Constraints
 
 - ❓ **Tool-list budget:** 60.1 of 61 KB (unit test; raised from 60 KB by the owner on 2026-12-01 for `run_script

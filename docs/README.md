@@ -23,6 +23,7 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 |-----|--------------|
 | [plan.md](plan.md) | Goals, principles, architecture, decisions with **pros and cons**, tool catalogue, risks, testing |
 | [roadmap.md](roadmap.md) | What's open and next, finished phases and milestones with their exit results, rejected ideas |
+| [production-plan.md](production-plan.md) | From pet project to production tool: reliability, observability, security, tokens, pipelines, product, process — priorities and sizes |
 | [../CHANGELOG.md](../CHANGELOG.md) | What each release added, and the dated log of every change |
 | [bugs.md](bugs.md) | Known bugs and unverified parts, with workarounds and fix ideas |
 | [recreate-testing.md](recreate-testing.md) | Testing the recreate guide with fresh subagents: reference artboard first, one artboard per test, prompt template, evaluation |
