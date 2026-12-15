@@ -80,6 +80,7 @@ export class PanelTransport extends Transport {
   /** Selected conversation as of the handshake (fetch a fresh one with history()). */
   chat: PanelChat | null = null;
   panelVersion = '';
+  panelProtocol: number | null = null;
   private sock: Socket | null = null;
   private pending = new Map<number, (m: PanelReply) => void>();
   private nextId = 0;
@@ -168,6 +169,7 @@ export class PanelTransport extends Transport {
             ready = true;
             this.sock = s;
             this.panelVersion = m.panel?.version ?? '';
+            this.panelProtocol = typeof m.panel?.protocol === 'number' ? m.panel.protocol : null;
             if (m.state) this.state = m.state;
             this.chat = m.chat ?? null;
             this.events.push({ type: 'panel', connected: true });

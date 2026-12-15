@@ -787,7 +787,11 @@ $.global.AIA = (function () {
         // "@n" sees every item of a long result (A.outList lists only the first 100 in d)
         var full = A.lastList;
         A.steps.push(full && d && d.count === full.length && d.more ? { items: full } : d);
-        out.push({ ok: true, data: d });
+        // a script step that returns {ok:false} failed, as if it threw (issue #5: guard scripts as step 1)
+        if (s.cmd === 'script' && d && typeof d === 'object' && d.ok === false) {
+          out.push({ ok: false, error: (typeof d.error === 'string' && d.error) ? d.error : 'The script returned ok:false.', data: d });
+          if (failed < 0) failed = i;
+        } else out.push({ ok: true, data: d });
       } catch (e) {
         var info = A.errorInfo(e, s.cmd === 'script');
         info.ok = false;

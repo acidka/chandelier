@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2026-12-09 (bugs #1–#26, #28–#43 fixed or closed; none open but #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2026-12-15 (bugs #1–#26, #28–#43 fixed or closed; none open but #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered
@@ -23,7 +23,6 @@ _None._
 | V3 | 2026-11-24 | Panel on x64 Windows | Not tested (no x64 machine) | A test on an x64 Windows machine |
 | V5 | 2026-12-12 | Panel snapshots during drags (PR #4) | Live: a canvas drag with sharing on, the Windows color picker preview, the macOS helper (`mouse-mac.js`) | Drag and pick colours in Illustrator with the panel open, on macOS and Windows |
 | V6 | 2026-12-12 | Panel assistant choice (PR #4) | Live: routing between signed-in Codex and Claude Code; a Chinese IME candidate after Alt+Tab on Windows | Owner check with both assistants signed in; V3 machine for the IME |
-| V7 | 2026-12-12 | Panel starter opens the panel at launch (issue #2) | Live on Illustrator 31: panel closed, quit, relaunch → panel opens and writes `~/.chandelier/panel.json` (checked only on 29.1, where `AutoVisible` also works) | Reporter of issue #2 or an Illustrator 31 machine |
 
 ## Fixed
 
@@ -31,6 +30,7 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2026-12-15 | V7 verified: the panel starter (issue #2) opens the panel on Illustrator 31.0.0, macOS, at the first activation after launch (reporter's check on 0.8.9) | [panel plan § 4](panel-plan.md#4-set-it-up) |
 | 2026-12-09 | #43 🟠 (recreate suite 08 v4, v5) `scene` edit `rN stroke` on a band with no single centreline (the figures' outline loops: branches, uneven width) left the region out of the fills and drew no stroke either: the summary said `stroke?` and the region vanished from the render and the build. Centrelines are now fitted first; a region without one goes back to a fill and the reply says so (`rN: no single centreline … kept as a fill`) | unit `block1-1127.test.ts` (fails without the fix) |
 | 2026-12-03 | #39 🟡 (recreate suite 01) `preview {region, reference, sample}` returned `outside: true` for points outside the region: an agent lost a call re-asking. Those points are now read from one more render around just them | live `test/live-bugs-1127.mjs` |
 | 2026-12-03 | #40 🟡 (recreate suite 01) `differences` called a rule that was in place `shifted [0, 4.11]`: moving the compare window onto a neighbouring line matched better. A shift now also needs the ink's centre to move the same way | unit `look.test.ts` (fails without the fix); live `test/live-look.mjs` diff |

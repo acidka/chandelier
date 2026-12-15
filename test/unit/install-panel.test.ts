@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installPanel, extensionsDir, isArm, PANEL_ID } from '../../src/install-panel.js';
+import { installPanel, extensionsDir, isArm, inTemp, PANEL_ID } from '../../src/install-panel.js';
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'aia-install-'));
@@ -53,6 +53,15 @@ describe('install-panel', () => {
     expect(lines.join('\n')).toMatch(/Window > Extensions > Chandelier[\s\S]*CHANDELIER_TRANSPORT=panel -- npx -y chandelier-mcp[\s\S]*dangerously-load-development-channels[\s\S]*never receives panel messages[\s\S]*run install-panel again/);
     installPanel({ args: ['--uninstall'], src: f.src, platform: 'darwin', home: f.home, exec: () => {}, log: () => {} });
     expect(existsSync(target)).toBe(false);
+    rmSync(f.root, { recursive: true, force: true });
+  });
+  it('warns when the recorded CLI is in the temporary folder (a scratch checkout, issue #5)', () => {
+    const f = fixture();
+    const run = (entry: string) => { const lines: string[] = []; installPanel({ args: [], src: f.src, platform: 'darwin', home: f.home, exec: () => {}, log: (l) => lines.push(l), entry, tmp: f.root }); return lines.join('\n'); };
+    expect(run(join(f.root, 'checkout', 'dist', 'index.js'))).toMatch(/Warning: .*index\.js is in the temporary folder[\s\S]*run install-panel again/);
+    expect(run('/opt/chandelier/dist/index.js')).not.toMatch(/Warning/);
+    expect(inTemp(join(f.root, 'a'), f.root)).toBe(true);
+    expect(inTemp(f.root + 'x', f.root)).toBe(false);
     rmSync(f.root, { recursive: true, force: true });
   });
   it('Windows: %APPDATA% extensions folder and reg add', () => {

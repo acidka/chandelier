@@ -98,6 +98,20 @@ unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx,
 
 **Timeouts.** A call that runs past the `timeout` (`configure`, default 300 s) is reported as timed out. Illustrator
 may still finish it: `status` shows `last_call` (finished? created uuids) so you can check before retrying.
+`last_call` is `{call, cmd, started, finished, ok, ms, created, doc, error?}` for the last call that may have changed
+something (read-only calls don't replace it); `call` counts the runtime's calls. It lives in Illustrator, so it
+survives a server or panel restart but not an Illustrator restart, and it holds only that one call. Don't retry a
+write blindly after a timeout or a lost reply: read `status` first.
+
+**Failed batch steps.** A step fails when it throws. A `run_script` step also fails when it returns an object with
+`ok: false`, so a guard script as step 1 stops the batch (`stop_on_error`, default true) either way:
+`return {ok: false, error: "expected Poster.ai"}` gives `failed_step: 0` with that error and the object in `data`.
+
+**Several clients.** Each server runs its own calls one at a time, and the panel runs scripts one at a time for every
+server connected to it, but nothing orders the calls of two servers against each other. Let one client write to a
+document; other MCP servers that only read Illustrator can run alongside (a user reported Adobe's Illustrator MCP,
+read-only, working next to a panel-mode server, issue #5). `status` tells which way calls go: `transport` is `panel`
+while the panel is connected, else `bridge` (the OS bridge), and in panel mode `panel {connected, version, protocol}`.
 
 ## Conventions
 
@@ -129,7 +143,7 @@ response) and the full JSON Schema of the arguments.
 
 | Tool | What it does |
 |------|--------------|
-| [`status`](status.md) | Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency. launch: |
+| [`status`](status.md) | Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transpo |
 | [`configure`](configure.md) | Session settings used by every tool (and by AIA.* helpers in run_script). units: "pt" (default) \| "mm" \| "in" \| "px" for positions and sizes (type sizes and str |
 | [`documents`](documents.md) | Manage documents. Sizes are in session units (configure) unless "units" is given. |
 | [`document_info`](document_info.md) | Compact summary of a document (default: active): colour space, bleed (session units, source xmp\|file\|unknown), artboards (rect [x,y,w,h] in session coordinates) |

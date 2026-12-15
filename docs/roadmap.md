@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-12 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2026-12-15 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
 Current release: **0.8.9** (2026-12-12). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
@@ -305,6 +305,20 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
   per platform)
 - [ ] 🧊 macOS bridge: a pre-compiled AppleScript handler (~1 ms per call) — not needed while the MCP round trip is
   ~5 ms
+
+### Field report from a production pipeline (issue #5, 2026-12-15)
+
+Done 2026-12-15: a `run_script` batch step returning `{ok:false}` fails the step; `status` shows `transport` and the
+panel's version and protocol; `panel.json` carries `started`; `install-panel` warns when it records a CLI in the
+temporary folder; docs for the starter (first activation, manual close), several clients, connected vs listening,
+reconciling after a timeout. Open:
+
+- [ ] ⏳ Command receipts: a `call` id in every `run_script` / `batch` reply, a small ledger of the last N writes kept
+  past an Illustrator restart, a lookup by id, optional idempotency key (today: `status.last_call`, one call, lost
+  when Illustrator restarts)
+- [ ] ⏳ `batch {expect_doc: {path, saved}}`: a built-in guard before step 0, instead of a hand-written guard script
+- [ ] ⏳ Per-step `ms` in batch results, and the document's `path` / `saved` after a `run_script` or `batch`
+- [ ] ⏳ Panel Status tab: count clients that are waiting in `events` apart from connected ones (nine languages)
 
 ### Constraints
 

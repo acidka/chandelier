@@ -6,12 +6,13 @@ import { scriptPath } from '../platform.js';
 import { RUNTIME_VERSION } from '../runtime.js';
 import { VERSION } from '../version.js';
 import { guideNames, guideText } from '../skill.js';
+import { PanelTransport } from '../transport/panel.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const status: ToolDef = {
   name: 'status',
-  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). Not needed before other tools.',
+  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). Not needed before other tools.',
   shape: { launch: z.boolean().optional(), restart: z.boolean().optional(), guide: z.string().optional() },
   async run(a, ctx) {
     const { T, rt, settings, created } = ctx;
@@ -35,9 +36,17 @@ export const status: ToolDef = {
     for (const d of v.documents as any[]) if (created.has(d.name)) d.created_here = true;
     const { timeout, ...rest } = settings;
     const session = rt.session ? { hours: Math.round(rt.session.min / 6) / 10, calls: rt.session.calls } : undefined;
-    return text({ running: true, ...v, settings: { ...rest, timeout }, latency_ms: latency, runtime: RUNTIME_VERSION, runtime_loads: rt.loads, bridge_spawns: T.spawns, server: VERSION, session });
+    return text({ running: true, ...v, settings: { ...rest, timeout }, latency_ms: latency, runtime: RUNTIME_VERSION, runtime_loads: rt.loads, bridge_spawns: T.spawns, server: VERSION, ...transportInfo(T), session });
   },
 };
+
+/** Which way calls go (issue #5): "panel" while the panel is connected, else "bridge" (the OS bridge); in panel mode
+ * also the panel's version and protocol. */
+export function transportInfo(T: Ctx['T']): { transport: 'panel' | 'bridge'; panel?: { connected: boolean; version?: string; protocol?: number } } {
+  if (!(T instanceof PanelTransport)) return { transport: 'bridge' };
+  if (!T.connected) return { transport: 'bridge', panel: { connected: false } };
+  return { transport: 'panel', panel: { connected: true, version: T.panelVersion || undefined, protocol: T.panelProtocol ?? undefined } };
+}
 
 /** Launch Illustrator and wait until the runtime answers (up to 2 min). Returns an error message or null. */
 async function launchAndWait({ T, rt }: Ctx): Promise<string | null> {

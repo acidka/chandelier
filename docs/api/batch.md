@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
-stop_on_error (default true). rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
+stop_on_error (default true; a run_script step that returns {ok:false} fails). rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.
 ```
@@ -20,7 +20,7 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
 |------|------|----------|---------|
 | `steps` | {tool, args, artboard}[] (≤ 1000) |  | [{tool, args, artboard?}]: the steps; "@n" in a ref = the items of step n. |
 | `steps_file` | string |  | A JSON file with the steps (instead of steps). |
-| `stop_on_error` | boolean |  | Stop at the first failed step (default true). |
+| `stop_on_error` | boolean |  | Stop at the first failed step (default true). A step fails when it throws; a run_script step also when it returns an object with ok: false (its error, or "The script returned ok:false."; the object stays in data). |
 | `rollback` | boolean |  | On a failure, delete what the batch created. |
 | `results` | `"all"` \| `"errors"` |  | "all" (default) or "errors" (failures, data of read steps, counts). |
 | `timeout` | number |  | Seconds for the whole batch. |

@@ -198,6 +198,8 @@ describe('server', () => {
     expect(scripts[1].args.guard).toBeUndefined();
     const s = await call('status');
     expect(s.json.session).toMatchObject({ hours: expect.any(Number), calls: expect.any(Number) });
+    expect(s.json.transport).toBe('bridge'); // OS bridge transport: no panel fields (issue #5)
+    expect(s.json.panel).toBeUndefined();
     expect(JSON.stringify(s.json)).not.toMatch(/"min":/); // the raw envelope field stays inside the server
   });
 

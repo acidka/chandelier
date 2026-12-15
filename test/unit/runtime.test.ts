@@ -95,6 +95,22 @@ describe('runtime references', () => {
     expect(r.results[1].data.n).toBe(150);
     delete A.cmd.__many; delete A.cmd.__count;
   });
+  it('a script step returning {ok:false} fails the batch and stops it (issue #5)', () => {
+    A.cmd.__mark = () => ({ ran: true });
+    const r = A.cmd.batch(v({ steps: [
+      { cmd: 'script', args: { code: 'return {ok: false, error: "wrong document"};' } },
+      { cmd: '__mark' },
+    ] }));
+    expect(r).toMatchObject({ completed: 1, failed_step: 0 });
+    expect(r.results[0]).toMatchObject({ ok: false, error: 'wrong document', data: { ok: false } });
+    const go = A.cmd.batch(v({ stop_on_error: false, steps: [{ cmd: 'script', args: { code: 'return {ok: false};' } }, { cmd: '__mark' }] }));
+    expect(go).toMatchObject({ completed: 2, failed_step: 0 });
+    expect(go.results[0].error).toBe('The script returned ok:false.');
+    expect(go.results[1]).toMatchObject({ ok: true, data: { ran: true } });
+    const fine = A.cmd.batch(v({ steps: [{ cmd: 'script', args: { code: 'return {ok: true};' } }] }));
+    expect(fine.failed_step).toBeUndefined();
+    delete A.cmd.__mark;
+  });
   it('errors teach the syntax', () => {
     expect(() => A.refs('99')).toThrow(/No item with uuid 99/);
     expect(() => A.refs('foo')).toThrow(/Unknown reference "foo". Use a uuid/);

@@ -380,7 +380,7 @@
   "batch": {
     "steps": "[{tool, args, artboard?}]: the steps; \"@n\" in a ref = the items of step n.",
     "steps_file": "A JSON file with the steps (instead of steps).",
-    "stop_on_error": "Stop at the first failed step (default true).",
+    "stop_on_error": "Stop at the first failed step (default true). A step fails when it throws; a run_script step also when it returns an object with ok: false (its error, or \"The script returned ok:false.\"; the object stays in data).",
     "rollback": "On a failure, delete what the batch created.",
     "results": "\"all\" (default) or \"errors\" (failures, data of read steps, counts).",
     "timeout": "Seconds for the whole batch.",

@@ -104,6 +104,12 @@ The panel shows a status line under the chat, and your calls set it on their own
 There is no call that sets it directly. The sequence `events {wait}` → work → `events {say, wait}` produces the
 expected status line.
 
+**"Connected" is not "listening".** The Status tab counts connected clients: `chandelier-mcp` processes with the panel
+open, whether or not anything in them reads `events`. A message the panel sends goes into each recipient process's
+own event log (last 200 events) and waits there until that process asks for it. So a client counted as connected but
+with no bridge looping over `events` takes messages that nobody handles: the chat line shows *listening* only while a
+call with `wait` is actually waiting.
+
 ## Example: JavaScript (Node)
 
 `npm install @modelcontextprotocol/sdk`. The SDK's default request timeout is 60 s, so give `events` a longer one than
@@ -235,6 +241,9 @@ asyncio.run(main())
 The `events {wait: 300}` loop above is long polling. It is cheap: one call every 5 minutes while nobody writes, and a
 message arrives within milliseconds. The loop is your bridge process, not your agent: start the agent (an LLM run)
 only from `handle`, the way `codex-bridge` starts `codex exec` for each message.
+Nothing resumes an agent's conversation that is already running elsewhere: the bridge owns each run, so give it what
+it needs from the message itself, `state` and `events {history: true, chat_key}` (`codex-bridge` sends the selection
+and the recent messages of that conversation with every run).
 
 **Push (experimental).** With `CHANDELIER_CHANNEL=1` as well, the server sends each message as an MCP notification
 instead of putting it in the event log. The method name is Claude Code's channel extension (research preview), but
@@ -278,5 +287,11 @@ first call, an attached image, history, and two messages sent back to back.
 - **The panel socket.** `codex-bridge` talks to the panel's TCP socket directly (NDJSON, `hello` with the token from
   `panel.json`, ops `say`, `activity`, `chat`, `chat_image`, `js`; see the header of `src/cep/panel-core.js`). That
   protocol (`protocol: 1` in `panel.json`) is internal and can change between releases. Go through the MCP server.
-- **Several bridges at once.** With the assistant set to Automatic, every connected client gets every message,
-  including other `chandelier-mcp` processes that never read them. Run one bridge.
+- **Several bridges at once.** With the assistant set to Automatic, every connected client gets its own copy of every
+  message (broadcast, not load-balanced, no hand-off between them), including other `chandelier-mcp` processes that
+  never read them. With Codex or Claude Code picked, only the most recently connected client of that kind gets it.
+  Run one bridge.
+- **Versions.** Server and panel check only `protocol` (1 since 0.5); a 0.8.8 server with a 0.8.9 panel was reported
+  working (issue #5). After an upgrade run `install-panel` again so both come from the same release. `status` shows
+  `transport` (`panel` or `bridge`) and, in panel mode, `panel {connected, version, protocol}`; `panel.json` holds
+  `pid` and `started` (newer than 0.8.9: tells a file left behind by a killed panel from a live one).

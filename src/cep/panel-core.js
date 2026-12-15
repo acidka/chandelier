@@ -342,7 +342,8 @@ function createPanel(opts) {
 
   function writeDiscovery() {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(file, JSON.stringify({ port, token, pid: process.pid, version: opts.version || '', protocol: PROTOCOL }), { mode: 0o600 });
+    // started: tells a file left by a killed panel from a live one whose pid was reused (issue #5)
+    fs.writeFileSync(file, JSON.stringify({ port, token, pid: process.pid, started: new Date().toISOString(), version: opts.version || '', protocol: PROTOCOL }), { mode: 0o600 });
   }
 
   return {

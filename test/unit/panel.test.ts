@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { PanelTransport, EventLog, panelFile, type PanelOptions } from '../../src/transport/panel.js';
+import { transportInfo } from '../../src/tools/status.js';
 import { createServer } from '../../src/server.js';
 
 const require = createRequire(import.meta.url);
@@ -71,6 +72,7 @@ describe('panel socket', () => {
     const info = JSON.parse(readFileSync(f, 'utf8'));
     expect(info.port).toBeGreaterThan(0);
     expect(info.token).toHaveLength(48);
+    expect(Date.parse(info.started)).toBeLessThanOrEqual(Date.now()); // stale files after a hard kill (issue #5)
     if (process.platform !== 'win32') expect(statSync(f).mode & 0o777).toBe(0o600);
     panel.stop();
     expect(existsSync(f)).toBe(false);
@@ -85,6 +87,7 @@ describe('panel socket', () => {
     expect(T!.connected).toBe(true);
     expect(T!.panelVersion).toBe('9.9.9');
     expect(T!.spawns).toBe(0); // the OS bridge was never started
+    expect(transportInfo(T!)).toEqual({ transport: 'panel', panel: { connected: true, version: '9.9.9', protocol: 1 } });
   });
 
   it('sends new messages only to the selected assistant and one connection per explicit choice', async () => {

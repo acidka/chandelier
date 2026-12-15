@@ -4,10 +4,10 @@
 // Illustrator 2025 (29.x) uses CEP 11, 2026+ CEP 12). The setting is per user; --uninstall leaves it and says how to undo it.
 // Copies by default (the npx cache is temporary); --link symlinks dist/cep instead (development: edits apply after
 // "npm run build" + reopening the panel); --debug adds the panel's .debug file (Chrome DevTools on :8098).
-import { cpSync, rmSync, symlinkSync, existsSync, mkdirSync, lstatSync, writeFileSync } from 'node:fs';
+import { cpSync, rmSync, symlinkSync, existsSync, mkdirSync, lstatSync, writeFileSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { homedir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PANEL_ID = 'io.github.acidka.chandelier';
@@ -32,6 +32,18 @@ export interface InstallOptions {
   log?: (line: string) => void;
   /** environment (tests); default process.env */
   env?: Record<string, string | undefined>;
+  /** the CLI recorded in bridge-launch.json (default: index.js next to this file) */
+  entry?: string;
+  /** the temporary folder (tests); default os.tmpdir() */
+  tmp?: string;
+}
+
+/** Whether a path lies in the temporary folder (a scratch checkout that may be deleted, issue #5). */
+export function inTemp(file: string, tmp: string = tmpdir()): boolean {
+  const real = (p: string) => { try { return realpathSync(p); } catch { return p; } };
+  const under = (f: string, t: string) => f === t || f.startsWith(t.endsWith(sep) ? t : t + sep);
+  // /tmp and macOS's /var/folders are links (to /private/…), and the file may no longer exist: compare both forms
+  return [file, real(file)].some((f) => [tmp, real(tmp)].some((t) => under(f, t)));
 }
 
 /** Windows on ARM, also when this Node is x64 under emulation (PROCESSOR_ARCHITEW6432 / the native architecture). */
@@ -80,10 +92,13 @@ export function installPanel(o: InstallOptions): number {
   if (args.has('--link')) symlinkSync(src, target, win ? 'junction' : 'dir');
   else cpSync(src, target, { recursive: true, filter: (f) => !f.endsWith('.debug') });
   // Adobe may start with a minimal PATH, and a copied panel is no longer beside the CLI.
-  writeFileSync(join(target, 'bridge-launch.json'), JSON.stringify({
-    node: process.execPath, entry: fileURLToPath(new URL('./index.js', import.meta.url)),
-  }) + '\n');
+  const entry = o.entry ?? fileURLToPath(new URL('./index.js', import.meta.url));
+  writeFileSync(join(target, 'bridge-launch.json'), JSON.stringify({ node: process.execPath, entry }) + '\n');
   log(`${args.has('--link') ? 'Linked' : 'Copied'} the Chandelier panel to ${target}`);
+  // installed from a scratch checkout: once it is deleted, the panel loses the Codex bridge (and a link, its files)
+  const tmp = o.tmp ?? tmpdir();
+  const scratch = args.has('--link') && inTemp(src, tmp) ? src : (inTemp(entry, tmp) ? entry : null);
+  if (scratch) log(`Warning: ${scratch} is in the temporary folder. When it is deleted, the panel ${args.has('--link') ? 'is gone' : 'cannot start the Codex bridge (it then looks for a global chandelier-mcp)'}: run install-panel again from a lasting install.`);
   if (args.has('--debug')) {
     writeFileSync(join(target, '.debug'), `<?xml version="1.0" encoding="UTF-8"?>
 <ExtensionList>

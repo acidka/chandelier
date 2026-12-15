@@ -7,7 +7,7 @@
 What an agent reads in `tools/list`:
 
 ```text
-Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). Not needed before other tools.
+Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). Not needed before other tools.
 ```
 
 ## Parameters

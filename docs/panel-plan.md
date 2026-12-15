@@ -158,7 +158,13 @@ hidden extension `io.github.acidka.chandelier.starter` (`Type=Custom`, `StartOn`
 ApplicationInitialized, `starter.html`) that calls `requestOpenExtension` for the panel once per Illustrator session.
 It stays loaded: closing it would let the next activate event start it again and reopen a panel the user closed.
 A `Type=Custom` extension without `<Geometry><Size>` is dropped as "incomplete" (CEP log). Checked 2026-12-12 on
-Illustrator 29.1, macOS: the starter loads at launch and its request reaches the panel; Illustrator 31: bug V7.
+Illustrator 29.1, macOS: the starter loads at launch and its request reaches the panel. Illustrator 31.0.0, macOS
+(issue #2 reporter, 2026-12-15, 0.8.9): works, with one condition: the starter starts on Illustrator's first
+activation, so an Illustrator launched in the background opens the panel only once it is brought to the front
+(`tell application "Adobe Illustrator" to activate` is enough; the panel then answers in ~0.4 s). A panel the user
+closes stays closed until Illustrator is relaunched: the starter has already run and stays loaded, and only
+**Window → Extensions → Chandelier** reopens it. On quit the panel removes `~/.chandelier/panel.json`; after a crash
+the file can stay, so clients check that its `pid` is alive (and, in releases after 0.8.9, compare `started`).
 
 After `npm run build` reload the panel (close and reopen it, or `location.reload()` in DevTools). Switching branches
 leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --uninstall`.
