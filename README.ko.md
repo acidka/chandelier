@@ -236,6 +236,8 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 캔버스 드래그와 색상 피커를 방해하지 않는 패널, 상태 탭의 어시스턴트 선택, Windows IME 포커스([#4](https://github.com/acidka/chandelier/pull/4))를 만들어 준
 [ChiayenGu](https://github.com/ChiayenGu)에게 감사드립니다.
 
+Illustrator 31에서 테스트하고 Chandelier를 프로덕션 파이프라인에서 운영해 준 [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss)에게 감사드립니다. 그 보고서, 측정, 제안 덕분에 패널 스타터([#2](https://github.com/acidka/chandelier/issues/2)), 패널 브리지 가이드([#3](https://github.com/acidka/chandelier/issues/3)), 명령 영수증, `expect_doc`, 0.9.0 프로덕션 계획([#5](https://github.com/acidka/chandelier/issues/5))이 만들어졌습니다.
+
 ## 후원
 
 Chandelier는 무료 오픈 소스이며 여가 시간에 만듭니다. Illustrator 작업 시간을 아껴 줬다면 Ko-fi에서 커피 한 잔

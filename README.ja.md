@@ -241,6 +241,8 @@ Illustrator が必要です。
 キャンバスでのドラッグやカラーピッカーを妨げないパネル、「状態」タブでのアシスタント選択、Windows の IME フォーカス（[#4](https://github.com/acidka/chandelier/pull/4)）を
 提供してくれた [ChiayenGu](https://github.com/ChiayenGu) に感謝します。
 
+Illustrator 31 でのテストと、本番パイプラインでの Chandelier の運用について [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) に感謝します。そのレポート、測定、提案から、パネルのスターター（[#2](https://github.com/acidka/chandelier/issues/2)）、パネルブリッジのガイド（[#3](https://github.com/acidka/chandelier/issues/3)）、コマンドの受領記録、`expect_doc`、0.9.0 の本番対応計画（[#5](https://github.com/acidka/chandelier/issues/5)）が生まれました。
+
 ## サポート
 
 Chandelier は無料のオープンソースで、空き時間に開発しています。Illustrator での時間の節約に役立ったら、Ko-fi で

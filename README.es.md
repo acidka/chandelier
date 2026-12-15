@@ -252,6 +252,10 @@ Gracias a [ChiayenGu](https://github.com/ChiayenGu) por el nuevo diseño del pan
 claro/oscuro, el chino simplificado y el puente a Codex ([#1](https://github.com/acidka/chandelier/pull/1)), y por que el panel ya no interrumpa los arrastres en el
 lienzo ni el selector de color, la elección de asistente en Estado y el foco del IME en Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Gracias a [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) por probar en Illustrator 31 y usar Chandelier en un flujo de producción: sus informes, mediciones e
+ideas dieron el iniciador del panel ([#2](https://github.com/acidka/chandelier/issues/2)), la guía del puente del panel ([#3](https://github.com/acidka/chandelier/issues/3)), los recibos de comandos, `expect_doc` y el
+plan de producción para 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Apoyo
 
 Chandelier es gratuito y de código abierto, hecho en tiempo libre. Si te ahorra tiempo en Illustrator, puedes

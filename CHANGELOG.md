@@ -426,3 +426,4 @@ One row per change, oldest first, kept since the project started (2026-11-22). N
 | 2026-12-15 | Panel waiting count checked live (Illustrator 29.1, macOS, Node 26.15, panel from `dist/cep`): assistant Automatic, two panel-mode servers, one in `events {wait: 25}` → "2 connected clients · 1 waiting for messages", after the wait "… · 0 waiting"; with Claude Code selected, plain clients are not counted (as before) |
 | 2026-12-15 | Release 0.8.11: manifests, README status (last five releases) and translations, release row |
 | 2026-12-15 | [Production-grade plan](docs/production-plan.md) (owner): reliability, observability, security, tokens, pipelines, product, process; priorities and sizes; P0 and P1 items listed in the roadmap |
+| 2026-12-15 | README Contributors (and its eight translations): thanks to cbnwtzvgf4-oss for testing on Illustrator 31 and the production-pipeline reports and ideas behind #2, #3, #5 |

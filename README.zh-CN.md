@@ -224,6 +224,8 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 
 感谢 [ChiayenGu](https://github.com/ChiayenGu) 带来的面板新设计、会话、图片附件、中日韩输入、明暗主题、简体中文和 Codex 桥接（[#1](https://github.com/acidka/chandelier/pull/1)），以及让面板不再打断画布拖动和取色器、在状态页选择助手、Windows 输入法焦点（[#4](https://github.com/acidka/chandelier/pull/4)）。
 
+感谢 [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) 在 Illustrator 31 上测试并在生产流水线中使用 Chandelier：他们的报告、测量和建议促成了面板启动器（[#2](https://github.com/acidka/chandelier/issues/2)）、面板桥接指南（[#3](https://github.com/acidka/chandelier/issues/3)）、命令回执、`expect_doc` 以及 0.9.0 生产版计划（[#5](https://github.com/acidka/chandelier/issues/5)）。
+
 ## 支持
 
 Chandelier 免费开源，利用业余时间开发。如果它为你在 Illustrator 中节省了时间，欢迎在 Ko-fi 上请我喝杯咖啡：

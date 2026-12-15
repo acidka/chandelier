@@ -253,6 +253,10 @@ Danke an [ChiayenGu](https://github.com/ChiayenGu) für das neue Panel-Design, U
 vereinfachtes Chinesisch und die Codex-Brücke ([#1](https://github.com/acidka/chandelier/pull/1)) sowie dafür, dass das Panel Ziehen auf der Zeichenfläche und den
 Farbwähler nicht mehr stört, die Assistentenwahl im Status-Tab und den IME-Fokus unter Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Danke an [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) für Tests unter Illustrator 31 und den Einsatz von Chandelier in einer Produktionspipeline: Ihre Berichte,
+Messungen und Ideen führten zum Panel-Starter ([#2](https://github.com/acidka/chandelier/issues/2)), zur Anleitung für die Panel-Brücke ([#3](https://github.com/acidka/chandelier/issues/3)), zu Befehlsquittungen,
+`expect_doc` und zum Produktionsplan für 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Unterstützen
 
 Chandelier ist kostenlos und quelloffen, entstanden in der Freizeit. Wenn es dir in Illustrator Zeit spart, kannst du

@@ -248,6 +248,10 @@ PerfectVector: опорних точок 8 324 → 7 399, збіг 98,04 → 98,
 теми, спрощену китайську та міст до Codex ([#1](https://github.com/acidka/chandelier/pull/1)), а також за те, що панель не заважає перетягуванню на полотні й піпетці
 кольору, вибір асистента на вкладці «Стан» і фокус IME у Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Дякуємо [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) за тести на Illustrator 31 і роботу з Chandelier у виробничому пайплайні: їхні звіти, вимірювання та ідеї
+дали стартер панелі ([#2](https://github.com/acidka/chandelier/issues/2)), посібник із мосту панелі ([#3](https://github.com/acidka/chandelier/issues/3)), квитанції команд, `expect_doc` і план
+виробничої версії 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Підтримка
 
 Chandelier безкоштовний і відкритий, зроблений у вільний час. Якщо він заощаджує вам час в Illustrator, можна

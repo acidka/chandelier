@@ -330,6 +330,10 @@ Thanks to [ChiayenGu](https://github.com/ChiayenGu) for the panel redesign, sess
 Simplified Chinese and the Codex bridge ([#1](https://github.com/acidka/chandelier/pull/1)), and for keeping the panel out of canvas drags and the color picker,
 the assistant choice in Status and Windows IME focus ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Thanks to [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) for testing on Illustrator 31 and running Chandelier in a production pipeline: their reports, measurements and
+ideas led to the panel starter ([#2](https://github.com/acidka/chandelier/issues/2)), the panel bridge guide ([#3](https://github.com/acidka/chandelier/issues/3)), command receipts, `expect_doc` and the
+production plan for 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Support
 
 Chandelier is free and open source, built in spare time. If it saves you time in Illustrator, you can buy me a

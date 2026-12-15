@@ -251,6 +251,10 @@ Obrigado a [ChiayenGu](https://github.com/ChiayenGu) pelo novo visual do painel,
 simplificado e a ponte para o Codex ([#1](https://github.com/acidka/chandelier/pull/1)), e por o painel não interromper mais arrastes na prancheta nem o seletor de
 cores, a escolha do assistente em Status e o foco do IME no Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Obrigado a [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) por testar no Illustrator 31 e usar o Chandelier em um pipeline de produção: seus relatórios, medições e
+ideias levaram ao inicializador do painel ([#2](https://github.com/acidka/chandelier/issues/2)), ao guia da ponte do painel ([#3](https://github.com/acidka/chandelier/issues/3)), aos recibos de comandos, ao `expect_doc` e ao
+plano de produção para a 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Apoio
 
 O Chandelier é gratuito e de código aberto, feito no tempo livre. Se ele economiza seu tempo no Illustrator, você pode

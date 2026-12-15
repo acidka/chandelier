@@ -258,6 +258,10 @@ Merci à [ChiayenGu](https://github.com/ChiayenGu) pour la refonte du panneau, l
 clair/sombre, le chinois simplifié et le pont vers Codex ([#1](https://github.com/acidka/chandelier/pull/1)), ainsi que pour un panneau qui n’interrompt plus les
 glissements sur le plan de travail ni le sélecteur de couleurs, le choix de l’assistant dans État et le focus IME sous Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
 
+Merci à [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) pour les tests sous Illustrator 31 et l’usage de Chandelier dans une chaîne de production : leurs rapports,
+mesures et idées ont donné le lanceur du panneau ([#2](https://github.com/acidka/chandelier/issues/2)), le guide du pont du panneau ([#3](https://github.com/acidka/chandelier/issues/3)), les reçus de commandes,
+`expect_doc` et le plan de production pour la 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
+
 ## Soutenir
 
 Chandelier est gratuit et open source, développé sur mon temps libre. S'il vous fait gagner du temps dans Illustrator,
