@@ -68,8 +68,8 @@ Response:
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 17,
-  "call": "0806e8-54"
+  "ms": 30,
+  "call": "385fc3-54"
 }
 ```
 
@@ -98,8 +98,8 @@ Response:
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 154,
-  "call": "0806e8-55"
+  "ms": 30,
+  "call": "385fc3-55"
 }
 ```
 
@@ -151,7 +151,7 @@ Request (`tools/call` params):
   "name": "run_script",
   "arguments": {
     "code": "return 1;",
-    "key": "api-examples-run-1797357320168"
+    "key": "api-examples-run-1797358158601"
   }
 }
 ```
@@ -163,8 +163,8 @@ Response:
   "result": 1,
   "doc": "API examples",
   "saved": false,
-  "ms": 8,
-  "call": "0806e8-60"
+  "ms": 5,
+  "call": "385fc3-60"
 }
 ```
 

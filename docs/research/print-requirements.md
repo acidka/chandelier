@@ -10,7 +10,7 @@ thumb, not one standard: the printer's own figures win.
 | Requirement | Where |
 |---|---|
 | CMYK document, no RGB/Lab objects or images | `preflight` `rgb_in_cmyk` (also linked files) |
-| Fonts present; variable fonts named right; text outlined if asked | `missing_font`, `variable_font`, `path_ops outline_text` |
+| Fonts present; every character has a glyph in its font; variable fonts named right; text outlined if asked | `missing_font`, `missing_glyph`, `variable_font`, `path_ops outline_text` |
 | Image resolution | `low_res` (300 ppi; large format per the print-products guide) |
 | Bleed: art to the bleed, bleed in the PDF | `no_bleed`; `export` sets TrimBox and BleedBox |
 | Thin lines | `hairline` (< 0.25 pt) |

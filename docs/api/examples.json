@@ -12,27 +12,20 @@
             "running": true,
             "version": "29.1.0",
             "locale": "ru_RU",
-            "documents": [
-              {
-                "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
-                "saved": true,
-                "active": true,
-                "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
-              }
-            ],
+            "documents": [],
             "mrap": {
-              "retried": 1,
-              "failed": 2
+              "retried": 0,
+              "failed": 0
             },
             "last_call": {
-              "call": "ebba35-83",
+              "call": "46a65d-7",
               "cmd": "documents",
               "finished": true,
-              "started": 1797357191819,
+              "started": 1797358109317,
               "ok": true,
-              "ms": 270,
+              "ms": 49,
               "created": [],
-              "doc": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+              "doc": null
             },
             "settings": {
               "units": "pt",
@@ -42,21 +35,17 @@
               "reply": "brief",
               "timeout": 300
             },
-            "latency_ms": 151.3,
-            "runtime": "68e97b60fb",
+            "latency_ms": 81.9,
+            "runtime": "2a237a09e7",
             "runtime_loads": 0,
             "bridge_spawns": 1,
             "server": "0.8.12",
             "transport": "bridge",
             "session": {
-              "hours": 3,
-              "calls": 1677
+              "hours": 0.1,
+              "calls": 238
             }
           }
-        },
-        {
-          "type": "text",
-          "text": "Illustrator has taken scripts for 3.0 h (1677 calls) since it started: long sessions crash more often, and a crash loses unsaved work. At the next pause: save the documents, then status {restart} (it reopens them)."
         }
       ]
     },
@@ -209,12 +198,6 @@
               "saved": false,
               "active": true,
               "path": null
-            },
-            {
-              "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
-              "saved": true,
-              "active": false,
-              "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
             }
           ]
         }
@@ -2131,8 +2114,8 @@
             },
             "doc": "API examples",
             "saved": false,
-            "ms": 17,
-            "call": "0806e8-54"
+            "ms": 30,
+            "call": "385fc3-54"
           }
         }
       ]
@@ -2160,8 +2143,8 @@
             },
             "doc": "API examples",
             "saved": false,
-            "ms": 154,
-            "call": "0806e8-55"
+            "ms": 30,
+            "call": "385fc3-55"
           }
         }
       ]
@@ -2300,7 +2283,7 @@
                 }
               }
             ],
-            "call": "0806e8-56",
+            "call": "385fc3-56",
             "saved": false
           }
         },
@@ -2338,7 +2321,7 @@
             "total": 2,
             "completed": 2,
             "results": [],
-            "call": "0806e8-57",
+            "call": "385fc3-57",
             "saved": false
           }
         },
@@ -2356,7 +2339,7 @@
           "name": "API examples"
         },
         "timings": true,
-        "key": "api-examples-1797357320115",
+        "key": "api-examples-1797358158574",
         "steps": [
           {
             "tool": "run_script",
@@ -2403,10 +2386,10 @@
                     }
                   ]
                 },
-                "ms": 4
+                "ms": 1
               }
             ],
-            "call": "0806e8-58",
+            "call": "385fc3-58",
             "saved": false
           }
         },
@@ -2448,7 +2431,7 @@
       "title": "A key: the call is logged and runs once",
       "arguments": {
         "code": "return 1;",
-        "key": "api-examples-run-1797357320168"
+        "key": "api-examples-run-1797358158601"
       },
       "content": [
         {
@@ -2457,8 +2440,8 @@
             "result": 1,
             "doc": "API examples",
             "saved": false,
-            "ms": 8,
-            "call": "0806e8-60"
+            "ms": 5,
+            "call": "385fc3-60"
           }
         }
       ]
@@ -2467,26 +2450,26 @@
       "tool": "status",
       "title": "Did a call finish? (its id from a reply)",
       "arguments": {
-        "call": "0806e8-60"
+        "call": "385fc3-60"
       },
       "content": [
         {
           "type": "text",
           "json": {
-            "id": "0806e8-60",
+            "id": "385fc3-60",
             "tool": "run_script",
-            "key": "api-examples-run-1797357320168",
-            "started": "2026-12-15T17:55:20.169Z",
+            "key": "api-examples-run-1797358158601",
+            "started": "2026-12-15T18:09:18.602Z",
             "status": "ok",
-            "finished": "2026-12-15T17:55:20.177Z",
-            "ms": 8,
+            "finished": "2026-12-15T18:09:18.607Z",
+            "ms": 5,
             "doc": "API examples",
             "reply": {
               "result": 1,
               "doc": "API examples",
               "saved": false,
-              "ms": 8,
-              "call": "0806e8-60"
+              "ms": 5,
+              "call": "385fc3-60"
             }
           }
         }
@@ -2625,7 +2608,7 @@
                   1,
                   2
                 ],
-                "bytes": 792566,
+                "bytes": 792564,
                 "pages": 3,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -3019,7 +3002,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-BoUb3j/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":858}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 regi… [382 more chars]"
+          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-vBqi6b/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":875}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 regi… [382 more chars]"
         }
       ]
     },
@@ -3157,7 +3140,7 @@
                   3,
                   4
                 ],
-                "bytes": 799399,
+                "bytes": 799407,
                 "pages": 5,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -3228,9 +3211,7 @@
             ],
             "closed": {
               "closed": "api-examples.ai",
-              "open": [
-                "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
-              ]
+              "open": []
             }
           }
         }

@@ -3,7 +3,7 @@
 // info line, never a flood (A4); categories can be ignored.
 (function (A) {
   var SEV = { missing_font: 'error', broken_link: 'error', rgb_in_cmyk: 'error', overset_text: 'error', white_overprint: 'error',
-    registration_color: 'warning', low_res: 'warning', empty_text: 'warning', default_text: 'warning', off_artboard: 'warning',
+    missing_glyph: 'error', registration_color: 'warning', low_res: 'warning', empty_text: 'warning', default_text: 'warning', off_artboard: 'warning',
     small_text: 'warning', variable_font: 'warning', hairline: 'warning', no_bleed: 'warning', low_contrast: 'warning', off_token: 'warning',
     trap: 'warning', black_knockout: 'warning', rich_black: 'warning', ink_limit: 'warning', special_plate: 'warning', reversed: 'warning', unsafe: 'warning', tint: 'warning', multi_ink: 'warning', spot_duplicate: 'warning', barcode: 'warning',
     spot_color: 'info', overprint: 'info', transparency: 'info', live_text: 'info', empty_group: 'info' };
@@ -137,7 +137,7 @@
     var ignore = {}, max = a.max_items || 20, minDpi = a.min_dpi || 300, minText = a.min_text_pt === undefined ? 5 : a.min_text_pt;
     var hair = a.hairline_pt === undefined ? 0.25 : a.hairline_pt;
     if (a.ignore) for (i = 0; i < a.ignore.length; i++) ignore[a.ignore[i]] = true;
-    var linked = [], checks = {}, skipped = 0, plates = { C: 0, M: 0, Y: 0, K: 0 }, spotsUsed = {}, edgeItems = 0, live = 0;
+    var glyphs = [], glyphReads = 0, linked = [], checks = {}, skipped = 0, plates = { C: 0, M: 0, Y: 0, K: 0 }, spotsUsed = {}, edgeItems = 0, live = 0;
     // contrast (RGB documents): items in walk order = top to bottom; texts and opaque filled shapes under them
     var lim = a.limits || {}, inkMax = lim.ink === undefined ? 300 : lim.ink; // total ink; 0 = off
     // reversed: light text (< revPt) or strokes (< revLine) on a ground of >= 100 % ink fill in and fringe
@@ -351,6 +351,35 @@
           if (k === 0 && doBlack) { try { var bk = blackKind(ca.fillColor); if (bk) blacks.push({ n: order, it: it, b: it.geometricBounds, kind: bk, op: ca.overprintFill, what: 'text ' + (Math.round(ca.size * 10) / 10) + ' pt', size: ca.size }); } catch (e) {} }
           if (k === 0 && doContrast) { try { var tc = rgbOf(ca.fillColor); if (tc) texts.push({ n: order, it: it, b: it.geometricBounds, c: tc, size: ca.size }); } catch (e) {} }
         }
+        // glyph coverage (issue #5 B6): the frame's distinct characters; for each non-ASCII one the font it has at its
+        // first place (Missing Glyph Protection may have given it another font than its neighbours). The server reads
+        // the font files. characters / textRanges count UTF-16 units, like contents: an astral character is two.
+        if (!ignore.missing_glyph && glyphs.length < 500) {
+          var gFonts = {}, gList = [], gKey, gSeen = {}, gChars = '', gN = 0, gTxt = it.contents, gLim = Math.min(gTxt.length, 20000), gAt = {}, gPartial = false;
+          // the text's own fonts: those of its ASCII characters among the first 50 (fallback fonts that Missing Glyph
+          // Protection gave to other characters don't count); all of the first 50 when there is no ASCII character
+          for (var gk = 0; gk < n; gk++) {
+            var gc0 = gTxt.charCodeAt(gk);
+            if (gc0 > 0x20 && gc0 <= 0x7E) { try { gFonts[tr[gk].characterAttributes.textFont.name] = true; } catch (e) {} }
+          }
+          var gAny = false;
+          for (gKey in gFonts) if (gFonts.hasOwnProperty(gKey)) gAny = true;
+          if (!gAny) for (gKey in fonts) if (fonts.hasOwnProperty(gKey) && gKey !== '?') gFonts[gKey] = true;
+          for (var gi = 0; gi < gLim && gN < 400; gi++) {
+            var gCh = gTxt.charAt(gi), gCode = gTxt.charCodeAt(gi), gPos = gi;
+            if (gCode >= 0xD800 && gCode <= 0xDBFF && gi + 1 < gLim) { gCh = gTxt.substr(gi, 2); gi++; }
+            if (gCode < 0x20 || gCh === ' ' || gSeen['u' + gCh]) continue;
+            gSeen['u' + gCh] = true; gChars += gCh; gN++;
+            if (gCode > 0x7E) {
+              if (glyphReads >= 3000) { gPartial = true; continue; }
+              glyphReads++;
+              try { gAt[gCh] = tr[gPos].characterAttributes.textFont.name; } catch (e) { gPartial = true; }
+            }
+          }
+          for (gKey in gFonts) if (gFonts.hasOwnProperty(gKey)) gList.push(gKey);
+          // fonts: the text's own fonts; at: the font of each non-ASCII character
+          if (gList.length && gChars) glyphs.push({ uuid: it.uuid, name: it.name || undefined, fonts: gList, chars: gChars, at: gAt, partial: gPartial || undefined });
+        }
         if (small !== null) hit('small_text', it, small + ' pt');
         if (allDefault && !it.name) hit('default_text', it, '12 pt Myriad Pro, unnamed: looks like a leftover of a failed text creation (A8)');
       } else if (t === 'PlacedItem') {
@@ -555,7 +584,7 @@
     if (plates.C) usedPlates.push('Cyan'); if (plates.M) usedPlates.push('Magenta'); if (plates.Y) usedPlates.push('Yellow'); if (plates.K) usedPlates.push('Black');
     var us = []; for (var s in spotsUsed) if (spotsUsed.hasOwnProperty(s)) us.push(s);
     return { ok: summary.errors === 0, summary: summary, color_space: cmyk ? 'CMYK' : 'RGB', skipped_non_printing: skipped,
-      inks: { process: usedPlates, spot: us, spot_defined: spotList }, edge_items: edgeItems, checks: checks, linked: cmyk ? linked : [], max: max,
+      inks: { process: usedPlates, spot: us, spot_defined: spotList }, edge_items: edgeItems, checks: checks, linked: cmyk ? linked : [], glyphs: glyphs, max: max,
       bleed: A.metaGet ? A.metaGet('bleed', doc) : null, profile: (function () { try { return doc.colorProfileName; } catch (e) { return null; } })(), path: (function () { try { return String(doc.path) !== '' ? doc.fullName.fsName : null; } catch (e) { return null; } })(), saved: doc.saved };
   };
 })($.global.AIA);

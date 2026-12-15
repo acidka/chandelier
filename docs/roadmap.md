@@ -329,7 +329,7 @@ is refused without `release_clip`; `acorn` is a runtime dependency; the retry br
 - [ ] ⏳ A5 persistent MRAP on some rasters (bug #44): repro matrix, ask the reporter for a sample
 - [ ] ⏳ 0.9.0, after O2 and T1: `ran` in every error (O2+), `find_items {filled, stroked, clipped, clipping}`,
   `place` effective `ppi` and `fit`, `path_ops {op: "contour"}`, `check_doc` deltas, `edit_text {max_width}`
-- [ ] ⏳ B6 glyph coverage in `preflight`: spike on `TextFont.location` first
+- [x] ✅ B6 `preflight missing_glyph` (0.8.12): font files indexed and their cmaps read in Node (no API in Illustrator)
 - [ ] 🧊 B11 `duplicate_items {to_document}`, B10 resampling to a target ppi (by demand)
 
 ### Production grade (owner, 2026-12-15)

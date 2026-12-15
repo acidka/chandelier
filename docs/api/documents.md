@@ -111,12 +111,6 @@ Response:
     "saved": false,
     "active": true,
     "path": null
-  },
-  {
-    "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
-    "saved": true,
-    "active": false,
-    "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
   }
 ]
 ```
@@ -156,7 +150,7 @@ Response:
     {
       "path": "/tmp/chandelier-api/api-examples.pdf",
       "artboards": [0, 1, 2, 3, 4],
-      "bytes": 799399,
+      "bytes": 799407,
       "pages": 5,
       "pdfx": "PDF/X-4",
       "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -182,7 +176,7 @@ Response:
   ],
   "closed": {
     "closed": "api-examples.ai",
-    "open": ["Coupons_D9_Keepsake_BlackWhite_NoText.pdf"]
+    "open": []
   }
 }
 ```

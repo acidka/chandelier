@@ -41,27 +41,20 @@ Response:
   "running": true,
   "version": "29.1.0",
   "locale": "ru_RU",
-  "documents": [
-    {
-      "name": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf",
-      "saved": true,
-      "active": true,
-      "path": "~/PhpstormProjects/etsy-digital/products/thekalynastudio/editable-coupon-book-template/dist/pdf/Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
-    }
-  ],
+  "documents": [],
   "mrap": {
-    "retried": 1,
-    "failed": 2
+    "retried": 0,
+    "failed": 0
   },
   "last_call": {
-    "call": "ebba35-83",
+    "call": "46a65d-7",
     "cmd": "documents",
     "finished": true,
-    "started": 1797357191819,
+    "started": 1797358109317,
     "ok": true,
-    "ms": 270,
+    "ms": 49,
     "created": [],
-    "doc": "Coupons_D9_Keepsake_BlackWhite_NoText.pdf"
+    "doc": null
   },
   "settings": {
     "units": "pt",
@@ -71,21 +64,17 @@ Response:
     "reply": "brief",
     "timeout": 300
   },
-  "latency_ms": 151.3,
-  "runtime": "68e97b60fb",
+  "latency_ms": 81.9,
+  "runtime": "2a237a09e7",
   "runtime_loads": 0,
   "bridge_spawns": 1,
   "server": "0.8.12",
   "transport": "bridge",
   "session": {
-    "hours": 3,
-    "calls": 1677
+    "hours": 0.1,
+    "calls": 238
   }
 }
-```
-
-```text
-Illustrator has taken scripts for 3.0 h (1677 calls) since it started: long sessions crash more often, and a crash loses unsaved work. At the next pause: save the documents, then status {restart} (it reopens them).
 ```
 
 ### A section of the Illustrator skill (no Illustrator needed)
@@ -137,7 +126,7 @@ Request (`tools/call` params):
 {
   "name": "status",
   "arguments": {
-    "call": "0806e8-60"
+    "call": "385fc3-60"
   }
 }
 ```
@@ -146,20 +135,20 @@ Response:
 
 ```json
 {
-  "id": "0806e8-60",
+  "id": "385fc3-60",
   "tool": "run_script",
-  "key": "api-examples-run-1797357320168",
-  "started": "2026-12-15T17:55:20.169Z",
+  "key": "api-examples-run-1797358158601",
+  "started": "2026-12-15T18:09:18.602Z",
   "status": "ok",
-  "finished": "2026-12-15T17:55:20.177Z",
-  "ms": 8,
+  "finished": "2026-12-15T18:09:18.607Z",
+  "ms": 5,
   "doc": "API examples",
   "reply": {
     "result": 1,
     "doc": "API examples",
     "saved": false,
-    "ms": 8,
-    "call": "0806e8-60"
+    "ms": 5,
+    "call": "385fc3-60"
   }
 }
 ```

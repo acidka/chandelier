@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Live checks for the issue #5 findings fixed in 0.8.12 (docs/issue-5-plan.md): unreadable fonts, JSON-safe
 // truncation, ungroup of clipped groups, PDF preset choice, PNG alpha, blank exports, point text past the artboard,
-// data_merge warnings, path_ops replaced uuids, the ES3 check, a document switch warning, the retry breaker.
+// data_merge warnings, path_ops replaced uuids, preflight missing_glyph, the ES3 check, a document switch warning, the
+// retry breaker.
 // Needs a running Illustrator; works only in documents it creates, which it closes without saving.
 //   npm run build && node test/live-issue5.mjs
 import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
@@ -92,6 +93,19 @@ await call('data_merge', { artboard: 1, rows: [{ name: 'A' }, { name: 'B' }, { n
   assert(/reach past the artboard/.test(JSON.stringify(v.warnings)), 'warning');
 } });
 await call('configure', { artboard: 0 });
+
+// B6: preflight missing_glyph: CJK and an astral character in Arial (Illustrator moves them to a fallback font or
+// leaves empty boxes); the same characters in PingFang, and plain Latin in Arial, pass
+await call('create_text', { text: 'Dept 中\u3400\ud840\udc00', x: 10, y: 60, font: 'ArialMT', size: 12, name: 'glyph-bad' });
+await call('create_text', { text: 'Dept 中文', x: 10, y: 90, font: 'PingFangSC-Regular', size: 12, name: 'glyph-ok' });
+await call('create_text', { text: 'Plain Latin', x: 10, y: 120, font: 'ArialMT', size: 12, name: 'glyph-latin' });
+await call('preflight', {}, { check: (v) => {
+  const g = v.checks.missing_glyph;
+  console.log('     missing_glyph:', JSON.stringify(g));
+  assert(g && g.items.some((i) => i.name === 'glyph-bad' && /U\+3400|U\+20000/.test(i.detail)), 'glyph-bad reported');
+  assert(!g.items.some((i) => i.name === 'glyph-ok' || i.name === 'glyph-latin'), 'PingFang and Latin pass');
+} });
+await call('preflight', { ignore: ['missing_glyph'] }, { check: (v) => assert(!v.checks.missing_glyph, 'ignored') });
 
 // C13: code that isn't ES3 is refused before Illustrator; an ES5 library call gets a hint
 await call('run_script', { code: 'let x = 1;\nreturn x;' }, { expectError: true, check: (v) => assert(/not run: .*use var/.test(v.error) && v.line === 1, JSON.stringify(v)) });

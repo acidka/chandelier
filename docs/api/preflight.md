@@ -8,7 +8,7 @@ What an agent reads in `tools/list`:
 
 ```text
 Print checks of the active document in one pass; hidden items and hidden/non-printing layers are skipped (skipped_non_printing) unless include_non_printing.
-errors: missing_font, broken_link, rgb_in_cmyk (paths, text, images), overset_text, white_overprint ·
+errors: missing_font, missing_glyph (no glyph in the font), broken_link, rgb_in_cmyk (paths, text, images), overset_text, white_overprint ·
 warnings: registration_color, low_res (< min_dpi 300), empty_text, default_text (unnamed 12 pt Myriad), off_artboard, small_text (< min_text_pt 5), variable_font (PDFs misname its instances: swap or outline), hairline (< hairline_pt 0.25), no_bleed (art at the edge, no bleed), low_contrast (WCAG AA; RGB documents or contrast:true), off_token (outside tokens {colors, fonts, sizes}), black_knockout (100 K text/strokes knocking out of colour), rich_black (small), ink_limit (C+M+Y+K > limits.ink, default 300), special_plate (die/white/varnish/foil: spot, 100 %, overprint), reversed (light text < limits.reversed 7 pt, strokes < reversed_line 0.3 on ≥ 100 % ink), unsafe (text/logo* off "Print guides" safe areas, across folds; else < limits.safe 3 mm from trim), tint (an ink < limits.tints[0] 3 %; one ink > tints[1] 95 %), multi_ink (text < 12 pt / strokes < 1 pt in 3+ inks, CMY greys), spot_duplicate (one ink, two spot names), image_profile (linked CMYK image made for another profile), barcode (groups named barcode*/qr*: ink, size), trap (trap: true|width: untrapped edges; runs Trap on a copy) ·
 info: spot_color (real spots only), overprint, transparency, live_text, empty_group.
 Also inks (plates, spots) and the bleed. ignore: categories; max_items per category (20); artboard or refs: only those items.
@@ -18,7 +18,7 @@ Also inks (plates, spots) and the bleed. ignore: categories; max_items per categ
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `ignore` | list of (`"missing_font"` \| `"broken_link"` \| `"rgb_in_cmyk"` \| `"overset_text"` \| `"white_overprint"` \| `"registration_color"` \| `"low_res"` \| `"empty_text"` \| `"default_text"` \| `"off_artboard"` \| `"small_text"` \| `"variable_font"` \| `"hairline"` \| `"no_bleed"` \| `"low_contrast"` \| `"off_token"` \| `"trap"` \| `"black_knockout"` \| `"rich_black"` \| `"ink_limit"` \| `"special_plate"` \| `"reversed"` \| `"unsafe"` \| `"tint"` \| `"multi_ink"` \| `"spot_duplicate"` \| `"image_profile"` \| `"barcode"` \| `"spot_color"` \| `"overprint"` \| `"transparency"` \| `"live_text"` \| `"empty_group"`) |  | Categories to leave out. |
+| `ignore` | list of (`"missing_font"` \| `"missing_glyph"` \| `"broken_link"` \| `"rgb_in_cmyk"` \| `"overset_text"` \| `"white_overprint"` \| `"registration_color"` \| `"low_res"` \| `"empty_text"` \| `"default_text"` \| `"off_artboard"` \| `"small_text"` \| `"variable_font"` \| `"hairline"` \| `"no_bleed"` \| `"low_contrast"` \| `"off_token"` \| `"trap"` \| `"black_knockout"` \| `"rich_black"` \| `"ink_limit"` \| `"special_plate"` \| `"reversed"` \| `"unsafe"` \| `"tint"` \| `"multi_ink"` \| `"spot_duplicate"` \| `"image_profile"` \| `"barcode"` \| `"spot_color"` \| `"overprint"` \| `"transparency"` \| `"live_text"` \| `"empty_group"`) |  | Categories to leave out. |
 | `artboard` | number ≥ 0 |  | Check only the items on this artboard. |
 | `refs` | string or number or list of (string or number) |  | Check only these items. |
 | `include_non_printing` | boolean |  | Also check hidden items and hidden / non-printing layers. |
@@ -206,6 +206,7 @@ Response:
         "type": "string",
         "enum": [
           "missing_font",
+          "missing_glyph",
           "broken_link",
           "rgb_in_cmyk",
           "overset_text",

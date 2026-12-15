@@ -127,7 +127,7 @@ Response:
       }
     }
   ],
-  "call": "0806e8-56",
+  "call": "385fc3-56",
   "saved": false
 }
 ```
@@ -171,7 +171,7 @@ Response:
   "total": 2,
   "completed": 2,
   "results": [],
-  "call": "0806e8-57",
+  "call": "385fc3-57",
   "saved": false
 }
 ```
@@ -192,7 +192,7 @@ Request (`tools/call` params):
       "name": "API examples"
     },
     "timings": true,
-    "key": "api-examples-1797357320115",
+    "key": "api-examples-1797358158574",
     "steps": [
       {
         "tool": "run_script",
@@ -237,10 +237,10 @@ Response:
           }
         ]
       },
-      "ms": 4
+      "ms": 1
     }
   ],
-  "call": "0806e8-58",
+  "call": "385fc3-58",
   "saved": false
 }
 ```

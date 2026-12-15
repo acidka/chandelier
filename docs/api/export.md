@@ -97,7 +97,7 @@ Response:
     {
       "path": "/tmp/chandelier-api/print.pdf",
       "artboards": [0, 1, 2],
-      "bytes": 792566,
+      "bytes": 792564,
       "pages": 3,
       "pdfx": "PDF/X-4",
       "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",

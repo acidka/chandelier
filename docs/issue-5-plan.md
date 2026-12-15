@@ -122,14 +122,19 @@ The tool list is 62.3 of 62.5 KB (unit test). Every new parameter or description
 
 ## B. Capabilities
 
-### B6 Glyph coverage check in `preflight` (missing CJK / rare characters)
+### B6 Glyph coverage check in `preflight` (missing CJK / rare characters) — done in 0.8.12
 
-- No scripting API reports missing glyphs. **Spike first:** does `TextFont.location` give the font file path on
-  Illustrator 29 and 31 (macOS and Windows)?
-- If yes: runtime returns, per text frame, the font file of each run and its distinct characters (capped); Node
-  parses the font's `cmap` (sfnt: OTF/TTF/TTC, formats 4 and 12; cached per file) and `preflight` gets
-  `missing_glyph` (error: item, font, the characters). `.dfont` / Type 1 → skipped with an info line.
-- If no: report it as not possible and drop the item. Size **M** (after the spike, **S**).
+- **Spike (Illustrator 29.1):** `TextFont` has no file path (`location` undefined; its properties are `name`,
+  `family`, `style`, `axisVector`). With Missing Glyph Protection on, Illustrator moves a character the font lacks to a
+  fallback font by itself (中 in ArialMT → KozGoPr6N-Regular); a character the fallback lacks too renders as an empty
+  box (checked in a PNG export). `characters` / `textRanges` count UTF-16 units like `contents` (quirk C40).
+- **Done:** `src/fontfiles.ts` indexes the installed font files by PostScript name (OpenType/TrueType, collections,
+  variable-font instances; system, Adobe, Illustrator's own and Adobe Fonts folders; cached in
+  `~/.chandelier/font-index.json`: 3 058 faces, 0.26 s to build, 0.1 s cached, then in memory for 5 minutes) and
+  reads a face's cmap (formats 4 and 12). The runtime sends each frame's distinct characters, its own fonts (those of
+  its ASCII characters) and the font of each non-ASCII character (≤ 3 000 reads per preflight). `missing_glyph`
+  (error): characters with no glyph in their font (empty boxes), and characters moved to a fallback font. Fonts
+  without a readable file (missing, Type 1, `.dfont`) are noted, not guessed at.
 
 ### B7 Blank-output warning in `export`
 
@@ -265,7 +270,7 @@ The reporter's main request for O2 (production plan): each code states if Illust
 
 0.8.12 scope done: A1–A4, B7, B8 (warnings), B11 (`data_merge` warnings), B12 (`replaced`), C13 (parse check), C14
 (switch warning), C15, the pairing docs. Checked live by `test/live-issue5.mjs` (Illustrator 29.1, ru_RU, macOS).
-Open: A5 (bug #44), the 0.9.0 items, B6. Differences from the plan above: the ES3 refusal is JSON (`{error, line,
+B6 too (below). Open: A5 (bug #44), the 0.9.0 items. Differences from the plan above: the ES3 refusal is JSON (`{error, line,
 column}`) like Illustrator's own errors; the library-call hint matches the name in Illustrator's message, which is
 localized (`a.map не является функцией`); the breaker keeps failures across a success (a pass/fail loop is caught by
 the 10-minute window).
