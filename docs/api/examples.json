@@ -1,5 +1,5 @@
 {
-  "captured": "2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8",
+  "captured": "2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10",
   "examples": [
     {
       "tool": "status",
@@ -17,16 +17,7 @@
               "retried": 0,
               "failed": 0
             },
-            "last_call": {
-              "call": 80,
-              "cmd": "documents",
-              "finished": true,
-              "started": 1797074509799,
-              "ok": true,
-              "ms": 231,
-              "created": [],
-              "doc": null
-            },
+            "last_call": null,
             "settings": {
               "units": "pt",
               "origin": "artboard",
@@ -35,14 +26,15 @@
               "reply": "brief",
               "timeout": 300
             },
-            "latency_ms": 139.9,
-            "runtime": "fd826b5e87",
-            "runtime_loads": 0,
+            "latency_ms": 152.8,
+            "runtime": "2f31f1249c",
+            "runtime_loads": 1,
             "bridge_spawns": 1,
-            "server": "0.8.8",
+            "server": "0.8.10",
+            "transport": "bridge",
             "session": {
-              "hours": 0.5,
-              "calls": 469
+              "hours": 0,
+              "calls": 3
             }
           }
         }
@@ -2056,7 +2048,9 @@
               "items": 32
             },
             "doc": "API examples",
-            "ms": 19
+            "saved": false,
+            "ms": 34,
+            "call": "9f4423-54"
           }
         }
       ]
@@ -2083,7 +2077,9 @@
               "text": "By script"
             },
             "doc": "API examples",
-            "ms": 59
+            "saved": false,
+            "ms": 95,
+            "call": "9f4423-55"
           }
         }
       ]
@@ -2221,7 +2217,9 @@
                   ]
                 }
               }
-            ]
+            ],
+            "call": "9f4423-56",
+            "saved": false
           }
         },
         {
@@ -2257,12 +2255,158 @@
           "json": {
             "total": 2,
             "completed": 2,
-            "results": []
+            "results": [],
+            "call": "9f4423-57",
+            "saved": false
           }
         },
         {
           "type": "text",
           "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "batch",
+      "title": "A guard on the document, step timings, a key (runs once)",
+      "arguments": {
+        "expect_doc": {
+          "name": "API examples"
+        },
+        "timings": true,
+        "key": "api-examples-1797346281303",
+        "steps": [
+          {
+            "tool": "run_script",
+            "args": {
+              "code": "return app.activeDocument.name === \"API examples\" ? {ok: true} : {ok: false, error: \"wrong document\"};"
+            }
+          },
+          {
+            "tool": "modify_items",
+            "args": {
+              "refs": "name:Note",
+              "opacity": 100
+            }
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "total": 2,
+            "completed": 2,
+            "results": [
+              {
+                "ok": true,
+                "data": {
+                  "ok": true
+                },
+                "ms": 0
+              },
+              {
+                "ok": true,
+                "data": {
+                  "count": 1,
+                  "items": [
+                    {
+                      "uuid": "932",
+                      "box": [
+                        460,
+                        20,
+                        80,
+                        40
+                      ]
+                    }
+                  ]
+                },
+                "ms": 0
+              }
+            ],
+            "call": "9f4423-58",
+            "saved": false
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "batch",
+      "title": "Error: expect_doc refuses another document (no step runs)",
+      "arguments": {
+        "expect_doc": {
+          "name": "Poster.ai"
+        },
+        "steps": [
+          {
+            "tool": "selection",
+            "args": {
+              "action": "clear"
+            }
+          }
+        ]
+      },
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "error": "expect_doc: no step ran. The active document has name \"API examples\" (expected \"Poster.ai\").",
+            "doc": "API examples"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "run_script",
+      "title": "A key: the call is logged and runs once",
+      "arguments": {
+        "code": "return 1;",
+        "key": "api-examples-run-1797346281341"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "result": 1,
+            "doc": "API examples",
+            "saved": false,
+            "ms": 4,
+            "call": "9f4423-60"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "status",
+      "title": "Did a call finish? (its id from a reply)",
+      "arguments": {
+        "call": "9f4423-60"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "id": "9f4423-60",
+            "tool": "run_script",
+            "key": "api-examples-run-1797346281341",
+            "started": "2026-12-15T14:51:21.341Z",
+            "status": "ok",
+            "finished": "2026-12-15T14:51:21.346Z",
+            "ms": 5,
+            "doc": "API examples",
+            "reply": {
+              "result": 1,
+              "doc": "API examples",
+              "saved": false,
+              "ms": 4,
+              "call": "9f4423-60"
+            }
+          }
         }
       ]
     },
@@ -2338,7 +2482,7 @@
         },
         {
           "type": "text",
-          "text": "preflight: {\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":2,\"info\":2},\"color_space\":\"CMYK\",\"skipped_non_printing\":0,\"inks\":{\"process\":[\"Cyan\",\"Magenta\",\"Yellow\",\"Black\"],\"spot\":[],\"spot_defined\":[]},\"checks\":{\"transparency\":{\"severity\":\"info\",\"count\":1,\"items\":[{\"layer\":\"Scripted\",\"detail\":\"opacity 90, normal\",\"count\":1,\"uuid\":\"932\",\"name\":\"Note\"}]},\"tint\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"930\",\"name\":\"Note box\",\"type\":\"path\",\"detail\":\"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out\"}]},\"black_knockout\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"931\",\"type\":\"text\",\"detail\":\"text 10 pt 100 K knocks out of colour: set it to overprint\"}]},\"live_text\":{\"severity\":\"info\",\"count\":1,\"items\":[],\"note\":\"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it\"}},\"bleed_pt\":{\"left\":9,\"top\":9,\"right\":9,\"bottom\":9,\"source\":\"xmp\"}}"
+          "text": "preflight: {\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":2,\"info\":1},\"color_space\":\"CMYK\",\"skipped_non_printing\":0,\"inks\":{\"process\":[\"Cyan\",\"Magenta\",\"Yellow\",\"Black\"],\"spot\":[],\"spot_defined\":[]},\"checks\":{\"tint\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"930\",\"name\":\"Note box\",\"type\":\"path\",\"detail\":\"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out\"}]},\"black_knockout\":{\"severity\":\"warning\",\"count\":1,\"items\":[{\"uuid\":\"931\",\"type\":\"text\",\"detail\":\"text 10 pt 100 K knocks out of colour: set it to overprint\"}]},\"live_text\":{\"severity\":\"info\",\"count\":1,\"items\":[],\"note\":\"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it\"}},\"bleed_pt\":{\"left\":9,\"top\":9,\"right\":9,\"bottom\":9,\"source\":\"xmp\"}}"
         },
         {
           "type": "text",
@@ -2399,7 +2543,7 @@
                   1,
                   2
                 ],
-                "bytes": 793091,
+                "bytes": 792570,
                 "pages": 3,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -2495,7 +2639,7 @@
         {
           "type": "image",
           "mimeType": "image/png",
-          "kb": 17
+          "kb": 16
         },
         {
           "type": "text",
@@ -2559,7 +2703,7 @@
             "summary": {
               "errors": 0,
               "warnings": 29,
-              "info": 12
+              "info": 11
             },
             "color_space": "CMYK",
             "skipped_non_printing": 0,
@@ -2574,26 +2718,6 @@
               "spot_defined": []
             },
             "checks": {
-              "transparency": {
-                "severity": "info",
-                "count": 2,
-                "items": [
-                  {
-                    "layer": "Scripted",
-                    "detail": "opacity 90, normal",
-                    "count": 1,
-                    "uuid": "932",
-                    "name": "Note"
-                  },
-                  {
-                    "layer": "Слой 1",
-                    "detail": "opacity 80, multiply",
-                    "count": 1,
-                    "uuid": "804",
-                    "name": "Blob"
-                  }
-                ]
-              },
               "tint": {
                 "severity": "warning",
                 "count": 5,
@@ -2635,6 +2759,19 @@
                     "uuid": "914",
                     "type": "path",
                     "detail": "stroke"
+                  }
+                ]
+              },
+              "transparency": {
+                "severity": "info",
+                "count": 1,
+                "items": [
+                  {
+                    "layer": "Слой 1",
+                    "detail": "opacity 80, multiply",
+                    "count": 1,
+                    "uuid": "804",
+                    "name": "Blob"
                   }
                 ]
               },
@@ -2800,7 +2937,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-ONgO3E/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":1613}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 reg… [383 more chars]"
+          "text": "{\"id\":\"s1\",\"file\":\"/tmp/aia-Ji4mG3/scenes/s1/scene.json\",\"px\":[418,318],\"regions\":73,\"drawn\":73,\"colours\":4,\"edges\":83,\"anchors\":257,\"est_rmse\":0.082,\"ms\":932}\nid    colour   area%   kind      z    where           next              conf c    name\nr0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   \nr1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   \nr2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   \nr3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   \nr4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   \nr5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   \nr6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   \nr7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   \nr8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   \nr9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   \nr10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   \nr11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   \nr12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   \nr13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   \nr14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   \n+58 regi… [382 more chars]"
         }
       ]
     },
@@ -2938,7 +3075,7 @@
                   3,
                   4
                 ],
-                "bytes": 799961,
+                "bytes": 799400,
                 "pages": 5,
                 "pdfx": "PDF/X-4",
                 "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -3030,14 +3167,7 @@
           "json": {
             "events": [],
             "next": 1,
-            "state": {
-              "doc": null,
-              "path": "",
-              "docs": 0,
-              "saved": true,
-              "count": 0,
-              "items": []
-            },
+            "state": null,
             "panel": "connected"
           }
         }

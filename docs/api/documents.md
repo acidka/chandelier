@@ -150,7 +150,7 @@ Response:
     {
       "path": "/tmp/chandelier-api/api-examples.pdf",
       "artboards": [0, 1, 2, 3, 4],
-      "bytes": 799961,
+      "bytes": 799400,
       "pages": 5,
       "pdfx": "PDF/X-4",
       "output_intent": "Coated FOGRA39 (ISO 12647-2:2004)",
@@ -277,4 +277,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

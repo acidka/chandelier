@@ -67,7 +67,9 @@ Response:
     "items": 32
   },
   "doc": "API examples",
-  "ms": 19
+  "saved": false,
+  "ms": 34,
+  "call": "9f4423-54"
 }
 ```
 
@@ -95,7 +97,9 @@ Response:
     "text": "By script"
   },
   "doc": "API examples",
-  "ms": 59
+  "saved": false,
+  "ms": 95,
+  "call": "9f4423-55"
 }
 ```
 
@@ -135,6 +139,32 @@ Response:
     "… 4 more"
   ],
   "how": "run_script {recipe: name, args: [{...options}]} - positions and sizes in session units, type sizes in pt"
+}
+```
+
+### A key: the call is logged and runs once
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "run_script",
+  "arguments": {
+    "code": "return 1;",
+    "key": "api-examples-run-1797346281341"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "result": 1,
+  "doc": "API examples",
+  "saved": false,
+  "ms": 4,
+  "call": "9f4423-60"
 }
 ```
 
@@ -182,4 +212,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

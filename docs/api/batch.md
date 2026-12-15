@@ -126,7 +126,9 @@ Response:
         ]
       }
     }
-  ]
+  ],
+  "call": "9f4423-56",
+  "saved": false
 }
 ```
 
@@ -168,12 +170,115 @@ Response:
 {
   "total": 2,
   "completed": 2,
-  "results": []
+  "results": [],
+  "call": "9f4423-57",
+  "saved": false
 }
 ```
 
 ```text
 units: pt
+```
+
+### A guard on the document, step timings, a key (runs once)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "batch",
+  "arguments": {
+    "expect_doc": {
+      "name": "API examples"
+    },
+    "timings": true,
+    "key": "api-examples-1797346281303",
+    "steps": [
+      {
+        "tool": "run_script",
+        "args": {
+          "code": "return app.activeDocument.name === \"API examples\" ? {ok: true} : {ok: false, error: \"wrong document\"};"
+        }
+      },
+      {
+        "tool": "modify_items",
+        "args": {
+          "refs": "name:Note",
+          "opacity": 100
+        }
+      }
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "total": 2,
+  "completed": 2,
+  "results": [
+    {
+      "ok": true,
+      "data": {
+        "ok": true
+      },
+      "ms": 0
+    },
+    {
+      "ok": true,
+      "data": {
+        "count": 1,
+        "items": [
+          {
+            "uuid": "932",
+            "box": [460, 20, 80, 40]
+          }
+        ]
+      },
+      "ms": 0
+    }
+  ],
+  "call": "9f4423-58",
+  "saved": false
+}
+```
+
+```text
+units: pt
+```
+
+### Error: expect_doc refuses another document (no step runs)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "batch",
+  "arguments": {
+    "expect_doc": {
+      "name": "Poster.ai"
+    },
+    "steps": [
+      {
+        "tool": "selection",
+        "args": {
+          "action": "clear"
+        }
+      }
+    ]
+  }
+}
+```
+
+Response (`isError: true`):
+
+```json
+{
+  "error": "expect_doc: no step ran. The active document has name \"API examples\" (expected \"Poster.ai\").",
+  "doc": "API examples"
+}
 ```
 
 <details><summary>JSON Schema of the arguments</summary>
@@ -285,4 +390,4 @@ units: pt
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

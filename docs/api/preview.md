@@ -105,7 +105,7 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 1 K
 ```
 
 ```text
-preflight: {"ok":true,"summary":{"errors":0,"warnings":2,"info":2},"color_space":"CMYK","skipped_non_printing":0,"inks":{"process":["Cyan","Magenta","Yellow","Black"],"spot":[],"spot_defined":[]},"checks":{"transparency":{"severity":"info","count":1,"items":[{"layer":"Scripted","detail":"opacity 90, normal","count":1,"uuid":"932","name":"Note"}]},"tint":{"severity":"warning","count":1,"items":[{"uuid":"930","name":"Note box","type":"path","detail":"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"}]},"black_knockout":{"severity":"warning","count":1,"items":[{"uuid":"931","type":"text","detail":"text 10 pt 100 K knocks out of colour: set it to overprint"}]},"live_text":{"severity":"info","count":1,"items":[],"note":"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it"}},"bleed_pt":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"}}
+preflight: {"ok":true,"summary":{"errors":0,"warnings":2,"info":1},"color_space":"CMYK","skipped_non_printing":0,"inks":{"process":["Cyan","Magenta","Yellow","Black"],"spot":[],"spot_defined":[]},"checks":{"tint":{"severity":"warning","count":1,"items":[{"uuid":"930","name":"Note box","type":"path","detail":"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"}]},"black_knockout":{"severity":"warning","count":1,"items":[{"uuid":"931","type":"text","detail":"text 10 pt 100 K knocks out of colour: set it to overprint"}]},"live_text":{"severity":"info","count":1,"items":[],"note":"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it"}},"bleed_pt":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"}}
 ```
 
 ```text
@@ -136,7 +136,7 @@ Request (`tools/call` params):
 
 Response:
 
-An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 17 KB>"}`
+An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 16 KB>"}`
 
 ```json
 {
@@ -321,4 +321,4 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 17 
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

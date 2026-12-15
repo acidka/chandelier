@@ -46,16 +46,7 @@ Response:
     "retried": 0,
     "failed": 0
   },
-  "last_call": {
-    "call": 80,
-    "cmd": "documents",
-    "finished": true,
-    "started": 1797074509799,
-    "ok": true,
-    "ms": 231,
-    "created": [],
-    "doc": null
-  },
+  "last_call": null,
   "settings": {
     "units": "pt",
     "origin": "artboard",
@@ -64,14 +55,15 @@ Response:
     "reply": "brief",
     "timeout": 300
   },
-  "latency_ms": 139.9,
-  "runtime": "fd826b5e87",
-  "runtime_loads": 0,
+  "latency_ms": 152.8,
+  "runtime": "2f31f1249c",
+  "runtime_loads": 1,
   "bridge_spawns": 1,
-  "server": "0.8.8",
+  "server": "0.8.10",
+  "transport": "bridge",
   "session": {
-    "hours": 0.5,
-    "calls": 469
+    "hours": 0,
+    "calls": 3
   }
 }
 ```
@@ -117,6 +109,41 @@ Build the design on Artwork: backgrounds to the bleed line, text and logos insid
   for large areas `cmyk(60,40,40,100)`; small text and thin lines 100 K only. Total in… [12542 more chars]
 ```
 
+### Did a call finish? (its id from a reply)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "status",
+  "arguments": {
+    "call": "9f4423-60"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "id": "9f4423-60",
+  "tool": "run_script",
+  "key": "api-examples-run-1797346281341",
+  "started": "2026-12-15T14:51:21.341Z",
+  "status": "ok",
+  "finished": "2026-12-15T14:51:21.346Z",
+  "ms": 5,
+  "doc": "API examples",
+  "reply": {
+    "result": 1,
+    "doc": "API examples",
+    "saved": false,
+    "ms": 4,
+    "call": "9f4423-60"
+  }
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -143,4 +170,4 @@ Build the design on Artwork: backgrounds to the bleed line, text and logos insid
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

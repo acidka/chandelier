@@ -64,7 +64,7 @@ Request (`tools/call` params):
 Response:
 
 ```text
-{"id":"s1","file":"/tmp/aia-ONgO3E/scenes/s1/scene.json","px":[418,318],"regions":73,"drawn":73,"colours":4,"edges":83,"anchors":257,"est_rmse":0.082,"ms":1613}
+{"id":"s1","file":"/tmp/aia-Ji4mG3/scenes/s1/scene.json","px":[418,318],"regions":73,"drawn":73,"colours":4,"edges":83,"anchors":257,"est_rmse":0.082,"ms":932}
 id    colour   area%   kind      z    where           next              conf c    name
 r0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   
 r1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   
@@ -81,7 +81,7 @@ r11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2
 r12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   
 r13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   
 r14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   
-+58 reg… [383 more chars]
++58 regi… [382 more chars]
 ```
 
 ### Build the scene on an artboard
@@ -231,4 +231,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

@@ -56,7 +56,7 @@ Response:
   "summary": {
     "errors": 0,
     "warnings": 29,
-    "info": 12
+    "info": 11
   },
   "color_space": "CMYK",
   "skipped_non_printing": 0,
@@ -66,26 +66,6 @@ Response:
     "spot_defined": []
   },
   "checks": {
-    "transparency": {
-      "severity": "info",
-      "count": 2,
-      "items": [
-        {
-          "layer": "Scripted",
-          "detail": "opacity 90, normal",
-          "count": 1,
-          "uuid": "932",
-          "name": "Note"
-        },
-        {
-          "layer": "Слой 1",
-          "detail": "opacity 80, multiply",
-          "count": 1,
-          "uuid": "804",
-          "name": "Blob"
-        }
-      ]
-    },
     "tint": {
       "severity": "warning",
       "count": 5,
@@ -127,6 +107,19 @@ Response:
           "uuid": "914",
           "type": "path",
           "detail": "stroke"
+        }
+      ]
+    },
+    "transparency": {
+      "severity": "info",
+      "count": 1,
+      "items": [
+        {
+          "layer": "Слой 1",
+          "detail": "opacity 80, multiply",
+          "count": 1,
+          "uuid": "804",
+          "name": "Blob"
         }
       ]
     },
@@ -362,4 +355,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-12 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.8.
+Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 26.15.0, chandelier-mcp 0.8.10.

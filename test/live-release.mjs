@@ -49,11 +49,14 @@ await call('preflight', { ignore: ['live_text', 'off_artboard'] }, { check: (v) 
 // a call that outlives its timeout: the error tells the agent Illustrator is busy, then status.last_call shows it finished
 let callNo;
 await call('run_script', { code: 'var t = new Date().getTime(); while (new Date().getTime() - t < 7000) {} return "slow done";', timeout: 2 },
-  { expectError: true, check: (v) => { const t = typeof v === 'string' ? v : JSON.stringify(v); callNo = +(t.match(/call #(\d+)/) || [])[1];
-    assert(/not answering|answers again/.test(t) && callNo > 0, 'timeout error carries a hint and the call number: ' + t.slice(0, 200)); } });
+  { expectError: true, check: (v) => { const t = typeof v === 'string' ? v : JSON.stringify(v); callNo = (t.match(/call #([0-9a-f]{6}-\d+)/) || [])[1];
+    assert(/not answering|answers again/.test(t) && callNo, 'timeout error carries a hint and the call id: ' + t.slice(0, 200)); } });
 await new Promise((r) => setTimeout(r, 7000));
 await call('status', {}, { check: (v) => assert(v.last_call && v.last_call.call === callNo && v.last_call.finished === true && v.last_call.cmd === 'script',
   'last_call shows the timed-out call finished: ' + JSON.stringify(v.last_call)) });
+// issue #5: status {call} settles the timed-out call from Illustrator's own record (the bridge restart did not lose it)
+await call('status', { call: callNo }, { check: (v) => assert(v.status === 'ok' && v.illustrator?.finished === true && v.illustrator?.ok === true,
+  'status {call} says the timed-out call finished ok: ' + JSON.stringify(v)) });
 
 // bugs.md #1: a gradient fill gets the asked angle (set, changed, read back; no angle = 0)
 await call('swatches', { action: 'add', kind: 'gradient', name: 'LiveG', type: 'linear', stops: [{ color: '#FFFFFF', at: 0 }, { color: '#000000', at: 100 }] });
