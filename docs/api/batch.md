@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
-stop_on_error (default true; a run_script step that returns {ok:false} fails). rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
+stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.
 ```
@@ -29,6 +29,9 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
 | `save` | `"copy"` \| `"in_place"` \| `"none"` |  | files: "copy" (default, into out_dir), "in_place" or "none". |
 | `export` | object[] (≤ 10) |  | files: exports per file; {name} in a path = the file's stem. |
 | `dry_run` | boolean |  | files: list what would be processed; change nothing. |
+| `expect_doc` | {name, path, saved} |  | {name?, path?, saved?}: check the active document first; if it differs, no step runs and the call fails with what was found (path: the file; saved: false = has unsaved changes). Not with files. |
+| `timings` | boolean |  | true adds each step's ms to its result (off by default: a few tokens per step). |
+| `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
 
 Not available as a `batch` step.
 
@@ -251,6 +254,29 @@ units: pt
     },
     "dry_run": {
       "type": "boolean"
+    },
+    "expect_doc": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "saved": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timings": {
+      "type": "boolean"
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
     }
   },
   "additionalProperties": false

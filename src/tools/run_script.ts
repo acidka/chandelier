@@ -5,6 +5,7 @@ import type { ToolDef } from './types.js';
 import { text, fail, J, ArgError } from './types.js';
 import { clip } from './respond.js';
 import { asset } from '../paths.js';
+import { withReceipt } from './receipt.js';
 
 export const HELPERS = `Helpers (global AIA, always loaded; positions/sizes in session units, origin per configure — default pt, artboard top-left, y down):
   AIA.layer(name) → get/create layer and make it active (new items go to the active layer) · AIA.fresh(name): same, emptied first (re-runnable builders)
@@ -121,18 +122,22 @@ ${HELPERS}`,
     code: z.string().optional(), file: z.string().optional(), recipe: z.string().optional(),
     args: z.array(z.any()).optional(), timeout: z.number().optional().describe('seconds, default from configure (300)'),
     retries: z.number().min(0).max(5).optional(), unsaved_ok: z.boolean().optional(),
+    key: z.string().min(1).max(200).optional(),
   },
   step: (a) => ({ cmd: 'script', args: { code: codeOf(a), args: a.args ?? [] } }),
-  async run(a, { rt, created }) {
+  async run(a, ctx) {
+    const { rt, created } = ctx;
     if (a.recipe === 'help') return text('AIA helpers (the runtime\'s own list; positions in session units, options last as an object):\n' + helperReference());
     if (a.recipe === 'list') return text(J({ recipes: recipeList(), how: 'run_script {recipe: name, args: [{...options}]} - positions and sizes in session units, type sizes in pt' }));
     const body = codeOf(a);
     const reads = styleAttrReads(body);
     if (reads.length) return fail(J({ error: `Refused before running: reading a style's attributes crashes Illustrator (quirk B1) and loses unsaved work: ${[...new Set(reads)].slice(0, 3).join(' · ')}`, hint: 'Read the attributes of text instead (tf.textRanges[0].characterAttributes, or get_items {fields: ["runs"]}); styles {action: "list"} gives each paragraph style\'s spec or a sample from the first text using it. Writing a style\'s attributes is fine: var st = doc.paragraphStyles.getByName(n); st.characterAttributes.size = 12.' }));
+    return withReceipt(ctx, 'run_script', a.key, async (call) => {
     const t = performance.now();
     // builders retry on Illustrator's transient MRAP error (B3) or when they return "RETRY" (e.g. after closing
     // an open copy of their output file) — what the owner's run.sh did around osascript
-    const go = () => rt.cmd('script', { code: body, args: a.args ?? [], ...(a.unsaved_ok ? {} : { guard: true, own: [...created] }) }, { timeout: a.timeout });
+    // retries keep the call's id: Illustrator's newest record with it is the last attempt
+    const go = () => rt.cmd('script', { code: body, args: a.args ?? [], ...(a.unsaved_ok ? {} : { guard: true, own: [...created] }) }, { timeout: a.timeout, call });
     let r = await go(), attempts = 1;
     while (attempts <= (a.retries ?? 0) && (r.ok ? r.data === 'RETRY' : /MRAP|1346458189/.test(r.error ?? ''))) {
       await new Promise((res) => setTimeout(res, 500 * attempts));
@@ -141,7 +146,10 @@ ${HELPERS}`,
     }
     const ms = Math.round(performance.now() - t);
     const extra = attempts > 1 ? { attempts } : {};
-    if (!r.ok) return fail(J({ error: r.error, line: r.line, where: r.where, doc: r.doc, warnings: r.warnings, ms, ...extra }));
-    return text(clip(J({ result: r.data, doc: r.doc, warnings: r.warnings, ms, ...extra })));
+    // saved: whether the document has unsaved changes after the script (its path: status / documents list)
+    const state = r.docState ? { saved: r.docState.saved } : {};
+    if (!r.ok) return { res: fail(J({ error: r.error, line: r.line, where: r.where, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra })), outcome: r.bridge ? 'unknown' : 'failed', doc: r.doc, error: r.error };
+    return { res: text(clip(J({ result: r.data, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra }))), outcome: 'ok', doc: r.doc };
+    });
   },
 };

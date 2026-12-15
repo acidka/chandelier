@@ -138,6 +138,14 @@ function createPanel(opts) {
   };
   const WORKING_HOLD_MS = opts.workingHoldMs ?? 1500;
   const thinking = new Map();
+  // Clients that will handle a message (issue #5: "connected" alone says nothing about a handler): those that get
+  // messages pushed (codex-bridge, a Claude Code channel session: identified as an assistant) and those waiting in
+  // events {wait} right now (socket → until, ms; a client that announces no wait, an older server, counts 5 min).
+  const listening = new Map();
+  const listeners = () => {
+    const now = Date.now();
+    return chatRecipients().filter((sock) => knownAgent(clients.get(sock)) || (listening.get(sock) ?? 0) > now).length;
+  };
   let lastJobEnd = 0, holdTimer = null;
   const activity = () => {
     const key = activeKey();
@@ -154,7 +162,7 @@ function createPanel(opts) {
     const active = chatInfo();
     const agentClients = { codex: 0, claude: 0 };
     for (const role of clients.values()) if (knownAgent(role)) agentClients[role]++;
-    return { port, clients: clients.size, agent, agentClients, chatClients: chatRecipients().length,
+    return { port, clients: clients.size, agent, agentClients, chatClients: chatRecipients().length, listening: listeners(),
       sharing, state: last, recent: recent.slice(-30), doc: doc.name,
       chat: active.items, chatKey: active.key, chatName: active.name, chatTitle: active.title,
       otherDoc: Boolean(active.docKey && active.docKey !== doc.key),
@@ -274,7 +282,7 @@ function createPanel(opts) {
     sock.setEncoding('utf8');
     sock.setNoDelay(true);
     // nobody listening: forget the state, so the next agent starts from a fresh baseline instead of a stale diff
-    const drop = () => { thinking.delete(sock); if (clients.delete(sock)) { if (!clients.size) last = null; changed(); } };
+    const drop = () => { thinking.delete(sock); listening.delete(sock); if (clients.delete(sock)) { if (!clients.size) last = null; changed(); } };
     sock.on('close', drop);
     sock.on('error', drop);
     sock.on('data', (d) => {
@@ -332,6 +340,12 @@ function createPanel(opts) {
             thinking.set(sock, key);
             if (unreadKey === key) unreadKey = null;
           } else thinking.delete(sock);
+          if (m.state === 'listening') {
+            const ms = (typeof m.wait === 'number' && m.wait > 0 ? Math.min(m.wait, 300) : 300) * 1000 + 2000;
+            listening.set(sock, Date.now() + ms);
+            const t = setTimeout(changed, ms + 50); // the count drops when the wait runs out
+            if (t.unref) t.unref();
+          } else listening.delete(sock);
           changed();
           send(sock, { id: m.id, ok: true, result: 'ok' });
         }

@@ -81,6 +81,7 @@ describe('#32 scene build with a long layer name', () => {
     const calls: { cmd: string; args: any }[] = [];
     let swatchLists = 0;
     const rt = {
+      newId: () => 'test-1',
       cmd: async (cmd: string, args: any) => {
         calls.push({ cmd, args });
         if (cmd === 'find_items') return { ok: false, error: { message: 'no layer' } };

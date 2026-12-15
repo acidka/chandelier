@@ -98,7 +98,7 @@ describe('batch reply for an inner caller', () => {
     const { defaultSettings } = await import('../../src/settings.js');
     const tools = new Map(TOOLS.map((t) => [t.name, t]));
     const big = { results: [{ ok: true, data: { items: Array.from({ length: 2000 }, (_, i) => ({ uuid: String(100000 + i), name: 'Scene r' + i })) } }], completed: 1, total: 1 };
-    const rt = { cmd: async () => ({ ok: true, data: JSON.parse(JSON.stringify(big)) }) };
+    const rt = { newId: () => 'test-1', cmd: async () => ({ ok: true, data: JSON.parse(JSON.stringify(big)) }) };
     const ctx = { T: { call: async () => ({}) }, rt, tmp: '/tmp', created: new Set<string>(), settings: { ...defaultSettings(), reply: 'full' as const }, tools } as never;
     const args = { steps: [{ tool: 'create_shape', args: { items: [{ type: 'rect', rect: [0, 0, 10, 10] }] } }] };
     const plain = await tools.get('batch')!.run!(args, ctx);

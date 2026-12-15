@@ -39,6 +39,7 @@ Type sizes and stroke widths are pt. "gray(60)" = K60 in CMYK documents.
 | `timeout` | number |  | Seconds before the call gives up (default: configure timeout, 300). |
 | `retries` | number 0–5 |  | Re-run this many times on an MRAP error or a "RETRY" result. |
 | `unsaved_ok` | boolean |  | Run even on a document with unsaved changes this session didn't make. |
+| `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "run_script", "args": {…}}`.
 
@@ -168,6 +169,11 @@ Response:
     },
     "unsaved_ok": {
       "type": "boolean"
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
     }
   },
   "additionalProperties": false

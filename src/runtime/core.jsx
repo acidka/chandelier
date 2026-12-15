@@ -18,6 +18,8 @@ $.global.AIA = (function () {
   var prev = $.global.AIA;
   A.since = (prev && prev.since) || new Date().getTime();
   A.count = (prev && prev.count) || 0;
+  // the last 30 calls that may have changed something, newest last: status {call} asks whether one finished (issue #5)
+  A.recent = (prev && prev.recent) || [];
   var DEFAULTS = { units: 'pt', origin: 'artboard', artboard: null };
   var UNIT = { pt: 1, px: 1, mm: 72 / 25.4, 'in': 72 };
   A.S = DEFAULTS;
@@ -625,6 +627,29 @@ $.global.AIA = (function () {
     }
     return o;
   };
+  // records of earlier calls by id (status {call}): {call, cmd, started, finished, ok, ms, error?, doc, created}
+  A.cmd.calls = function (a) {
+    var ids = a.ids || [], out = [], i, k;
+    for (i = 0; i < ids.length; i++) {
+      for (k = A.recent.length - 1; k >= 0; k--) if (A.recent[k].call === ids[i]) { out.push(A.recent[k]); break; }
+    }
+    return { calls: out, since: A.since };
+  };
+  A.docState = function () {
+    if (!app.documents.length) return null;
+    var d = app.activeDocument, p = null;
+    try { if (String(d.path) !== '') p = d.fullName.fsName; } catch (e) {}
+    return { path: p, saved: d.saved };
+  };
+  // batch {expect_doc}: the active document must be this one (name, path, saved), else nothing runs
+  A.expectDoc = function (x) {
+    var st = A.docState(), name = app.documents.length ? app.activeDocument.name : null, bad = [];
+    var same = function (p, q) { return p === q || (/^win/i.test($.os) && String(p).toLowerCase() === String(q).toLowerCase()); };
+    if (x.name !== undefined && x.name !== name) bad.push('name ' + A.json(name) + ' (expected ' + A.json(x.name) + ')');
+    if (x.path !== undefined && !(st && same(st.path, x.path))) bad.push('path ' + A.json(st ? st.path : null) + ' (expected ' + A.json(x.path) + ')');
+    if (x.saved !== undefined && !(st && st.saved === x.saved)) bad.push('saved ' + (st ? st.saved : null) + ' (expected ' + x.saved + ')');
+    if (bad.length) throw { message: 'expect_doc: no step ran. The active document has ' + bad.join(', ') + '.' };
+  };
   A.cmd.status = function () {
     return { version: app.version, locale: app.locale, documents: A.docList(), mrap: { retried: A.mrapRetries, failed: A.mrapFailed }, last_call: A.last || null };
   };
@@ -714,7 +739,7 @@ $.global.AIA = (function () {
       } catch (e) {}
     }
   };
-  var READ_ONLY = { ping: 1, status: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
+  var READ_ONLY = { ping: 1, status: 1, calls: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
   // req = {cmd, args, settings}
   A.dispatch = function (req) {
     var env, lvl = null;
@@ -723,7 +748,11 @@ $.global.AIA = (function () {
     try { A.docsBefore = A.docNames(); } catch (e) { A.docsBefore = []; }
     // the last call that may have changed something: after a timeout, status shows whether it finished and what it made
     var rec = !READ_ONLY[req.cmd];
-    if (rec) A.last = { call: req.call, cmd: req.cmd, finished: false, started: new Date().getTime() };
+    if (rec) {
+      A.last = { call: req.call, cmd: req.cmd, finished: false, started: new Date().getTime() };
+      A.recent.push(A.last);
+      if (A.recent.length > 30) A.recent.shift();
+    }
     try { lvl = app.userInteractionLevel; app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS; } catch (e) {}
     try {
       setSettings(req.settings);
@@ -749,6 +778,8 @@ $.global.AIA = (function () {
       A.last.doc = docName();
     }
     env.doc = docName();
+    // what the document looks like after a script or a batch: its file and whether it has unsaved changes
+    if (req.cmd === 'script' || req.cmd === 'batch') { try { env.docState = A.docState(); } catch (e) {} }
     try { env.docKey = app.documents.length ? docKey(app.activeDocument) : null; } catch (e) { env.docKey = null; }
     if (A.warnings.length) env.warnings = A.warnings;
     env.session = { min: Math.round((new Date().getTime() - A.since) / 60000), calls: A.count };
@@ -772,10 +803,12 @@ $.global.AIA = (function () {
     return n;
   };
   A.cmd.batch = function (a) {
-    var steps = a.steps || [], out = [], failed = -1, base = A.S, i;
+    var steps = a.steps || [], out = [], failed = -1, base = A.S, i, t0;
+    if (a.expect_doc) A.expectDoc(a.expect_doc);
     A.steps = [];
     for (i = 0; i < steps.length; i++) {
       var s = steps[i];
+      t0 = new Date().getTime();
       try {
         if (s.cmd === 'batch') throw new Error('A batch cannot contain another batch.');
         var c = A.cmd[s.cmd];
@@ -792,9 +825,12 @@ $.global.AIA = (function () {
           out.push({ ok: false, error: (typeof d.error === 'string' && d.error) ? d.error : 'The script returned ok:false.', data: d });
           if (failed < 0) failed = i;
         } else out.push({ ok: true, data: d });
+        // timings: true adds each step's ms (opt-in: a token or two per step that most callers never read)
+        if (a.timings) out[out.length - 1].ms = new Date().getTime() - t0;
       } catch (e) {
         var info = A.errorInfo(e, s.cmd === 'script');
         info.ok = false;
+        if (a.timings) info.ms = new Date().getTime() - t0;
         out.push(info);
         A.steps.push(null);
         if (failed < 0) failed = i;

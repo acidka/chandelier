@@ -306,19 +306,17 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
 - [ ] 🧊 macOS bridge: a pre-compiled AppleScript handler (~1 ms per call) — not needed while the MCP round trip is
   ~5 ms
 
-### Field report from a production pipeline (issue #5, 2026-12-15)
+### Field report from a production pipeline (issue #5, 2026-12-15) — done
 
-Done 2026-12-15: a `run_script` batch step returning `{ok:false}` fails the step; `status` shows `transport` and the
-panel's version and protocol; `panel.json` carries `started`; `install-panel` warns when it records a CLI in the
-temporary folder; docs for the starter (first activation, manual close), several clients, connected vs listening,
-reconciling after a timeout. Open:
-
-- [ ] ⏳ Command receipts: a `call` id in every `run_script` / `batch` reply, a small ledger of the last N writes kept
-  past an Illustrator restart, a lookup by id, optional idempotency key (today: `status.last_call`, one call, lost
-  when Illustrator restarts)
-- [ ] ⏳ `batch {expect_doc: {path, saved}}`: a built-in guard before step 0, instead of a hand-written guard script
-- [ ] ⏳ Per-step `ms` in batch results, and the document's `path` / `saved` after a `run_script` or `batch`
-- [ ] ⏳ Panel Status tab: count clients that are waiting in `events` apart from connected ones (nine languages)
+- [x] ✅ 0.8.10: a `run_script` batch step returning `{ok:false}` fails the step; `status` shows `transport` and the
+  panel's version and protocol; `panel.json` carries `started`; `install-panel` warns about a CLI in the temporary
+  folder; docs for the starter, several clients, connected vs listening
+- [x] ✅ Command receipts (2026-12-15): a `call` id and `saved` in every `run_script` / `batch` reply; `status {call}`
+  from Illustrator's record of its last 30 calls; `key` runs a call once and logs it in `~/.chandelier/calls.json`
+  (owner: the file only for keyed calls, so interactive use writes nothing)
+- [x] ✅ `batch {expect_doc: {name?, path?, saved?}}` and `batch {timings: true}` (owner: timings opt-in, they cost
+  tokens per step)
+- [x] ✅ Panel Status tab: "N connected clients · M waiting for messages" (nine languages)
 
 ### Constraints
 

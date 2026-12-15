@@ -99,13 +99,32 @@ unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx,
 **Timeouts.** A call that runs past the `timeout` (`configure`, default 300 s) is reported as timed out. Illustrator
 may still finish it: `status` shows `last_call` (finished? created uuids) so you can check before retrying.
 `last_call` is `{call, cmd, started, finished, ok, ms, created, doc, error?}` for the last call that may have changed
-something (read-only calls don't replace it); `call` counts the runtime's calls. It lives in Illustrator, so it
-survives a server or panel restart but not an Illustrator restart, and it holds only that one call. Don't retry a
-write blindly after a timeout or a lost reply: read `status` first.
+something (read-only calls don't replace it). Don't retry a write blindly after a timeout or a lost reply: check first.
+
+**Command receipts.** Every `run_script` and `batch` reply carries its `call` id (`"3fa9c1-17"`: unique across server
+processes) and `saved` (`false` = the active document has unsaved changes after the call). `status {call: id}` says
+whether that call finished and succeeded: `status` is `ok`, `failed`, `running` or `unknown`, from Illustrator's own
+record of its last 30 calls (kept across server and panel restarts, lost when Illustrator restarts) and, for calls
+with a `key`, from the log.
+
+Give `run_script` or `batch` a `key` (any string, e.g. a job id) to make the call run once. It is written to
+`~/.chandelier/calls.json` (the last 50 keyed calls on this machine, every server) before it is sent and again when
+its reply arrives, so it outlives the server and Illustrator. A repeat with the same key:
+
+| The first call | The repeat |
+|----------------|------------|
+| succeeded | returns `{already_done: true, key, call, finished, reply}` without running (`reply: null` and a `note` when it finished in Illustrator but its reply never arrived) |
+| failed | runs again |
+| is still running | fails: wait, then `status {call}` |
+| nobody knows (no reply, and Illustrator has no record of it, e.g. it restarted) | fails: check the document, then use a new key |
+
+Calls without a key write no file. `status {call: "list"}` shows the last 20 logged calls.
 
 **Failed batch steps.** A step fails when it throws. A `run_script` step also fails when it returns an object with
 `ok: false`, so a guard script as step 1 stops the batch (`stop_on_error`, default true) either way:
 `return {ok: false, error: "expected Poster.ai"}` gives `failed_step: 0` with that error and the object in `data`.
+For the common guard, `batch {expect_doc: {name?, path?, saved?}}` checks the active document before step 0: if it
+differs, no step runs and the call fails naming what it found. `timings: true` adds each step's `ms`.
 
 **Several clients.** Each server runs its own calls one at a time, and the panel runs scripts one at a time for every
 server connected to it, but nothing orders the calls of two servers against each other. Let one client write to a

@@ -30,7 +30,7 @@ If a message has an image, call events {image: messageId, chat_key: chatKey} to 
     await T.ensure();
     const said = a.say ? await T.say(a.say, a.chat_key) : undefined;
     // the panel's "thinking" line: waiting = listening; handing over the designer's message = thinking
-    if (a.wait) await T.activity('listening');
+    if (a.wait) await T.activity('listening', undefined, a.wait);
     const since = a.since ?? T.events.last;
     // the designer's messages are never skipped: one written before this call (or before the first) is still returned
     const wantsMessages = !a.types?.length || a.types.includes('message');
@@ -43,7 +43,7 @@ If a message has an image, call events {image: messageId, chat_key: chatKey} to 
       T.messagesRead = Math.max(T.messagesRead, ...read.map((e) => e.seq));
       const lastKey = read[read.length - 1].chatKey;
       await T.activity('thinking', typeof lastKey === 'string' ? lastKey : undefined);
-    }
+    } else if (a.wait) await T.activity('idle'); // no longer waiting: the panel's listening count drops
     const body: Record<string, unknown> = { ...(said === undefined ? {} : { said }), events: evs, next: evs.length ? Math.max(since, evs[evs.length - 1].seq) : Math.max(since, T.events.last), state: T.state, panel: T.connected ? 'connected' : 'not connected' };
     if (a.history) {
       const chat = await T.history(a.chat_key);

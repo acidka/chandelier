@@ -7,7 +7,7 @@
 What an agent reads in `tools/list`:
 
 ```text
-Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). Not needed before other tools.
+Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.
 ```
 
 ## Parameters
@@ -17,6 +17,7 @@ Illustrator and server state: running, version, documents (created_here), settin
 | `launch` | boolean |  | Start Illustrator if it is not running and wait until it answers (up to 2 min). |
 | `restart` | boolean |  | Quit Illustrator, relaunch it and reopen the open documents. Refused while any document is unsaved. |
 | `guide` | string |  | Return a section of the Illustrator skill instead of the state: "main", "recreate", "print", … (no Illustrator needed). |
+| `call` | string |  | A call id from a run_script or batch reply: did it finish, and did it succeed (from the log and from Illustrator's record of its last 30 calls)? "list": the last 20 logged calls (those with a key). |
 
 Not available as a `batch` step.
 
@@ -130,6 +131,9 @@ Build the design on Artwork: backgrounds to the bleed line, text and logos insid
       "type": "boolean"
     },
     "guide": {
+      "type": "string"
+    },
+    "call": {
       "type": "string"
     }
   },

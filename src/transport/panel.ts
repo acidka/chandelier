@@ -228,8 +228,10 @@ export class PanelTransport extends Transport {
   }
 
   /** Tell the panel what the agent is doing, for its "thinking" line: it read a message, or it waits for the next. */
-  activity(state: 'thinking' | 'listening', chatKey?: string): Promise<boolean> {
-    return this.panelRequest({ op: 'activity', state, chatKey }).then((m) => Boolean(m));
+  /** The panel's activity line and listening count: thinking (read a message), listening (waiting up to `wait` s),
+   * idle (the wait ended without a message). */
+  activity(state: 'thinking' | 'listening' | 'idle', chatKey?: string, wait?: number): Promise<boolean> {
+    return this.panelRequest({ op: 'activity', state, chatKey, ...(wait ? { wait } : {}) }).then((m) => Boolean(m));
   }
 
   /** A request the panel answers without queuing an Illustrator script. */

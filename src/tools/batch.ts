@@ -9,6 +9,8 @@ import { scriptPaths } from '../platform.js';
 import { documents } from './documents.js';
 import { export_tool } from './export.js';
 import { fillPattern } from '../data.js';
+import { withReceipt } from './receipt.js';
+import { scriptPath } from '../platform.js';
 
 interface StepResult { ok: boolean; data?: unknown; error?: string; line?: number; where?: string }
 const READ_STEPS = new Set(['get_items', 'find_items', 'get_tree', 'document_info', 'fonts', 'preflight']);
@@ -18,7 +20,7 @@ export const batch: ToolDef = {
   name: 'batch',
   description: `Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
-stop_on_error (default true; a run_script step that returns {ok:false} fails). rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
+stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.`,
   shape: {
@@ -33,6 +35,9 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
     save: z.enum(['copy', 'in_place', 'none']).optional(),
     export: z.array(z.record(z.string(), z.any())).max(10).optional(),
     dry_run: z.boolean().optional(),
+    expect_doc: z.object({ name: z.string().optional(), path: z.string().optional(), saved: z.boolean().optional() }).strict().optional(),
+    timings: z.boolean().optional(),
+    key: z.string().min(1).max(200).optional(),
   },
   async run(a, ctx) {
     const { T, rt, tools } = ctx;
@@ -64,22 +69,32 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
       }
       parsed.push(r.data);
     }
-    if (a.files) return eachFile(a, ctx, steps, parsed);
+    if (a.files) {
+      if (a.expect_doc) return fail('expect_doc checks the active document: not with files');
+      return withReceipt(ctx, 'batch', a.key, async () => {
+        const res = await eachFile(a, ctx, steps, parsed);
+        return { res, outcome: res.isError ? 'failed' : 'ok' };
+      });
+    }
     if (a.out_dir || a.save || a.export || a.dry_run) return fail('out_dir, save, export and dry_run go with files');
+    const expect = a.expect_doc ? { ...a.expect_doc, ...(a.expect_doc.path !== undefined ? { path: scriptPath(resolve(a.expect_doc.path)) } : {}) } : undefined;
+    return withReceipt(ctx, 'batch', a.key, async (call) => {
     if (steps.some((s) => s.activate)) await T.call('activate');
     const env = await rt.cmd<BatchData>('batch', {
       steps: steps.map((s) => ({ cmd: s.cmd, args: scriptPaths(s.args), settings: s.settings })),
-      stop_on_error: a.stop_on_error !== false, rollback: !!a.rollback,
-    }, { timeout: a.timeout });
-    if (!env.ok) return { content: [{ type: 'text', text: errorText(env) }], isError: true };
+      stop_on_error: a.stop_on_error !== false, rollback: !!a.rollback, expect_doc: expect, timings: !!a.timings,
+    }, { timeout: a.timeout, call });
+    if (!env.ok) return { res: { content: [{ type: 'text', text: errorText(env) }], isError: true }, outcome: env.bridge ? 'unknown' : 'failed', doc: env.doc, error: env.error };
     const d = env.data!;
     d.results.forEach((r, i) => { if (r.ok) { tools.get(a.steps[i].tool)?.after?.(r.data, parsed[i], ctx); r.data = project(a.steps[i].tool, r.data, parsed[i], ctx.settings); } });
-    let out: unknown = d;
+    let out: unknown = { ...d, call, ...(env.docState ? { saved: env.docState.saved } : {}) };
     // errors mode: failures, and what read steps were asked for (a get_items check in a build batch, field test 07)
-    if (a.results === 'errors') out = { ...d, results: d.results.map((r, i) => (!r.ok || READ_STEPS.has(a.steps[i].tool) ? { step: i, ...r } : null)).filter(Boolean) };
+    if (a.results === 'errors') out = { ...(out as object), results: d.results.map((r, i) => (!r.ok || READ_STEPS.has(a.steps[i].tool) ? { step: i, ...r } : null)).filter(Boolean) };
     const content: { type: 'text'; text: string }[] = [{ type: 'text', text: ctx.unclipped ? J(out) : clip(J(out)) }];
     if (env.warnings?.length) content.push({ type: 'text', text: 'warnings: ' + J(env.warnings) });
-    return { content, isError: d.failed_step !== undefined };
+    const failed = d.failed_step !== undefined;
+    return { res: { content, isError: failed }, outcome: failed ? 'failed' : 'ok', doc: env.doc, error: failed ? d.results[d.failed_step!]?.error : undefined };
+    });
   },
 };
 

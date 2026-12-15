@@ -111,6 +111,17 @@ describe('runtime references', () => {
     expect(fine.failed_step).toBeUndefined();
     delete A.cmd.__mark;
   });
+  it('expect_doc runs nothing unless the active document matches; timings adds ms only when asked (issue #5)', () => {
+    A.cmd.__mark = () => ({ ran: true });
+    expect(() => A.cmd.batch(v({ expect_doc: { name: 'Poster.ai' }, steps: [{ cmd: '__mark' }] })))
+      .toThrow(/expect_doc: no step ran\. The active document has name "Fake" \(expected "Poster\.ai"\)/);
+    expect(() => A.cmd.batch(v({ expect_doc: { saved: false }, steps: [{ cmd: '__mark' }] }))).toThrow(/saved true \(expected false\)/);
+    const ok = A.cmd.batch(v({ expect_doc: { name: 'Fake', saved: true }, steps: [{ cmd: '__mark' }] }));
+    expect(ok.results[0]).toEqual({ ok: true, data: { ran: true } });
+    const timed = A.cmd.batch(v({ timings: true, steps: [{ cmd: '__mark' }, { cmd: 'nope' }] }));
+    expect(timed.results.map((r: any) => typeof r.ms)).toEqual(['number', 'number']);
+    delete A.cmd.__mark;
+  });
   it('errors teach the syntax', () => {
     expect(() => A.refs('99')).toThrow(/No item with uuid 99/);
     expect(() => A.refs('foo')).toThrow(/Unknown reference "foo". Use a uuid/);

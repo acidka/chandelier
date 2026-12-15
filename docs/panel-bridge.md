@@ -108,7 +108,9 @@ expected status line.
 open, whether or not anything in them reads `events`. A message the panel sends goes into each recipient process's
 own event log (last 200 events) and waits there until that process asks for it. So a client counted as connected but
 with no bridge looping over `events` takes messages that nobody handles: the chat line shows *listening* only while a
-call with `wait` is actually waiting.
+call with `wait` is actually waiting. After 0.8.10 the count says both: "2 connected clients · 1 waiting for
+messages". Waiting means an `events {wait}` call is open right now (the server tells the panel how long, and again
+when the wait ends), or the client gets messages pushed (`codex-bridge`, a Claude Code channel session).
 
 ## Example: JavaScript (Node)
 

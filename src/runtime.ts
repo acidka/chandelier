@@ -6,7 +6,7 @@
 // no dependency on Illustrator being allowed to read the package's folder, and no file to keep in sync.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { RUNTIME_DIR } from './paths.js';
 import { scriptPaths } from './platform.js';
 import { isTimeout } from './transport/errors.js';
@@ -37,12 +37,16 @@ export interface Envelope<T = any> {
   session?: { min: number; calls: number };
   /** true when the failure happened before reaching the runtime (bridge / Apple event level) */
   bridge?: boolean;
+  /** after script and batch: the active document's file (null if never saved) and whether it has unsaved changes */
+  docState?: { path: string | null; saved: boolean } | null;
 }
 
 export interface CmdOptions {
   timeout?: number;
   /** settings overriding the session ones for this call only */
   settings?: Partial<Settings>;
+  /** this call's id (Runtime.newId()); default a fresh one */
+  call?: string;
 }
 
 export class RuntimeError extends Error {
@@ -54,8 +58,11 @@ export class RuntimeError extends Error {
 export class Runtime {
   /** times the runtime was (re)loaded into Illustrator */
   loads = 0;
-  /** calls sent so far (each carries its number, so status.last_call can be matched to a timed-out call) */
+  /** calls sent so far; each carries an id "<prefix>-<n>", unique across server processes, so status.last_call and
+   * status {call} can be matched to a timed-out call (issue #5) */
   calls = 0;
+  readonly prefix = randomBytes(3).toString('hex');
+  newId(): string { return `${this.prefix}-${++this.calls}`; }
   /** the document this session works in (key of the active document after the last call); sent with every call so
    * the runtime brings it back to the front if the user switched windows in between */
   doc: string | null = null;
@@ -63,10 +70,10 @@ export class Runtime {
   session: { min: number; calls: number } | null = null;
 
   /** After a timeout: is Illustrator answering again? Tells the agent what to check before repeating. */
-  private async afterTimeout(call: number, cmd: string): Promise<string> {
+  private async afterTimeout(call: string, cmd: string): Promise<string> {
     const p = await this.T.js(Runtime.wrap({ cmd: 'ping', args: {} }), 5);
-    if (p.ok) return `Illustrator answers again: call #${call} (${cmd}) probably finished. Before repeating it, call status and check last_call (finished, created uuids).`;
-    return `Illustrator is not answering: a modal dialog may be open (e.g. one asking to update missing or modified links) or it is still busy with call #${call} (${cmd}). Look at the Illustrator window; do not repeat the call until status answers and last_call shows whether it finished.`;
+    if (p.ok) return `Illustrator answers again: call #${call} (${cmd}) probably finished. Before repeating it, check status {call: "${call}"} (finished, ok, created uuids).`;
+    return `Illustrator is not answering: a modal dialog may be open (e.g. one asking to update missing or modified links) or it is still busy with call #${call} (${cmd}). Look at the Illustrator window; do not repeat the call until status {call: "${call}"} shows whether it finished.`;
   }
   constructor(readonly T: Transport, readonly settings: Settings = defaultSettings()) {}
 
@@ -87,7 +94,7 @@ export class Runtime {
     const o = typeof opt === 'number' ? { timeout: opt } : opt;
     const { timeout: defTimeout, reply: _reply, ...settings } = { ...this.settings, ...o.settings };
     const timeout = o.timeout;
-    const call = ++this.calls;
+    const call = o.call ?? this.newId();
     const src = Runtime.wrap({ cmd, args: scriptPaths(args), settings, call, ...(this.doc && cmd !== 'ping' ? { doc: this.doc } : {}) });
     for (let attempt = 0; attempt < 2; attempt++) {
       const m = await this.T.js(src, timeout ?? defTimeout);

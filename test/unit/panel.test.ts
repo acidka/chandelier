@@ -90,6 +90,26 @@ describe('panel socket', () => {
     expect(transportInfo(T!)).toEqual({ transport: 'panel', panel: { connected: true, version: '9.9.9', protocol: 1 } });
   });
 
+  it('counts the clients that will take a message apart from connected ones (issue #5)', async () => {
+    makeT();
+    const { server } = createServer({ transport: T! });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await server.connect(a);
+    const client = new Client({ name: 'test', version: '0' });
+    await client.connect(b);
+    const codex = new PanelTransport({ file: panelFile(home), retryMs: 0, agent: 'codex' });
+    try {
+      await T!.ensure();
+      expect(panel.info()).toMatchObject({ chatClients: 1, listening: 0 }); // connected, but nobody reads events
+      await codex.ensure();
+      expect(await until(() => panel.info().listening === 1)).toBe(true); // messages are pushed to codex-bridge
+      const waiting = client.callTool({ name: 'events', arguments: { wait: 1, types: ['message'] } });
+      expect(await until(() => panel.info().listening === 2)).toBe(true); // the events call is waiting
+      await waiting;
+      expect(await until(() => panel.info().listening === 1)).toBe(true); // its wait ended: idle
+    } finally { codex.stop(); await client.close(); }
+  });
+
   it('sends new messages only to the selected assistant and one connection per explicit choice', async () => {
     const connect = (agent?: PanelOptions['agent']) => new PanelTransport({ file: panelFile(home), retryMs: 0, agent });
     const external = connect();
@@ -542,8 +562,10 @@ describe('panel activity (the "thinking" line)', () => {
     const client = new Client({ name: 'test', version: '0' });
     await client.connect(b);
     await T!.ensure();
+    // the first snapshot sets the active document (its conversation): a message sent before it lands in another one
+    expect(await until(() => panel.info().doc !== null && panel.info().chatClients === 1)).toBe(true);
     expect(panel.info().activity).toBe('');
-    panel.message('make it red');
+    expect(panel.message('make it red')).toBe(true);
     expect(panel.info().activity).toBe('unread');
     await until(() => T!.events.since(0, ['message']).length > 0); // the message crossed the socket
     expect(panel.info().activity).toBe('unread'); // delivered, but not yet handed to the agent

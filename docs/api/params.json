@@ -62,7 +62,8 @@
   "status": {
     "launch": "Start Illustrator if it is not running and wait until it answers (up to 2 min).",
     "restart": "Quit Illustrator, relaunch it and reopen the open documents. Refused while any document is unsaved.",
-    "guide": "Return a section of the Illustrator skill instead of the state: \"main\", \"recreate\", \"print\", … (no Illustrator needed)."
+    "guide": "Return a section of the Illustrator skill instead of the state: \"main\", \"recreate\", \"print\", … (no Illustrator needed).",
+    "call": "A call id from a run_script or batch reply: did it finish, and did it succeed (from the log and from Illustrator's record of its last 30 calls)? \"list\": the last 20 logged calls (those with a key)."
   },
   "configure": {
     "units": "Unit for positions and sizes in every tool (type sizes and stroke widths stay pt).",
@@ -375,7 +376,8 @@
     "recipe": "A built-in builder instead of code (\"list\" names them, \"help\" lists the AIA helpers).",
     "args": "Arguments for the code / file (arguments[0…]) or the recipe's options (args[0]).",
     "retries": "Re-run this many times on an MRAP error or a \"RETRY\" result.",
-    "unsaved_ok": "Run even on a document with unsaved changes this session didn't make."
+    "unsaved_ok": "Run even on a document with unsaved changes this session didn't make.",
+    "key": "Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused."
   },
   "batch": {
     "steps": "[{tool, args, artboard?}]: the steps; \"@n\" in a ref = the items of step n.",
@@ -388,7 +390,10 @@
     "out_dir": "files: folder for the saved copies.",
     "save": "files: \"copy\" (default, into out_dir), \"in_place\" or \"none\".",
     "export": "files: exports per file; {name} in a path = the file's stem.",
-    "dry_run": "files: list what would be processed; change nothing."
+    "dry_run": "files: list what would be processed; change nothing.",
+    "expect_doc": "{name?, path?, saved?}: check the active document first; if it differs, no step runs and the call fails with what was found (path: the file; saved: false = has unsaved changes). Not with files.",
+    "timings": "true adds each step's ms to its result (off by default: a few tokens per step).",
+    "key": "Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused."
   },
   "preview": {
     "artboard": "Render this artboard (default the active one).",

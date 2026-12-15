@@ -20,7 +20,7 @@ export function makeContext(opts = {}) {
   layer.layers = [];
   layer.pathItems = { rectangle: (t, l, w, h) => mkItem('PathItem', [l, t, l + w, t - h]) };
   const doc = {
-    typename: 'Document', name: 'Fake', documentColorSpace: opts.cmyk === false ? 'RGB' : 'CMYK', selection: [],
+    typename: 'Document', name: 'Fake', saved: true, documentColorSpace: opts.cmyk === false ? 'RGB' : 'CMYK', selection: [],
     pageItems: items, activeLayer: layer,
     artboards: Object.assign(artboards, { getActiveArtboardIndex: () => active, setActiveArtboardIndex: (i) => { active = i; } }),
     getPageItemFromUuid: (u) => { const it = items.find((x) => x.uuid === u); if (!it) throw new Error('no'); return it; },

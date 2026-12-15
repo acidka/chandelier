@@ -134,6 +134,10 @@ try {
   await ex('run_script', 'The built-in recipes', { recipe: 'list' });
   await ex('batch', 'Several steps in one call, with an @n ref', { steps: [{ tool: 'create_shape', args: { shape: 'rect', x: 20, y: 20, w: 80, h: 40, fill: '#e9c46a', name: 'Note box' }, artboard: 1 }, { tool: 'create_text', args: { text: 'On the back', x: 26, y: 44, font: 'Arial', size: 10 }, artboard: 1 }, { tool: 'arrange_items', args: { action: 'group', refs: ['@0', '@1'], name: 'Note' } }] });
   await ex('batch', 'Only failures in the reply', { results: 'errors', steps: [{ tool: 'selection', args: { action: 'clear' } }, { tool: 'modify_items', args: { refs: 'name:Note', opacity: 90 } }] });
+  await ex('batch', 'A guard on the document, step timings, a key (runs once)', { expect_doc: { name: 'API examples' }, timings: true, key: `api-examples-${Date.now()}`, steps: [{ tool: 'run_script', args: { code: 'return app.activeDocument.name === "API examples" ? {ok: true} : {ok: false, error: "wrong document"};' } }, { tool: 'modify_items', args: { refs: 'name:Note', opacity: 100 } }] });
+  await ex('batch', 'Error: expect_doc refuses another document (no step runs)', { expect_doc: { name: 'Poster.ai' }, steps: [{ tool: 'selection', args: { action: 'clear' } }] });
+  const keyed = await ex('run_script', 'A key: the call is logged and runs once', { code: 'return 1;', key: `api-examples-run-${Date.now()}` });
+  if (keyed?.call) await ex('status', 'Did a call finish? (its id from a reply)', { call: keyed.call });
 
   await ex('preview', 'Render an artboard', { artboard: 0, max_px: 400 });
   await ex('preview', 'Render an artboard with preflight and document info', { artboard: 1, max_px: 300, preflight: true, info: true });

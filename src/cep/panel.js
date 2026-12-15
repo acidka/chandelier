@@ -190,7 +190,9 @@
       choice.options[index + 1].textContent = agentNames[id] + ' · ' + translate(status);
     });
     var count = info ? info.chatClients : 0;
-    $('agents').textContent = translate(count === 1 ? 'oneAgent' : (count ? 'agentCount' : 'noAgent'), { count: count });
+    // connected is not handling (issue #5): also say how many will actually take a message
+    $('agents').textContent = translate(count === 1 ? 'oneAgent' : (count ? 'agentCount' : 'noAgent'), { count: count })
+      + (count ? ' \u00b7 ' + translate('waitingAgents', { count: info.listening || 0 }) : '');
     var status = $('status');
     if (problem) status.textContent = translate(problem.key, { detail: problem.detail });
     else if (!panelReady) status.textContent = translate('starting');
