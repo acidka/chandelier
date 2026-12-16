@@ -151,6 +151,33 @@
       app.executeMenuCommand('expandStyle');
       res = selected();
       for (i = 0; i < res.length; i++) out.push(unwrap(res[i]));
+    } else if (op === 'contour') {
+      // B12 (issue #5): one outline around the inputs: unite (2+ items or a group), offset by distance, no fill, a stroke
+      var base = items;
+      if (items.length > 1 || items[0].typename === 'GroupItem') {
+        var gc = items.length === 1 ? items[0] : A.groupOf(items);
+        select([gc]);
+        app.executeMenuCommand('Live Pathfinder ' + PF.unite);
+        app.executeMenuCommand('expandStyle');
+        base = [];
+        res = selected();
+        for (i = 0; i < res.length; i++) base.push(unwrap(res[i]));
+      }
+      if (a.distance) {
+        var xmlC = '<LiveEffect name="Adobe Offset Path"><Dict data="R mlim ' + (a.miter_limit || 4) + ' R ofst ' + A.u(a.distance) +
+          ' I jntp ' + JOIN[a.joins || 'round'] + ' "/></LiveEffect>';
+        for (i = 0; i < base.length; i++) base[i].applyEffect(xmlC);
+        select(base);
+        app.executeMenuCommand('expandStyle');
+        res = selected();
+        base = [];
+        for (i = 0; i < res.length; i++) base.push(unwrap(res[i]));
+      }
+      for (i = 0; i < base.length; i++) {
+        var pc = A.paintables(base[i]);
+        for (var pj = 0; pj < pc.length; pj++) if (pc[pj].typename === 'PathItem') A.paint(pc[pj], { fill: 'none', stroke: a.stroke || 'cmyk(0,0,0,100)', sw: a.stroke_width || 1 });
+        out.push(base[i]);
+      }
     } else if (op === 'outline_stroke') {
       select(items);
       app.executeMenuCommand('OffsetPath v22');

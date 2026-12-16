@@ -262,14 +262,16 @@
     "bounds": "Measure geometric (default) or visible bounds (stroke included)."
   },
   "path_ops": {
-    "op": "The operation: a Pathfinder op, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black.",
+    "op": "The operation: a Pathfinder op, contour, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black.",
     "preset": "trace: Image Trace preset, e.g. \"[Black and White Logo]\".",
-    "distance": "offset: distance (negative = inwards). trap / black: trap or keep-away width.",
+    "distance": "offset and contour: distance (negative = inwards). trap / black: trap or keep-away width.",
     "tint": "trap: tint of the trap colour, 0–1 (default 0.4).",
     "joins": "offset: corner joins.",
     "miter_limit": "offset: miter limit.",
     "keep_original": "offset: keep the original path.",
-    "name": "Name the result (when there is one)."
+    "name": "Name the result (when there is one).",
+    "stroke": "contour: the outline's stroke colour (default black).",
+    "stroke_width": "contour: the outline's stroke width in pt (default 1)."
   },
   "layers": {
     "action": "list, add, update, remove, reorder or activate.",

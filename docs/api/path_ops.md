@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Path operations (results replace the inputs and become the selection). op:
 Pathfinder on 2+ items: unite | minus_front | minus_back | intersect | exclude | divide | trim | merge | crop.
-outline_stroke · offset (distance, joins) · expand · outline_text · trace (images, preset) · trap (Illustrator Trap → "Traps" layer; distance, tint) · trap_stroke · black (100 K overprint, keep-away in rich black).
+contour (unite, offset by distance, no fill; stroke, stroke_width, default 1 pt black) · outline_stroke · offset (distance, joins) · expand · outline_text · trace (images, preset) · trap (Illustrator Trap → "Traps" layer; distance, tint) · trap_stroke · black (100 K overprint, keep-away in rich black).
 name: names the result. Returns {count, items}.
 ```
 
@@ -18,7 +18,7 @@ Its full description, sent by `status {guide: "path_ops"}` (and `tools {name}` i
 ```text
 Path operations (results replace the inputs and become the selection). op:
 Pathfinder on 2+ items (or one group): "unite" | "minus_front" | "minus_back" | "intersect" | "exclude" | "divide" | "trim" | "merge" | "crop" (a result with several pieces comes back as a group).
-"outline_stroke" (strokes → filled paths) · "offset" (distance in session units, negative = inwards; joins miter|round|bevel; miter_limit; keep_original) ·
+"contour" (one outline around the inputs: unite 2+ items or a group, offset by distance if given (joins, default round), fill none, stroke (default black) of stroke_width pt (default 1)) · "outline_stroke" (strokes → filled paths) · "offset" (distance in session units, negative = inwards; joins miter|round|bevel; miter_limit; keep_original) ·
 "expand" (bake appearance/effects) · "outline_text" (text → paths; the name is kept, the uuid changes) · "trace" (images → vector paths; preset e.g. "[Black and White Logo]") · "trap" (Illustrator Trap over refs' art: overprinting bands where inks meet, spread/choke chosen for you, on layer "Traps"; distance = width, default 0.25 pt; tint 0–1, default 0.4) · "trap_stroke" (overprinting stroke of each item's fill) · "black" (100 K text ≤ 24 pt, strokes → overprint; items inside rich black get a 100 K keep-away ring, distance wide).
 name: names the result when there is one. Returns {count, items}.
 ```
@@ -27,14 +27,16 @@ name: names the result when there is one. Returns {count, items}.
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `op` | `"unite"` \| `"minus_front"` \| `"minus_back"` \| `"intersect"` \| `"exclude"` \| `"divide"` \| `"trim"` \| `"merge"` \| `"crop"` \| `"outline_stroke"` \| `"offset"` \| `"expand"` \| `"outline_text"` \| `"trace"` \| `"trap"` \| `"trap_stroke"` \| `"black"` | yes | The operation: a Pathfinder op, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black. |
+| `op` | `"unite"` \| `"minus_front"` \| `"minus_back"` \| `"intersect"` \| `"exclude"` \| `"divide"` \| `"trim"` \| `"merge"` \| `"crop"` \| `"contour"` \| `"outline_stroke"` \| `"offset"` \| `"expand"` \| `"outline_text"` \| `"trace"` \| `"trap"` \| `"trap_stroke"` \| `"black"` | yes | The operation: a Pathfinder op, contour, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black. |
 | `preset` | string |  | trace: Image Trace preset, e.g. "[Black and White Logo]". |
 | `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
-| `distance` | number |  | offset: distance (negative = inwards). trap / black: trap or keep-away width. |
+| `distance` | number |  | offset and contour: distance (negative = inwards). trap / black: trap or keep-away width. |
 | `tint` | number 0–1 |  | trap: tint of the trap colour, 0–1 (default 0.4). |
 | `joins` | `"miter"` \| `"round"` \| `"bevel"` |  | offset: corner joins. |
 | `miter_limit` | number ≥ 1 |  | offset: miter limit. |
 | `keep_original` | boolean |  | offset: keep the original path. |
+| `stroke` | string |  | contour: the outline's stroke colour (default black). |
+| `stroke_width` | number ≥ 0 |  | contour: the outline's stroke width in pt (default 1). |
 | `name` | string |  | Name the result (when there is one). |
 
 Can be a [`batch`](batch.md) step: `{"tool": "path_ops", "args": {…}}`.
@@ -121,6 +123,7 @@ Response:
         "trim",
         "merge",
         "crop",
+        "contour",
         "outline_stroke",
         "offset",
         "expand",
@@ -165,6 +168,13 @@ Response:
     },
     "keep_original": {
       "type": "boolean"
+    },
+    "stroke": {
+      "type": "string"
+    },
+    "stroke_width": {
+      "type": "number",
+      "exclusiveMinimum": 0
     },
     "name": {
       "type": "string"
