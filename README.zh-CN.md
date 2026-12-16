@@ -35,8 +35,8 @@
 Cursor 及其他 MCP 客户端）在 **Adobe Illustrator** 中工作：制作可直接印刷的文档、编辑、查看结果并导出。它与
 Illustrator 保持**一个持久连接**，因此每次调用只需 **约 5 毫秒，而不是约 330 毫秒**，整页内容可在**一次调用**中完成。
 `scene` 一次调用即可把图像变成可编辑的矢量形状（色块、区域、平滑的共享边缘，叶子和茎干画成干净的形状）；0.8 新增：
-JPEG 插图的描摹更干净，在 PerfectVector 自己的基准上接近它（像素匹配 98.81 % 对 99.13 %，锚点更少）。另有一个实验性的
-[Illustrator 内置面板](#chandelier-panel-experimental)，可就选中的内容与智能体对话。
+JPEG 插图的描摹更干净，在 PerfectVector 自己的基准上接近它（像素匹配 98.81 % 对 99.13 %，锚点更少）。另有一个
+[Illustrator 内置面板](#chandelier-panel)，可就选中的内容与智能体对话。
 
 > *Chandelier* 在乌克兰语中是 *люстра*（吊灯），而乌克兰设计师把 Illustrator 叫作「люстра」。这是一个悬挂在
 > Illustrator 上方、为 AI 智能体点亮它的项目。
@@ -141,7 +141,7 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 - **效果及更多。** 实时可编辑的效果（投影、发光、圆角、羽化、模糊…）、符号、图像描摹。
 - **安全设计。** 除非要求，绝不启动 Illustrator；绝不碰它没创建或没被要求修改的文档；清理失败调用创建的内容；
   重试 Illustrator 的临时错误；用平实的话解释崩溃和超时。
-- **在你身边** *（实验性，0.5）*。[Chandelier 面板](#chandelier-panel-experimental)把聊天放进 Illustrator：选中某物，
+- **在你身边** *（自 0.5 起；0.9 起不再是实验性功能）*。[Chandelier 面板](#chandelier-panel)把聊天放进 Illustrator：选中某物，
   写「把这个改成红色」，智能体就只改它。
 - **对智能体友好。** 简洁的响应，约定只在服务器说明中发送一次，错误信息会说明下一步怎么做，还有两个现成提示：
   `recreate_design` 和 `print_export`。
@@ -177,13 +177,13 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 | 结构、颜色与效果 | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | 构建 | `batch`（也可用于多个文件）· `run_script` · `data_merge` · `menu_command` · `symbols` |
 | 查看、检查、输出 | `preview` · `preflight` · `export` |
-| 仅面板模式 | `events` — 你在[面板](#chandelier-panel-experimental)中选择和输入的内容；在面板中回答 |
+| 仅面板模式 | `events` — 你在[面板](#chandelier-panel)中选择和输入的内容；在面板中回答 |
 
 所有工具的坐标：`[x, y, w, h]`，从画板左上角起，y 向下，单位为会话单位（pt、mm、in 或 px）。完整目录：
 [plan § 6](docs/plan.md#6-tool-catalogue)；每个工具的参数、返回值和请求/响应示例：[API reference](docs/api/README.md)；智能体使用方法：[agent guide](docs/agent-guide.md)。
 
-<a id="chandelier-panel-experimental"></a>
-## Chandelier 面板（实验性）
+<a id="chandelier-panel"></a>
+## Chandelier 面板
 
 Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS；Windows 上需要 x64 版 Illustrator。
 
@@ -196,7 +196,7 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 - **事件** — 智能体能看到你选中了什么、哪个文档在前面、你何时保存，并且可以等你。
 - **唤醒** — 借助 Claude Code 的 [channels](https://code.claude.com/docs/en/channels)，面板中的消息会唤醒空闲的会话。
 
-安装与设置：[README](README.md#chandelier-panel-experimental)（英文）。
+安装与设置：[README](README.md#chandelier-panel)（英文）。
 
 <a id="how-it-works"></a>
 ## 工作原理

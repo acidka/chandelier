@@ -38,8 +38,8 @@ Ergebnis ansehen und exportieren. Er hält **eine dauerhafte Verbindung** zu Ill
 **~5 ms statt ~330 ms**, und eine ganze Seite entsteht in **einem Aufruf**. `scene` macht aus einem Bild in einem Aufruf
 bearbeitbare Vektorformen (Farben, Flächen, glatte gemeinsame Kanten; Blätter und Stiele als saubere Formen); neu in
 0.8: saubereres Nachzeichnen von JPEG-Illustrationen, nah an PerfectVector auf dessen eigenem Benchmark (98,81 % gegen
-99,13 % Pixelübereinstimmung, mit weniger Ankerpunkten). Außerdem gibt es ein experimentelles
-[Panel in Illustrator](#chandelier-panel-experimental), in dem du mit dem Agenten über deine Auswahl chattest.
+99,13 % Pixelübereinstimmung, mit weniger Ankerpunkten). Außerdem gibt es ein
+[Panel in Illustrator](#chandelier-panel), in dem du mit dem Agenten über deine Auswahl chattest.
 
 > *Chandelier* heißt auf Ukrainisch *люстра* (Kronleuchter), und «люстра» nennen ukrainische Designer Illustrator. Ein
 > Projekt, das über Illustrator hängt und es für KI-Agenten erleuchtet.
@@ -159,7 +159,7 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
 - **Sicher gebaut.** Startet Illustrator nie ungefragt, fasst keine Dokumente an, die es nicht erstellt hat oder ändern
   soll, räumt auf, was ein fehlgeschlagener Aufruf erzeugt hat, wiederholt vorübergehende Illustrator-Fehler und erklärt
   Abstürze und Zeitüberschreitungen in klaren Worten.
-- **An deiner Seite** *(experimentell, 0.5)*. Das [Chandelier-Panel](#chandelier-panel-experimental) bringt einen Chat
+- **An deiner Seite** *(seit 0.5; seit 0.9 nicht mehr experimentell)*. Das [Chandelier-Panel](#chandelier-panel) bringt einen Chat
   in Illustrator: etwas auswählen, «mach das rot» schreiben, und der Agent ändert genau das.
 - **Agentenfreundlich.** Kompakte Antworten, Konventionen einmal in den Server-Anweisungen, Fehler, die sagen, was als
   Nächstes zu tun ist, und zwei fertige Prompts: `recreate_design` und `print_export`.
@@ -196,14 +196,14 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
 | Struktur, Farbe, Effekte | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | Bauen | `batch` (auch über viele Dateien) · `run_script` · `data_merge` · `menu_command` · `symbols` |
 | Ansehen, prüfen, ausgeben | `preview` · `preflight` · `export` |
-| Nur im Panel-Modus | `events` — was du im [Panel](#chandelier-panel-experimental) auswählst und schreibst; Antworten im Panel |
+| Nur im Panel-Modus | `events` — was du im [Panel](#chandelier-panel) auswählst und schreibst; Antworten im Panel |
 
 Koordinaten in allen Werkzeugen: `[x, y, w, h]` ab der linken oberen Ecke der Zeichenfläche, y nach unten, in den
 Einheiten der Sitzung (pt, mm, in oder px). Vollständiger Katalog: [plan § 6](docs/plan.md#6-tool-catalogue); Parameter, Antworten und Anfrage-/Antwort-Beispiele jedes Werkzeugs: [API reference](docs/api/README.md); wie
 Agenten sie nutzen sollen: [agent guide](docs/agent-guide.md).
 
-<a id="chandelier-panel-experimental"></a>
-## Chandelier-Panel (experimentell)
+<a id="chandelier-panel"></a>
+## Chandelier-Panel
 
 Ein Panel in Illustrator, damit du und der Agent Seite an Seite am selben Dokument arbeitet. macOS; unter Windows
 braucht es Illustrator x64.
@@ -219,7 +219,7 @@ braucht es Illustrator x64.
 - **Aufwecken** — mit den [Channels](https://code.claude.com/docs/en/channels) von Claude Code weckt eine Nachricht im
   Panel eine ruhende Sitzung.
 
-Installation und Einrichtung: [README](README.md#chandelier-panel-experimental) (Englisch).
+Installation und Einrichtung: [README](README.md#chandelier-panel) (Englisch).
 
 <a id="how-it-works"></a>
 ## So funktioniert es

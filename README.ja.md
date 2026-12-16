@@ -37,8 +37,8 @@
 **約 330 ms ではなく約 5 ms**、1 ページ全体を **1 回の呼び出し**で組めます。`scene` は画像を 1 回の呼び出しで編集可能な
 ベクター図形（インク、領域、なめらかな共有エッジ、葉や茎はきれいな図形として）に変換します。0.8 の新機能：JPEG
 イラストのトレースがよりきれいになり、PerfectVector 自身のベンチマークでそれに迫る結果です（ピクセル一致 98.81 % 対
-99.13 %、アンカーポイントはより少なく）。選択中のものについてエージェントとチャットできる、実験的な
-[Illustrator 内パネル](#chandelier-panel-experimental)もあります。
+99.13 %、アンカーポイントはより少なく）。選択中のものについてエージェントとチャットできる、
+[Illustrator 内パネル](#chandelier-panel)もあります。
 
 > *Chandelier* はウクライナ語で *люстра*（シャンデリア）。ウクライナのデザイナーは Illustrator を「люстра」と呼び
 > ます。Illustrator の上に吊るされ、AI エージェントのために明かりを灯すプロジェクトです。
@@ -152,7 +152,7 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
 - **安全な設計。** 頼まれない限り Illustrator を起動せず、自分が作っていない・変更を頼まれていないドキュメントには
   触れず、失敗した呼び出しが作ったものは片付け、Illustrator の一時的なエラーは再試行し、クラッシュやタイムアウトを
   わかりやすく説明します。
-- **あなたのそばで** *（実験的、0.5）*。[Chandelier パネル](#chandelier-panel-experimental)は Illustrator 内の
+- **あなたのそばで** *（0.5 から。0.9 で実験的扱いを終了）*。[Chandelier パネル](#chandelier-panel)は Illustrator 内の
   チャットです。何かを選んで「これを赤に」と書けば、エージェントはそれだけを変えます。
 - **エージェントに優しい。** 簡潔な応答、サーバー指示で一度だけ送る規約、次にすべきことを伝えるエラー、そして
   2 つの既製プロンプト：`recreate_design` と `print_export`。
@@ -189,13 +189,13 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
 | 構造、色、効果 | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | ビルド | `batch`（複数ファイルにも）· `run_script` · `data_merge` · `menu_command` · `symbols` |
 | 見る、確認、出力 | `preview` · `preflight` · `export` |
-| パネルモードのみ | `events` — [パネル](#chandelier-panel-experimental)で選んだものと書いたこと。返答はパネルに |
+| パネルモードのみ | `events` — [パネル](#chandelier-panel)で選んだものと書いたこと。返答はパネルに |
 
 すべてのツールの座標：`[x, y, w, h]`、アートボード左上が原点、y は下向き、単位はセッション単位（pt、mm、in、px）。
 全カタログ：[plan § 6](docs/plan.md#6-tool-catalogue)、各ツールのパラメータ・応答・リクエスト/レスポンス例：[API reference](docs/api/README.md)、エージェント向けの使い方：[agent guide](docs/agent-guide.md)。
 
-<a id="chandelier-panel-experimental"></a>
-## Chandelier パネル（実験的）
+<a id="chandelier-panel"></a>
+## Chandelier パネル
 
 Illustrator 内のパネルで、あなたとエージェントが同じドキュメントを並んで扱えます。macOS 対応。Windows では x64 版の
 Illustrator が必要です。
@@ -210,7 +210,7 @@ Illustrator が必要です。
 - **起こす** — Claude Code の [channels](https://code.claude.com/docs/en/channels) を使うと、パネルのメッセージで
   待機中のセッションが起動します。
 
-インストールと設定：[README](README.md#chandelier-panel-experimental)（英語）。
+インストールと設定：[README](README.md#chandelier-panel)（英語）。
 
 <a id="how-it-works"></a>
 ## 仕組み

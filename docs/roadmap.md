@@ -291,16 +291,13 @@ plugin brings. Found when the owner installed Chandelier on Codex and found no s
   `chandelier-mcp`); 0.7.0 published through it; in the release order in AGENTS.md
 - [ ] ⏳ Windows W1: what a modal dialog (e.g. from `menu_command`) does to the bridge — needs the owner at the VM
   ([windows-plan § 12](windows-plan.md), bug list V2)
-- [ ] ⏳ Run the tests on Windows (owner, 2026-12-11): on Windows 11 x64 + Illustrator 29.5 (the machine of the
+- [ ] 🧊 (skipped for 0.9.0, owner 2026-12-16) Run the tests on Windows (owner, 2026-12-11): on Windows 11 x64 + Illustrator 29.5 (the machine of the
   2026-12-10 resize check), the current release from a clean checkout — `npm test`, `npm run test:codex-bridge`,
   `npm run test:live` with the OS bridge and again with `CHANDELIER_TRANSPORT=panel`; results in
   [windows-plan](windows-plan.md) and the CHANGELOG. Closes V3 (panel on x64 Windows) in [bugs.md](bugs.md)
-- [ ] ⏳ Take the Chandelier panel out of experimental (owner, 2026-12-11). Exit: the Windows run above is green
-  through the panel (V3); the hidden-panel check (V4) passed 2026-12-12. Signing decided (owner, 2026-12-12): unsigned —
-  `install-panel` with `PlayerDebugMode` stays the supported install, no ZXP. Then drop "experimental" from the README and its eight translations (section title and anchor
-  `#chandelier-panel-experimental` too) and from the panel plan's status, and note it in the CHANGELOG; the MCP
-  capability `experimental: {'claude/channel'}` in `src/server.ts` is protocol, not a label, and stays —
-  [panel plan](panel-plan.md)
+- [x] ✅ Chandelier panel out of experimental (owner, 2026-12-16: without the x64 Windows run): README and its eight
+  translations (anchor `#chandelier-panel`), panel plan status; the MCP capability `experimental: {'claude/channel'}` is
+  protocol and stays
 - [ ] ⏳ `CHANDELIER_APP` on a machine with two Illustrator versions installed at once (checked against one install
   per platform)
 - [ ] 🧊 macOS bridge: a pre-compiled AppleScript handler (~1 ms per call) — not needed while the MCP round trip is
@@ -345,7 +342,7 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 - [x] ✅ O2 Stable error codes next to every error text (`code` in every error reply; list in [docs/api](api/README.md#errors))
 - [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
 - [x] ✅ R2 Self-hosted Mac runner `chandelier-mac`: `live.yml` (bridge, then panel) on every release tag, the release waits for it
-- [ ] ⏳ R6 Windows x64 run (the existing item under Platforms and panel), then the panel out of experimental
+- [x] ⏭ R6 Windows x64 run: skipped for 0.9.0 (owner, 2026-12-16); the panel is out of experimental without it
 - [ ] ⏳ P1 items: R3 two Illustrator versions live, R4 server/panel compatibility test, O3 opt-in log, O4 per-job
   token budget, S2 socket hardening, ~~S3 Dependabot~~ (done 2026-12-16), F1 write lock, F2 batch dry run, F3 headless CLI, P2 first-run
   check, D2 support policy, D3 1.0 contract

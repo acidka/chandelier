@@ -39,7 +39,7 @@ cuesta **~5 ms en lugar de ~330 ms**, y una página entera se construye en **una
 imagen en formas vectoriales editables (tintas, regiones, bordes compartidos suaves; hojas y tallos como formas
 limpias) en una llamada; novedad en 0.8: un calco más limpio de ilustraciones JPEG, cerca de PerfectVector en su propio
 benchmark (98,81 % frente a 99,13 % de coincidencia de píxeles, con menos puntos de ancla). También hay un
-[panel dentro de Illustrator](#chandelier-panel-experimental), experimental, para hablar con el agente sobre lo que
+[panel dentro de Illustrator](#chandelier-panel) para hablar con el agente sobre lo que
 tienes seleccionado.
 
 > *Chandelier* es *люстра* (lámpara de araña) en ucraniano, y «люстра» es como los diseñadores ucranianos llaman a
@@ -159,7 +159,7 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 - **Seguro por diseño.** Nunca abre Illustrator si no se le pide, nunca toca documentos que no creó o que no se le
   pidió cambiar, elimina lo que creó una llamada fallida, reintenta los errores transitorios de Illustrator y explica
   los cierres y tiempos de espera con palabras sencillas.
-- **A tu lado** *(experimental, 0.5)*. El [panel de Chandelier](#chandelier-panel-experimental) pone un chat dentro de
+- **A tu lado** *(desde la 0.5; ya no experimental desde la 0.9)*. El [panel de Chandelier](#chandelier-panel) pone un chat dentro de
   Illustrator: selecciona algo, escribe «ponlo en rojo» y el agente cambia exactamente eso.
 - **Pensado para agentes.** Respuestas compactas, convenciones enviadas una vez en las instrucciones del servidor,
   errores que dicen qué hacer después y dos prompts listos: `recreate_design` y `print_export`.
@@ -197,14 +197,14 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 | Estructura, color y efectos | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | Construir | `batch` (también sobre muchos archivos) · `run_script` · `data_merge` · `menu_command` · `symbols` |
 | Ver, comprobar, exportar | `preview` · `preflight` · `export` |
-| Solo en modo panel | `events` — lo que seleccionas y escribes en el [panel](#chandelier-panel-experimental); respuestas en el panel |
+| Solo en modo panel | `events` — lo que seleccionas y escribes en el [panel](#chandelier-panel); respuestas en el panel |
 
 Coordenadas en todas las herramientas: `[x, y, w, h]` desde la esquina superior izquierda de la mesa de trabajo, y
 hacia abajo, en las unidades de la sesión (pt, mm, in o px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue); parámetros, respuestas y ejemplos de petición/respuesta de cada herramienta: [API reference](docs/api/README.md);
 cómo deben usarlas los agentes: [agent guide](docs/agent-guide.md).
 
-<a id="chandelier-panel-experimental"></a>
-## Panel de Chandelier (experimental)
+<a id="chandelier-panel"></a>
+## Panel de Chandelier
 
 Un panel dentro de Illustrator para que tú y el agente trabajéis en el mismo documento, codo con codo. macOS; en
 Windows necesita Illustrator x64.
@@ -219,7 +219,7 @@ Windows necesita Illustrator x64.
 - **Despertar** — con los [channels](https://code.claude.com/docs/en/channels) de Claude Code, un mensaje en el panel
   despierta una sesión inactiva.
 
-Instalación y configuración: [README](README.md#chandelier-panel-experimental) (en inglés).
+Instalación y configuración: [README](README.md#chandelier-panel) (en inglés).
 
 <a id="how-it-works"></a>
 ## Cómo funciona

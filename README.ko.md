@@ -37,7 +37,7 @@
 페이지 전체를 **한 번의 호출**로 만들 수 있습니다. `scene`은 이미지를 한 번의 호출로 편집 가능한 벡터 도형(잉크, 영역,
 매끄러운 공유 경계, 잎과 줄기는 깔끔한 도형으로)으로 바꿉니다. 0.8의 새 기능: JPEG 일러스트를 더 깔끔하게 트레이스하며,
 PerfectVector 자체 벤치마크에서 그에 근접합니다(픽셀 일치 98.81 % 대 99.13 %, 기준점은 더 적게). 선택한 대상에 대해
-에이전트와 대화하는 실험적 [Illustrator 내 패널](#chandelier-panel-experimental)도 있습니다.
+에이전트와 대화하는 [Illustrator 내 패널](#chandelier-panel)도 있습니다.
 
 > *Chandelier*는 우크라이나어로 *люстра*(샹들리에)이고, 우크라이나 디자이너들은 Illustrator를 「люстра」라고
 > 부릅니다. Illustrator 위에 매달려 AI 에이전트를 위해 불을 밝히는 프로젝트입니다.
@@ -147,7 +147,7 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
 - **안전한 설계.** 요청 없이 Illustrator를 실행하지 않고, 직접 만들지 않았거나 변경을 요청받지 않은 문서는 건드리지
   않으며, 실패한 호출이 만든 것은 치우고, Illustrator의 일시적 오류는 다시 시도하고, 충돌과 시간 초과를 쉬운 말로
   설명합니다.
-- **당신 곁에서** *(실험적, 0.5)*. [Chandelier 패널](#chandelier-panel-experimental)은 Illustrator 안의 채팅입니다.
+- **당신 곁에서** *(0.5부터; 0.9에서 실험 단계 종료)*. [Chandelier 패널](#chandelier-panel)은 Illustrator 안의 채팅입니다.
   무언가를 선택하고 "이걸 빨간색으로"라고 쓰면 에이전트가 바로 그것만 바꿉니다.
 - **에이전트 친화적.** 간결한 응답, 서버 지침으로 한 번만 보내는 규칙, 다음에 할 일을 알려 주는 오류, 그리고 준비된
   프롬프트 두 개: `recreate_design`과 `print_export`.
@@ -184,13 +184,13 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
 | 구조, 색, 효과 | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | 빌드 | `batch`(여러 파일에도) · `run_script` · `data_merge` · `menu_command` · `symbols` |
 | 보기, 확인, 출력 | `preview` · `preflight` · `export` |
-| 패널 모드 전용 | `events` — [패널](#chandelier-panel-experimental)에서 선택하고 쓴 내용, 답은 패널에 |
+| 패널 모드 전용 | `events` — [패널](#chandelier-panel)에서 선택하고 쓴 내용, 답은 패널에 |
 
 모든 도구의 좌표: `[x, y, w, h]`, 대지 왼쪽 위 기준, y는 아래로, 세션 단위(pt, mm, in, px). 전체 목록:
 [plan § 6](docs/plan.md#6-tool-catalogue), 도구별 매개변수·응답·요청/응답 예시: [API reference](docs/api/README.md), 에이전트용 사용법: [agent guide](docs/agent-guide.md).
 
-<a id="chandelier-panel-experimental"></a>
-## Chandelier 패널(실험적)
+<a id="chandelier-panel"></a>
+## Chandelier 패널
 
 Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란히 작업합니다. macOS 지원, Windows에서는 x64 Illustrator가
 필요합니다.
@@ -205,7 +205,7 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 - **깨우기** — Claude Code [channels](https://code.claude.com/docs/en/channels)를 쓰면 패널의 메시지가 대기 중인 세션을
   깨웁니다.
 
-설치와 설정: [README](README.md#chandelier-panel-experimental)(영어).
+설치와 설정: [README](README.md#chandelier-panel)(영어).
 
 <a id="how-it-works"></a>
 ## 작동 방식

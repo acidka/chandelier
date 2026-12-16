@@ -1,9 +1,11 @@
 # Chandelier panel: events from Illustrator (phase 8, gap item 16)
 
-Status: **experimental, shipped in 0.5** (2026-11-24) and in every release since — live-tested in Illustrator 29.1 on
-macOS (live suite, pairing trial, fresh agent 3/3, channel wake-up); opt-in (`CHANDELIER_TRANSPORT=panel`), the
-default transport is unchanged. Install: `npx chandelier-mcp install-panel`. Open: x64 Windows test
-([roadmap](roadmap.md#platforms-and-panel)). Hidden panel (V4) passed 2026-12-12: see § 3. Signing: decided 2026-12-12 (owner) — the panel stays unsigned;
+Status: **supported since 0.9** (out of experimental, owner 2026-12-16); shipped in 0.5 (2026-11-24) and in every
+release since — live-tested in Illustrator 29.1 on macOS (live suite, pairing trial, fresh agent 3/3, channel
+wake-up), and since 0.9 before every release on the self-hosted Mac ([ci.md](ci.md)); opt-in
+(`CHANDELIER_TRANSPORT=panel`), the default transport is unchanged. Install: `npx chandelier-mcp install-panel`. Not
+yet run on x64 Windows by us (the owner took it out of experimental without that run, 2026-12-16; ChiayenGu ran it on
+Windows 11 x64 + Illustrator 29.5 for PR #1 and #4). Hidden panel (V4) passed 2026-12-12: see § 3. Signing: decided 2026-12-12 (owner) — the panel stays unsigned;
 `install-panel` with `PlayerDebugMode` is the supported install, no ZXP.
 
 ## 1. Why
@@ -138,7 +140,7 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
 
 ## 4. Set it up
 
-Users (0.5): see the [README](../README.md#chandelier-panel-experimental) — `npx chandelier-mcp install-panel`, restart
+Users (0.5): see the [README](../README.md#chandelier-panel) — `npx chandelier-mcp install-panel`, restart
 Illustrator, Window > Extensions > Chandelier, then the server with `CHANDELIER_TRANSPORT=panel` in *listening* mode
 (the agent loops `events {wait}`) or *wake-up* mode (`CHANDELIER_CHANNEL=1` + `claude
 --dangerously-load-development-channels server:<name>`; without that flag such a session never gets panel messages).

@@ -34,7 +34,7 @@ Cursor and other MCP clients — work in **Adobe Illustrator**: build print-read
 result and export. It keeps **one persistent connection** to Illustrator, so a call costs **~5 ms instead of
 ~330 ms**, and a whole page is built in **one call**. `scene` turns an image into editable vector shapes (inks,
 regions, smooth shared edges, leaves and stems drawn as clean shapes) in one call; new in 0.8: cleaner tracing of JPEG
-artwork, close to PerfectVector on its own benchmark (98.81 % vs 99.13 % pixel match, with fewer anchors). Also there: an experimental [panel inside Illustrator](#chandelier-panel-experimental) where you chat with
+artwork, close to PerfectVector on its own benchmark (98.81 % vs 99.13 % pixel match, with fewer anchors). Also there: a [panel inside Illustrator](#chandelier-panel) where you chat with
 the agent about what you have selected.
 
 > *Chandelier* is *люстра* in Ukrainian, and «люстра» is what Ukrainian designers call Illustrator. A project that
@@ -188,7 +188,7 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 - **Safe by design.** Never launches Illustrator unless asked, never touches documents it didn't create or wasn't
   asked to change, removes what a failed call created, retries Illustrator's transient errors, and explains crashes
   and timeouts in plain words (and whether the timed-out call finished).
-- **Side by side with you** *(experimental, 0.5)*. The [Chandelier panel](#chandelier-panel-experimental) puts a
+- **Side by side with you** *(since 0.5; out of experimental in 0.9)*. The [Chandelier panel](#chandelier-panel) puts a
   chat inside Illustrator: select something, write "make this red", and the agent changes exactly that; it can also
   watch your selection and wait for you.
 - **Agent-friendly.** Compact responses, conventions sent once in the server instructions, errors that say what to do
@@ -226,13 +226,13 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 | Structure, colour and effects | `layers` · `artboards` · `swatches` · `styles` · `effects` |
 | Build | `batch` (also over many files) · `run_script` · `data_merge` · `menu_command` · `symbols` |
 | Look, check, output | `preview` · `preflight` · `export` |
-| Panel mode only | `events` — what you select and write in the [panel](#chandelier-panel-experimental); answers in the panel |
+| Panel mode only | `events` — what you select and write in the [panel](#chandelier-panel); answers in the panel |
 
 Coordinates in every tool: `[x, y, w, h]` from the artboard's top-left, y down, in the session's units (pt, mm, in
 or px). Full catalogue: [plan § 6](docs/plan.md#6-tool-catalogue); parameters, replies and request/response examples of every tool: [API reference](docs/api/README.md); how agents should use them:
 [agent guide](docs/agent-guide.md).
 
-## Chandelier panel (experimental)
+## Chandelier panel
 
 A panel inside Illustrator, so you and the agent work on the same document side by side. macOS; on Windows it needs
 x64 Illustrator (Illustrator on Windows ARM loads only Adobe's own panels).

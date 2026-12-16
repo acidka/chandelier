@@ -37,7 +37,7 @@ What still reads as a pet project:
 | R3 | **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
 | R4 | **Server/panel compatibility test**: old server + new panel and the reverse at `protocol: 1`, in CI with the fake panel | Staged upgrades (issue #5) rely on it; today only a user report covers it | P1 | S |
 | R5 | **Long-session watchdog**: opt-in save-and-`status {restart}` at a pause once the session passes the C30/C35 thresholds | Long sessions crash Illustrator and lose work; today we only warn | P2 | M |
-| R6 | **Windows x64 run** (roadmap item, closes V3) | Half the market; the panel has never run there | P0 | M |
+| R6 | ⏭ skipped for 0.9.0 (owner, 2026-12-16) **Windows x64 run** (roadmap item, closes V3) | Half the market; the panel has never run there | P0 | M |
 
 ## 2. Observability
 
@@ -80,7 +80,7 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| P1 | **Panel out of experimental** (roadmap item; needs R6) | The most visible part still says "not ready" | P0 | — |
+| P1 | ✅ (2026-12-16, owner: without R6) **Panel out of experimental** | The most visible part still says "not ready" | P0 | — |
 | P2 | **First-run check**: `status {launch}` → sample document → preview, in two minutes, from the README | A new user sees success before reading docs | P1 | S |
 | P3 | **Results gallery**: job → result image → tokens / time / tool calls, from `docs/research/benchmarks.md` | Production users buy measured results, not feature lists | P2 | M |
 
