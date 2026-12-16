@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in Chandelier doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor output
+      description: "Run `npx -y chandelier-mcp doctor` and paste what it prints (versions and checks, no document contents)."
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The tool call (or what you asked the agent), the reply or error, and what you expected.
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Steps or a small sample document. Please no client files.
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options: [OS bridge (default), Chandelier panel (CHANDELIER_TRANSPORT=panel), not sure]
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and model
+      placeholder: Claude Code 2.x, Codex, Cursor…

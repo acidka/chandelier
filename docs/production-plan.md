@@ -52,9 +52,9 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| S1 | **`SECURITY.md`** with how to report, and a short **threat model**: the panel's 127.0.0.1 socket and token, `run_script` = arbitrary ExtendScript, `codex-bridge` running an agent on document text, `~/.chandelier` files and their modes | Companies ask for it before installing | P0 | S |
+| S1 | ✅ (2026-12-16, [SECURITY.md](../SECURITY.md); GitHub private vulnerability reporting on) **`SECURITY.md`** with how to report, and a short **threat model**: the panel's 127.0.0.1 socket and token, `run_script` = arbitrary ExtendScript, `codex-bridge` running an agent on document text, `~/.chandelier` files and their modes | Companies ask for it before installing | P0 | S |
 | S2 | **Panel socket check**: token per panel start (done), `panel.json` and `calls.json` private on Windows too (ACL, not only `0600`), reject non-loopback peers | The socket runs scripts in Illustrator | P1 | S |
-| S3 | **Dependabot** for npm and GitHub Actions; CI fails on known vulnerabilities in the 4 runtime dependencies | Supply chain | P1 | S |
+| S3 | ✅ (2026-12-16) **Dependabot** for npm and GitHub Actions (`.github/dependabot.yml`, to `develop`); `ci` runs `npm audit --omit=dev --audit-level=high`. Its first run found `cross-spawn` 7.0.x (critical, Windows command injection; under the MCP SDK): the lockfile now has 7.1.2, which the `.mcpb` bundles | Supply chain | P1 | S |
 | S4 | npm provenance | Already on (`npm publish --provenance` in `release.yml`) | ✅ | — |
 | S5 | **Revisit panel signing** (decided unsigned on 2026-12-12): `PlayerDebugMode` lets *any* unsigned panel load, which company IT will refuse; a signed ZXP as an option next to `install-panel` | Enterprise installs | P2 | M |
 
@@ -88,10 +88,10 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| D1 | **`CONTRIBUTING.md`** (from AGENTS.md: build, tests, docs rules, release order), **issue templates** (bug: versions, transport, `doctor` output; feature), **PR template** with the docs checklist | Outside contributors (PR #1, #4) already exist | P0 | S |
+| D1 | ✅ (2026-12-16) **`CONTRIBUTING.md`** (from AGENTS.md: build, tests, docs rules, release order), **issue templates** (bug: versions, transport, `doctor` output; feature), **PR template** with the docs checklist | Outside contributors (PR #1, #4) already exist | P0 | S |
 | D2 | **Support policy**: Illustrator versions (29.x, 31.x…), macOS and Windows versions, Node ≥ 22.15, how long each stays supported | Users need to know what they can rely on | P1 | S |
 | D3 | **1.0 contract**: tool names, reply shapes, error codes (O2) and `protocol` frozen; then minor = features, patch = fixes, a breaking change = major with a migration note | 0.8.x patch releases add features and changed a reply field type | P1 | M |
-| D4 | **Breaking-change marker** in the CHANGELOG release rows until 1.0 (e.g. "⚠ call ids are strings") | Integrators read release notes | P0 | S |
+| D4 | ✅ (2026-12-16: rule in the CHANGELOG header and AGENTS.md; 0.8.11 and 0.8.12 rows marked) **Breaking-change marker** in the CHANGELOG release rows until 1.0 (e.g. "⚠ call ids are strings") | Integrators read release notes | P0 | S |
 
 ## Order
 

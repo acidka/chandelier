@@ -1,0 +1,15 @@
+name: Feature request
+description: A job Chandelier can't do yet, or does badly
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: The job
+      description: What you are making or checking (poster, labels from a spreadsheet, preflight for a press…), and where Chandelier falls short today.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: A tool option, a check, a recipe… Optional.
