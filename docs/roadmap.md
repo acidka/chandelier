@@ -323,9 +323,11 @@ is refused without `release_clip`; `acorn` is a runtime dependency; the retry br
 - [x] ✅ 0.8.12: A1 unreadable fonts · A2 JSON-safe truncation · A3 clipped `ungroup` · A4a localized PDF preset ·
   A4b PNG alpha · B7 blank export · B8 point text past the artboard · B11 `data_merge` warnings · B12 `replaced` ·
   C13 ES3 check · C14 document switch warning · C15 retry breaker · pairing with Adobe's MCP in the API docs
-- [ ] ⏳ A5 persistent MRAP on some rasters (bug #44): repro matrix, ask the reporter for a sample
-- [ ] ⏳ 0.9.0, after O2 and T1: `ran` in every error (O2+), `find_items {filled, stroked, clipped, clipping}`,
+- [x] ✅ A5 persistent MRAP on some rasters (bug #44): reproduced on 29.1 for a placed image, a uuid ref returned a
+  fake GroupItem (quirk C42); refs now find the real item. Reporter's fixture C still to confirm on 31
+- [x] ✅ 0.9.0, after O2 and T1: `ran` in every error (O2+), `find_items {filled, stroked, clipped, clipping}`,
   `place` effective `ppi` and `fit`, `path_ops {op: "contour"}`, `check_doc` deltas, `edit_text {max_width}`
+  (live: `test/live-090.mjs`)
 - [x] ✅ B6 `preflight missing_glyph` (0.8.12): font files indexed and their cmaps read in Node (no API in Illustrator)
 - [ ] 🧊 B11 `duplicate_items {to_document}`, B10 resampling to a target ppi (by demand)
 

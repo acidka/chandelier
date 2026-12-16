@@ -328,6 +328,21 @@ $.global.AIA = (function () {
   };
 
   // -- references: uuid, "selection", "name:X" (glob), "layer:X", "artboard:N", "@n" (batch step), items ----
+  // Bug #44 (quirk C42): getPageItemFromUuid returns a placed or embedded image typed as a GroupItem; reading its
+  // file, matrix or children then fails with MRAP, also on retries. Such a "group" lists no children and can't read
+  // clipped (a real group can): the real item is found among the images by its uuid.
+  A.byUuid = function (doc, s) {
+    var it = null, i, j;
+    try { it = doc.getPageItemFromUuid(s); } catch (e) { return null; }
+    if (!it || it.typename !== 'GroupItem') return it;
+    try { var cl = it.clipped; if (cl !== undefined) return it; } catch (e) {} // a real group reads clipped
+    var cols = [];
+    try { cols.push(doc.placedItems); } catch (e) {}
+    try { cols.push(doc.rasterItems); } catch (e) {}
+    try { cols.push(doc.pluginItems); } catch (e) {}
+    for (i = 0; i < cols.length; i++) for (j = 0; j < cols[i].length; j++) { try { if (cols[i][j].uuid === s) return cols[i][j]; } catch (e) {} }
+    return it;
+  };
   A.refs = function (ref) {
     var out = [], i;
     if (ref === undefined || ref === null) throw new Error('No reference given. Use a uuid, "selection", "name:X", "layer:X", "artboard:N" or "@n".');
@@ -336,7 +351,7 @@ $.global.AIA = (function () {
     var s = String(ref), doc = A.doc();
     if (/^\d+$/.test(s)) {
       var it;
-      try { it = doc.getPageItemFromUuid(s); } catch (e) { it = null; }
+      it = A.byUuid(doc, s);
       if (!it) throw new Error('No item with uuid ' + s + ' in ' + doc.name + '. It may have been deleted, or belong to another document.');
       return [it];
     }
@@ -384,7 +399,7 @@ $.global.AIA = (function () {
     if (v.typename !== undefined && !(v instanceof Array)) return [v];
     if (v instanceof Array) { for (i = 0; i < v.length; i++) out = out.concat(A.itemsOf(v[i])); return out; }
     if (typeof v === 'object') {
-      if (v.uuid !== undefined) { try { var it = doc.getPageItemFromUuid(String(v.uuid)); if (it) out.push(it); } catch (e) {} return out; }
+      if (v.uuid !== undefined) { var it = A.byUuid(doc, String(v.uuid)); if (it) out.push(it); return out; }
       if (v.items) return A.itemsOf(v.items);
       if (v.result !== undefined) return A.itemsOf(v.result);
     }
@@ -833,6 +848,7 @@ $.global.AIA = (function () {
     }
     if (countsAtStart) {
       var countsAtEnd = null;
+      try { app.redraw(); } catch (e) {} // document counts are stale after items added through a layer (quirk C41)
       try { countsAtEnd = docCounts(); } catch (e) {}
       if (!countsAtEnd || docLabel() !== docAtStart) env.docDelta = { document_changed: true };
       else { env.docDelta = {}; for (var ck in countsAtEnd) if (countsAtEnd[ck] !== countsAtStart[ck]) env.docDelta[ck] = countsAtEnd[ck] - countsAtStart[ck]; }

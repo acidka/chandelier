@@ -61,7 +61,12 @@ export async function connect(name, { env } = {}) {
     let ok = !!r.isError === expectError, note = '';
     if (!ok) note = r.isError ? ' ✗ unexpected error' : ' ✗ expected an error';
     if (ok && check) {
-      try { const first = r.content.find((c) => c.type === 'text')?.text ?? ''; let v; try { v = JSON.parse(first); } catch { v = first; } if (check(v, r) === false) { ok = false; note = ' ✗ check'; } }
+      try {
+        const first = r.content.find((c) => c.type === 'text')?.text ?? ''; let v; try { v = JSON.parse(first); } catch { v = first; }
+        // errors are JSON {error, code, ran, …} since 0.9.0 (O2): checks get the text (regexes match it) with the keys on it
+        if (r.isError && v && typeof v === 'object') v = Object.assign(new String(first), v);
+        if (check(v, r) === false) { ok = false; note = ' ✗ check'; }
+      }
       catch (e) { ok = false; note = ' ✗ ' + e.message; }
     }
     if (!ok) failures++;

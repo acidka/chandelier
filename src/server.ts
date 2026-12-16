@@ -42,8 +42,9 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
   if (refused) return addCode(fail(refused));
   const r = addCode(await callToolInner(tool, args, ctx));
-  // T1: after an argument error, point to the part of the description kept out of tools/list
-  if (r.isError && tool.details && /"code":"E_ARGS"/.test((r.content[0] as { text?: string })?.text ?? '')) r.content.push({ type: 'text', text: `${tool.name}'s full reference: status {guide: "${tool.name}"}` });
+  // T1: after an argument error that stopped the call, point to the part of the description kept out of tools/list
+  // (not for a bad value met while running: a batch step or a script got that far)
+  if (r.isError && tool.details && /"code":"E_ARGS","ran":"no"/.test((r.content[0] as { text?: string })?.text ?? '')) r.content.push({ type: 'text', text: `${tool.name}'s full reference: status {guide: "${tool.name}"}` });
   breaker?.record(bk, !r.isError, r.isError ? firstText(r) : '');
   // every positional reply says its units (a session left in pt while the agent thought mm cost a round), and the frame
   // when it isn't the default one

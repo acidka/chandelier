@@ -266,7 +266,13 @@ The reporter's main request for O2 (production plan): each code states if Illust
 3. **C15:** the breaker is on by default (`CHANDELIER_RETRY_LIMIT=0` turns it off).
 4. **Release:** the fixes ship as **0.8.12**.
 
-## Status (2026-12-15)
+## Status (2026-12-16)
+
+0.9.0 items done (O2+ `ran`, B8 `max_width`, B9 filters, B10 ppi/cover, B12 contour, C14 `check_doc`) and A5 fixed: a
+uuid ref to a placed image came back as a fake GroupItem (quirk C42); checked live by `test/live-090.mjs`. The
+reporter's fixture C on Illustrator 31 is still to confirm.
+
+### 2026-12-15
 
 0.8.12 scope done: A1–A4, B7, B8 (warnings), B11 (`data_merge` warnings), B12 (`replaced`), C13 (parse check), C14
 (switch warning), C15, the pairing docs. Checked live by `test/live-issue5.mjs` (Illustrator 29.1, ru_RU, macOS).

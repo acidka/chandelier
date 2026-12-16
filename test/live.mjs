@@ -59,7 +59,7 @@ await call('batch', { steps: [
 await call('batch', { rollback: true, steps: [
   { tool: 'run_script', args: { code: 'AIA.rect(0,0,5,5,{name:"RB"}); AIA.text("x",{x:5,y:5,name:"RB"}); return 1;' } },
   { tool: 'run_script', args: { code: 'AIA.color("nope");' } },
-] }, { expectError: true, check: (s) => { const v = JSON.parse(s); assert(v.rolled_back === 2 && v.failed_step === 1, 'rollback'); } });
+] }, { expectError: true, check: (s) => { const v = JSON.parse(s); assert(v.rolled_back === 2 && v.failed_step === 1 && v.ran === 'yes', 'rollback: ' + s); } });
 await call('run_script', { code: 'return AIA.find("RB");' }, { check: (v) => assert(v.result === null, 'rolled-back items gone') });
 // 100 steps that aren't reads (results "errors" keeps read steps' data since 0.8.1: 100 document_info overflowed the reply)
 await call('batch', { results: 'errors', steps: Array.from({ length: 100 }, (_, i) => ({ tool: 'run_script', args: { code: 'return ' + i + ';' } })) },

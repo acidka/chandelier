@@ -28,6 +28,7 @@ node test/live-barcode.mjs         # barcode recipe: QR/EAN/UPC drawn, PNG expor
 node test/live-plates.mjs          # preview {plate}: separations (overprint kept, spot as process), coverage (SHOW=1)
 node test/live-impose.mjs          # export {impose: "saddle", marks}: 8-page booklet → 4 sheet sides (SHOW=1)
 node test/live-issue5.mjs         # issue #5 (0.8.12): unreadable fonts, JSON-safe truncation, clipped ungroup, PDF preset, PNG alpha, blank export, point text past the artboard, data_merge warnings, preflight missing_glyph, ES3 check, retry breaker
+node test/live-090.mjs            # 0.9.0: error code/ran, guide <tool>, find_items filters, place ppi/cover (bug #44), contour, check_doc, max_width
 node test/live-production.mjs     # 0.3: data_merge, batch {files}, swatches recolor/import (temp files only)
 node test/live-print-products.mjs # print-product recipe: cards, booklet ×4, tri-fold, calendar, banner 1:10, contour sticker, sheet
 node test/live-restart.mjs        # quits (Windows: kills mid-call) + relaunches Illustrator (refuses if documents are open)

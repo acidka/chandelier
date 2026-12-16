@@ -40,9 +40,13 @@ const RAN_MAYBE = new Set<ErrorCode>(['E_TIMEOUT', 'E_CRASHED', 'E_BUSY', 'E_BRI
 /** `ran` of an error: from its code, else from where it came from (a reply of the runtime carries doc/line/where;
  *  a refusal in the server doesn't), else from batch progress. */
 export function ranOf(code: ErrorCode, reply?: Record<string, unknown>): Ran {
-  if (RAN_NO.has(code)) return 'no';
   if (RAN_MAYBE.has(code)) return 'maybe';
-  if (reply && (typeof reply.completed === 'number' ? reply.completed > 0 || 'failed_step' in reply : ('doc' in reply || 'line' in reply || 'where' in reply))) return 'yes';
+  // a batch that got to some step ran, whatever the failing step's error (a bad colour inside a step is E_ARGS)
+  if (reply && typeof reply.completed === 'number' && (reply.completed > 0 || (typeof reply.failed_step === 'number' && reply.failed_step > 0))) return 'yes';
+  // a bad value an AIA helper met inside the caller's script: the script ran up to there
+  if (code === 'E_ARGS' && reply && ('line' in reply || 'where' in reply)) return 'yes';
+  if (RAN_NO.has(code)) return 'no';
+  if (reply && (typeof reply.completed === 'number' ? 'failed_step' in reply : ('doc' in reply || 'line' in reply || 'where' in reply))) return 'yes';
   return code === 'E_SCRIPT' || code === 'E_MRAP' || code === 'E_ILLUSTRATOR' ? 'yes' : 'no';
 }
 
@@ -76,9 +80,9 @@ const RULES: [RegExp, ErrorCode][] = [
   [/Illustrator stayed busy|did not accept the Apple event|did not understand the request|does not answer: it may still be starting/, 'E_BUSY'],
   [/blocked automation|runs as another user or elevated/, 'E_PERMISSION'],
   [/Chandelier panel (closed|disconnected)|need the Chandelier panel|panel is not connected/i, 'E_PANEL'],
-  [/No document is open|no document open|is not open\b/, 'E_NO_DOCUMENT'],
+  [/No document is open|no document open|is not open\b|^No open document named/, 'E_NO_DOCUMENT'],
   [/Font not found|font .*not (installed|found)/i, 'E_FONT'],
-  [/^No items? (for|to|with uuid)|matched no item|^(artboard|layer|swatch|style|paragraph style|character style|symbol|gradient) .*(does not exist|not found)|Unknown (swatch|layer|artboard|style)/i, 'E_REF_NOT_FOUND'],
+  [/^No items? (for|to|with uuid|named)|^No (layer|artboard|swatch|symbol|gradient|paragraph style|character style|graphic style) (named|called)|matched no item|^(artboard|layer|swatch|style|paragraph style|character style|symbol|gradient) .*(does not exist|not found)|Unknown (swatch|layer|artboard|style)/i, 'E_REF_NOT_FOUND'],
   [/does not exist \(document has/, 'E_REF_NOT_FOUND'],
   [/(File|image|data file|reference|scene\.json|steps_file) not found|not found: |No recipe "|unknown guide|preset .* is not installed|nothing matched/i, 'E_NOT_FOUND'],
   [/^unknown argument|^unknown tool|^step \d+: (unknown tool|.*cannot be a batch step|artboard must)|Invalid arguments|Input validation|\bneeds? \w|^give |\bgo(es)? with|unknown field|works alone|not both|must (be|hold)|at most \d|\bExpected |Unknown colour|^mode |is the folder of/i, 'E_ARGS'],

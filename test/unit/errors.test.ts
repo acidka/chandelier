@@ -10,6 +10,7 @@ const SAMPLES: [string, string][] = [
   ['image not found: /tmp/x.png', 'E_NOT_FOUND'],
   ['PDF preset "[X4]" is not installed; nothing exported. Installed: "A"', 'E_NOT_FOUND'],
   ['No items for "name:Logo*"', 'E_REF_NOT_FOUND'],
+  ['No item named "Nothing*".', 'E_REF_NOT_FOUND'],
   ['artboard 7 does not exist (document has 2)', 'E_REF_NOT_FOUND'],
   ['No document is open. Create one with documents {action: "new"}.', 'E_NO_DOCUMENT'],
   ['Font not found: Helvetica Nueue. Installed families like it: Helvetica Neue', 'E_FONT'],
@@ -73,6 +74,11 @@ describe('error codes', () => {
     expect(ranOf('E_REF_NOT_FOUND', { error: 'x', doc: 'a' })).toBe('yes');
     expect(ranOf('E_NOT_FOUND')).toBe('no'); // a file checked by the server
     expect(ranOf('E_REF_NOT_FOUND', { completed: 0, failed_step: 0 })).toBe('yes');
+    // a bad colour inside step 1 of a batch that completed step 0 (live 2026-12-16 reported "no")
+    expect(ranOf('E_ARGS', { completed: 2, failed_step: 1, results: [] })).toBe('yes');
+    expect(ranOf('E_ARGS', { completed: 0, failed_step: 0, results: [] })).toBe('no');
+    expect(ranOf('E_ARGS', { error: 'Unknown colour', where: 'inside an AIA helper called by your code' })).toBe('yes');
+    expect(ranOf('E_EXPECT_DOC', { completed: 0, results: [] })).toBe('no');
     expect(JSON.parse(withCode('{"completed":2,"failed_step":2,"results":[{"ok":true},{"ok":true},{"ok":false,"error":"No items for \\"x\\""}]}')).ran).toBe('yes');
   });
 
