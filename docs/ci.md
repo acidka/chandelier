@@ -7,7 +7,7 @@ Since 2026-12-16 (production plan [R1, R2](production-plan.md#1-reliability)).
 | Workflow | When | Where | What |
 |---|---|---|---|
 | `ci.yml` | every push (not `main`, not tags), pull requests, by hand | macOS: the self-hosted Mac for pushes, `macos-latest` for pull requests; Windows: `windows-latest` | typecheck, build, ES3 lint, unit tests, Codex-bridge test |
-| `live.yml` | each release tag (called by `release.yml`), by hand (Actions → live → Run workflow) | the self-hosted Mac only | `npm run test:live` through the OS bridge, then through the panel when it is open |
+| `live.yml` | each release tag (called by `release.yml`), by hand (Actions → live → Run workflow, once the file is on `main`), a tag `live-*` on any commit (`git tag live-x <sha> && git push origin live-x`, delete it after) | the self-hosted Mac only | `npm run test:live` through the OS bridge, then through the panel when it is open |
 | `release.yml` | a tag `vX.Y.Z` | `ubuntu-latest` (gate), the Mac (live), `macos-latest` (publish) | publishes only when `ci` passed on the tagged commit **and** the live suite passed |
 | `github-packages.yml` | a GitHub release made by hand | GitHub | GitHub Packages (the fallback release path) |
 

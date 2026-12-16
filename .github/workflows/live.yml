@@ -1,12 +1,14 @@
 name: live
 # Live suite against a running Illustrator on the owner's self-hosted Mac (R2, docs/ci.md). Runs on every release tag
-# (release.yml calls it and publishes only when it passes) and by hand (Actions → live → Run workflow).
+# (release.yml calls it and publishes only when it passes), by hand (Actions → live → Run workflow), and for a tag live-*.
 # Never triggered by a pull request: the runner is a real machine with Illustrator and the owner's files.
 # Safety (AGENTS.md): the suites work only in documents they create and close them without saving; nothing here
 # launches Illustrator: open it on the runner Mac first.
 on:
   workflow_call:
-  workflow_dispatch:
+  workflow_dispatch:   # from main's copy of this file (GitHub runs manual workflows only from the default branch)
+  push:
+    tags: ['live-*']   # any commit: git tag live-<x> <sha> && git push origin live-<x> (delete it afterwards)
 concurrency:
   group: live-illustrator   # one Illustrator: never two live runs at once
   cancel-in-progress: false
