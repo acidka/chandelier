@@ -221,6 +221,14 @@ queued requests, image-only input, profile isolation, and duplicate start protec
 Any other MCP client answers panel messages by looping over `events` on one long-lived panel-mode server:
 [panel-bridge.md](panel-bridge.md) (contract, JavaScript and Python examples, push through `CHANDELIER_CHANNEL=1`).
 
+### Later: ideas from photoshop-mcp (2026-12-16)
+
+- **Action plan mode**: one model call writes the whole list of tool calls, the panel runs them directly and re-plans only
+  a failed step (at most 3 times): fewer model round trips for "make these 3 changes" requests; the plan shows as a
+  checklist with each step's state.
+- **Instant commands**: requests the panel can match on its own ("undo", "opacity 50", "group", "send to back") run with
+  no model call; anything else, and anything hard to undo, goes to the agent.
+
 ## 5. Steps
 
 | Step | What | Status |

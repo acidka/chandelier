@@ -42,6 +42,7 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 | [research/benchmarks.md](research/benchmarks.md) | Every measurement: per-call latency, the calendar and design-from-image agent benchmarks, the panel, targets |
 | [research/illustrator-quirks.md](research/illustrator-quirks.md) | Known Illustrator 29.x failures and how Chandelier handles each one |
 | [research/feature-gaps.md](research/feature-gaps.md) | Missing tools, user needs, all known competitors with pros and cons, the order 0.1.x–0.4 followed (2026-11-23; all shipped) |
+| [research/photoshop-mcp.md](research/photoshop-mcp.md) | What photoshop-mcp does that we don't: ideas taken onto the roadmap and ones left out (2026-12-16) |
 | [research/competitors.md](research/competitors.md) | `ie3jp/illustrator-mcp-server` and Adobe's official MCP (beta): what they do, tool parity map |
 | [research/plan-then-run.md](research/plan-then-run.md) | Proposal, on hold: an opt-in mode where the designer approves a whole job once, then it runs at full speed |
 | [research/scene-tool.md](research/scene-tool.md) | The `scene` tool's spec (shipped in 0.6): image → editable vector scene, so free-form recreation needs fewer agent rounds |

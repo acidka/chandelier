@@ -351,6 +351,32 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 - [ ] 🧊 P2 items: R5 long-session watchdog, S5 signed panel option, T2 scene cache, F4 pipeline mode, F5 events out,
   P3 results gallery
 
+### From photoshop-mcp (2026-12-16; owner: add to the roadmap)
+
+What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp.md)). Cheap ones first, for 0.9.x:
+
+- [ ] ⏳ **Tool annotations** (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on every tool, so
+  clients can auto-approve the read-only ones (`find_items`, `get_items`, `preview`, `document_info`, …); measure the
+  tool-list cost first (budget)
+- [ ] ⏳ **Next step in errors**: `next` next to `code` (`E_REF_NOT_FOUND` → `find_items`, `E_NO_DOCUMENT` →
+  `documents {action: "list"}`, `E_TIMEOUT` → `status {call}`, `E_FONT` → `fonts`, `E_MRAP` → retry once, then `status {restart}`)
+- [ ] ⏳ **Update notice**: once a day, when npm has a newer `chandelier-mcp`, say so in `status` and `doctor` (an `npx` install
+  or the `.mcpb` never learns otherwise); off with an env variable
+- [ ] ⏳ **One-click install** for Cursor and VS Code (deeplink badges in the README and translations) and a Cursor plugin
+  manifest (icon in Cursor's MCP list, the skill)
+
+Then, for 0.10:
+
+- [ ] ⏳ **More MCP prompts**: the recipes and guide workflows as `prompts/list` entries (print product, calendar, barcode,
+  data merge, preflight + fix, trapping, recreate), slash commands in Claude Desktop, Cursor and VS Code without the plugin;
+  a unit test keeps recipes and prompts in step
+- [ ] ⏳ **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not
+  sent to the model (fewer tokens), with buttons for export / preflight; the image reply stays for other clients
+- [ ] ⏳ **Capabilities**: what this Illustrator version and platform support (panel and `AutoVisible`, PDF presets,
+  Missing Glyph Protection, CEP on Windows ARM, …) in `status`, so an agent picks a path without trying it
+- [ ] ⏳ **Install a missing font** from a file the user names (user font folder on macOS / Windows, opt-in), next to
+  `preflight missing_font`
+
 ### Constraints
 
 - **Tool-list budget:** 54.8 of 62.5 KB since T1 (2026-12-16): a tool whose description grows long gets a short one in the
@@ -359,6 +385,8 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 
 ## Future 🧊
 
+- [ ] 🧊 **Generative features** (from photoshop-mcp, 2026-12-16): spike whether scripts reach Illustrator's Firefly
+  features (Generative Recolor, Text to Vector Graphic, Generative Shape Fill); tools only if they do
 - [ ] 🧊 UXP plugin transport when Illustrator UXP opens to third parties (~Q2 2027 beta, ~Q4 2027 GA)
 - [ ] 🧊 Recording: turn a session's tool calls into a reproducible `.jsx` build script. On hold (owner, 2026-12-05)
 - [ ] 🧊 Graphs from data; editing symbol contents. Graphs on hold (owner, 2026-12-05)
