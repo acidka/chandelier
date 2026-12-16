@@ -10,7 +10,7 @@ What an agent reads in `tools/list`:
 Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones.
 "code" = a function BODY (return a value → JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a .jsx with the same body; "args" = arguments[0..]); recipe: a built-in builder (recipe:"list"; "help" = every AIA helper).
 ES3 only: var; no let/const, arrow functions, template strings, Array map/forEach/indexOf, JSON (AIA.json, AIA.parse).
-Refused: reading a style's attributes (crashes Illustrator); a document with unsaved changes this session didn't make (unsaved_ok:true once the user accepts). retries:n re-runs on MRAP.
+Refused: reading a style's attributes (crashes Illustrator); a document with unsaved changes this session didn't make (unsaved_ok:true once the user accepts). retries:n re-runs on MRAP. check_doc:true → doc_delta (change in item counts by kind).
 Helpers (global AIA; session units from the artboard's top-left, y down; options LAST as an object): layer(name) / fresh(name) (emptied, for re-runs), group, swatch(name, color), pstyle(name, {font,size,color,leading,align}), text(str, {x, y = baseline, font, size, color, align, style, parent}), rect(x,y,w,h, {fill,stroke,sw,name}), ellipse, line(x1,y1,x2,y2), path([[x,y]…], {closed}), font(name), box(item), refs(ref), color(spec), at(k, fn) (artboard k), mm(v), warn(msg). Type sizes and strokes in pt.
 ```
 
@@ -21,7 +21,7 @@ Run ExtendScript in Illustrator on the active document in ONE call: a whole desi
 Give "code" (a function BODY: use `return` to get a value back as JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a UTF-8 .jsx file with the same body; "args" are arguments[0..]). Non-ASCII text is safe in both.
 ExtendScript is ES3: var only, no let/const/arrow functions/template strings, no Array.indexOf/map/forEach, no JSON object (use AIA.json / AIA.parse).
 Reading a style's attributes crashes Illustrator (refused): read text ranges. Refused on a document with unsaved changes that this session did not create, open or save (a crash would lose them): the user saves first, or unsaved_ok:true once they accept the risk.
-Errors return the message and the line number in your code. retries:n re-runs on MRAP or a "RETRY" result.
+Errors return the message and the line number in your code. retries:n re-runs on MRAP or a "RETRY" result. check_doc:true adds doc_delta: the change in item counts by kind.
 recipe: a built-in builder instead of code, options in args[0] (recipe:"list" names them; "help": every AIA helper with its options).
 Helpers (global AIA, always loaded; positions/sizes in session units, origin per configure — default pt, artboard top-left, y down):
   AIA.layer(name) → get/create layer and make it active (new items go to the active layer) · AIA.fresh(name): same, emptied first (re-runnable builders)
@@ -49,6 +49,7 @@ Type sizes and stroke widths are pt. "gray(60)" = K60 in CMYK documents.
 | `timeout` | number |  | Seconds before the call gives up (default: configure timeout, 300). |
 | `retries` | number 0–5 |  | Re-run this many times on an MRAP error or a "RETRY" result. |
 | `unsaved_ok` | boolean |  | Run even on a document with unsaved changes this session didn't make. |
+| `check_doc` | boolean |  | true: the reply gets doc_delta, the change in the active document's item counts (items, paths, groups, text, rasters, placed, symbols, artboards, layers; only the ones that changed, {} when none), or {document_changed: true} when the call switched documents. |
 | `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "run_script", "args": {…}}`.
@@ -208,6 +209,9 @@ Response:
       "maximum": 5
     },
     "unsaved_ok": {
+      "type": "boolean"
+    },
+    "check_doc": {
       "type": "boolean"
     },
     "key": {

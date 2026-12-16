@@ -19,11 +19,11 @@ interface BatchData { completed: number; total: number; failed_step?: number; ro
 export const batch: ToolDef = {
   name: 'batch',
   description: `Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n wherever a ref is accepted.
-stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; steps_file.
+stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file.
 files: the steps on each file (paths, folders, globs): open → steps → save (copy into out_dir | in_place | none) → export → close; dry_run.`,
   details: `Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
-stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
+stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. check_doc:true adds doc_delta: the change in item counts by kind. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.`,
   shape: {
@@ -39,7 +39,7 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
     export: z.array(z.record(z.string(), z.any())).max(10).optional(),
     dry_run: z.boolean().optional(),
     expect_doc: z.object({ name: z.string().optional(), path: z.string().optional(), saved: z.boolean().optional() }).strict().optional(),
-    timings: z.boolean().optional(),
+    timings: z.boolean().optional(), check_doc: z.boolean().optional(),
     key: z.string().min(1).max(200).optional(),
   },
   async run(a, ctx) {
@@ -85,12 +85,12 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
     if (steps.some((s) => s.activate)) await T.call('activate');
     const env = await rt.cmd<BatchData>('batch', {
       steps: steps.map((s) => ({ cmd: s.cmd, args: scriptPaths(s.args), settings: s.settings })),
-      stop_on_error: a.stop_on_error !== false, rollback: !!a.rollback, expect_doc: expect, timings: !!a.timings,
+      stop_on_error: a.stop_on_error !== false, rollback: !!a.rollback, expect_doc: expect, timings: !!a.timings, ...(a.check_doc ? { check_doc: true } : {}),
     }, { timeout: a.timeout, call });
     if (!env.ok) return { res: { content: [{ type: 'text', text: errorText(env) }], isError: true }, outcome: env.bridge ? 'unknown' : 'failed', doc: env.doc, error: env.error };
     const d = env.data!;
     d.results.forEach((r, i) => { if (r.ok) { tools.get(a.steps[i].tool)?.after?.(r.data, parsed[i], ctx); r.data = project(a.steps[i].tool, r.data, parsed[i], ctx.settings); } });
-    let out: unknown = { ...d, call, ...(env.docState ? { saved: env.docState.saved } : {}) };
+    let out: unknown = { ...d, call, ...(env.docState ? { saved: env.docState.saved } : {}), ...(env.docDelta ? { doc_delta: env.docDelta } : {}) };
     // errors mode: failures, and what read steps were asked for (a get_items check in a build batch, field test 07)
     if (a.results === 'errors') out = { ...(out as object), results: d.results.map((r, i) => (!r.ok || READ_STEPS.has(a.steps[i].tool) ? { step: i, ...r } : null)).filter(Boolean) };
     const content: { type: 'text'; text: string }[] = [{ type: 'text', text: ctx.unclipped ? J(out) : clip(J(out)) }];

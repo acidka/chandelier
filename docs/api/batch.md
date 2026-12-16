@@ -8,7 +8,7 @@ What an agent reads in `tools/list`:
 
 ```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n wherever a ref is accepted.
-stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; steps_file.
+stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file.
 files: the steps on each file (paths, folders, globs): open → steps → save (copy into out_dir | in_place | none) → export → close; dry_run.
 ```
 
@@ -17,7 +17,7 @@ Its full description, sent by `status {guide: "batch"}` (and `tools {name}` in t
 ```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
-stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
+stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. check_doc:true adds doc_delta: the change in item counts by kind. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.
 ```
@@ -39,6 +39,7 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
 | `dry_run` | boolean |  | files: list what would be processed; change nothing. |
 | `expect_doc` | {name, path, saved} |  | {name?, path?, saved?}: check the active document first; if it differs, no step runs and the call fails with what was found (path: the file; saved: false = has unsaved changes). Not with files. |
 | `timings` | boolean |  | true adds each step's ms to its result (off by default: a few tokens per step). |
+| `check_doc` | boolean |  | true: the reply gets doc_delta, the change in the active document's item counts (items, paths, groups, text, rasters, placed, symbols, artboards, layers; only the ones that changed, {} when none), or {document_changed: true} when the call switched documents. |
 | `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
 
 Not available as a `batch` step.
@@ -384,6 +385,9 @@ Response (`isError: true`):
       "additionalProperties": false
     },
     "timings": {
+      "type": "boolean"
+    },
+    "check_doc": {
       "type": "boolean"
     },
     "key": {

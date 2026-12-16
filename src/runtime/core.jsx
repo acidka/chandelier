@@ -742,6 +742,12 @@ $.global.AIA = (function () {
   // The agent's script: a function body, compiled here so syntax errors are caught with a line number too.
   // Line 1 of the body is line 2 of the compiled source (errorInfo subtracts 1).
   A.compile = function (code) { return eval('(function(){\n' + code + '\n})'); };
+  // counts of the active document's items by kind (collection lengths: cheap even on large documents)
+  function docCounts() {
+    if (!app.documents.length) return null;
+    var d = app.activeDocument;
+    return { items: d.pageItems.length, paths: d.pathItems.length, groups: d.groupItems.length, text: d.textFrames.length, rasters: d.rasterItems.length, placed: d.placedItems.length, symbols: d.symbolItems.length, artboards: d.artboards.length, layers: d.layers.length };
+  }
   A.cmd.script = function (a) {
     if (a.guard) unsavedGuard(a.own || []);
     return A.compile(a.code).apply(null, a.args || []);
@@ -780,7 +786,7 @@ $.global.AIA = (function () {
   var READ_ONLY = { ping: 1, status: 1, calls: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
   // req = {cmd, args, settings}
   A.dispatch = function (req) {
-    var env, lvl = null, docAtStart;
+    var env, lvl = null, docAtStart, countsAtStart = null;
     A.warnings = []; A.created = []; A.steps = null; A.fontCacheList = null;
     A.count++;
     try { A.docsBefore = A.docNames(); } catch (e) { A.docsBefore = []; }
@@ -796,6 +802,8 @@ $.global.AIA = (function () {
       setSettings(req.settings);
       keepDoc(req.doc);
       if (req.cmd === 'script' || req.cmd === 'batch') { try { docAtStart = docLabel(); } catch (e) {} }
+      // C14 opt-in: item counts before and after, so a pipeline sees what a script changed
+      if ((req.cmd === 'script' || req.cmd === 'batch') && req.args && req.args.check_doc) { try { countsAtStart = docCounts(); } catch (e) {} }
       var data;
       var c = A.cmd[req.cmd];
       if (!c) throw new Error('Unknown runtime command "' + req.cmd + '".');
@@ -822,6 +830,12 @@ $.global.AIA = (function () {
       var docAtEnd = null;
       try { docAtEnd = docLabel(); } catch (e) {}
       if (docAtEnd !== docAtStart) A.warn('The active document changed during this call: ' + (docAtStart || 'none') + ' -> ' + (docAtEnd || 'none') + '. Later calls work on the new one.');
+    }
+    if (countsAtStart) {
+      var countsAtEnd = null;
+      try { countsAtEnd = docCounts(); } catch (e) {}
+      if (!countsAtEnd || docLabel() !== docAtStart) env.docDelta = { document_changed: true };
+      else { env.docDelta = {}; for (var ck in countsAtEnd) if (countsAtEnd[ck] !== countsAtStart[ck]) env.docDelta[ck] = countsAtEnd[ck] - countsAtStart[ck]; }
     }
     // what the document looks like after a script or a batch: its file and whether it has unsaved changes
     if (req.cmd === 'script' || req.cmd === 'batch') { try { env.docState = A.docState(); } catch (e) {} }

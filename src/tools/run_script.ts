@@ -120,19 +120,19 @@ export const run_script: ToolDef = {
   description: `Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones.
 "code" = a function BODY (return a value → JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a .jsx with the same body; "args" = arguments[0..]); recipe: a built-in builder (recipe:"list"; "help" = every AIA helper).
 ES3 only: var; no let/const, arrow functions, template strings, Array map/forEach/indexOf, JSON (AIA.json, AIA.parse).
-Refused: reading a style's attributes (crashes Illustrator); a document with unsaved changes this session didn't make (unsaved_ok:true once the user accepts). retries:n re-runs on MRAP.
+Refused: reading a style's attributes (crashes Illustrator); a document with unsaved changes this session didn't make (unsaved_ok:true once the user accepts). retries:n re-runs on MRAP. check_doc:true → doc_delta (change in item counts by kind).
 Helpers (global AIA; session units from the artboard's top-left, y down; options LAST as an object): layer(name) / fresh(name) (emptied, for re-runs), group, swatch(name, color), pstyle(name, {font,size,color,leading,align}), text(str, {x, y = baseline, font, size, color, align, style, parent}), rect(x,y,w,h, {fill,stroke,sw,name}), ellipse, line(x1,y1,x2,y2), path([[x,y]…], {closed}), font(name), box(item), refs(ref), color(spec), at(k, fn) (artboard k), mm(v), warn(msg). Type sizes and strokes in pt.`,
   details: `Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones.
 Give "code" (a function BODY: use \`return\` to get a value back as JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a UTF-8 .jsx file with the same body; "args" are arguments[0..]). Non-ASCII text is safe in both.
 ExtendScript is ES3: var only, no let/const/arrow functions/template strings, no Array.indexOf/map/forEach, no JSON object (use AIA.json / AIA.parse).
 Reading a style's attributes crashes Illustrator (refused): read text ranges. Refused on a document with unsaved changes that this session did not create, open or save (a crash would lose them): the user saves first, or unsaved_ok:true once they accept the risk.
-Errors return the message and the line number in your code. retries:n re-runs on MRAP or a "RETRY" result.
+Errors return the message and the line number in your code. retries:n re-runs on MRAP or a "RETRY" result. check_doc:true adds doc_delta: the change in item counts by kind.
 recipe: a built-in builder instead of code, options in args[0] (recipe:"list" names them; "help": every AIA helper with its options).
 ${HELPERS}`,
   shape: {
     code: z.string().optional(), file: z.string().optional(), recipe: z.string().optional(),
     args: z.array(z.any()).optional(), timeout: z.number().optional().describe('seconds, default from configure (300)'),
-    retries: z.number().min(0).max(5).optional(), unsaved_ok: z.boolean().optional(),
+    retries: z.number().min(0).max(5).optional(), unsaved_ok: z.boolean().optional(), check_doc: z.boolean().optional(),
     key: z.string().min(1).max(200).optional(),
   },
   step: (a) => ({ cmd: 'script', args: { code: codeOf(a), args: a.args ?? [] } }),
@@ -148,7 +148,7 @@ ${HELPERS}`,
     // builders retry on Illustrator's transient MRAP error (B3) or when they return "RETRY" (e.g. after closing
     // an open copy of their output file) — what the owner's run.sh did around osascript
     // retries keep the call's id: Illustrator's newest record with it is the last attempt
-    const go = () => rt.cmd('script', { code: body, args: a.args ?? [], ...(a.unsaved_ok ? {} : { guard: true, own: [...created] }) }, { timeout: a.timeout, call });
+    const go = () => rt.cmd('script', { code: body, args: a.args ?? [], ...(a.unsaved_ok ? {} : { guard: true, own: [...created] }), ...(a.check_doc ? { check_doc: true } : {}) }, { timeout: a.timeout, call });
     let r = await go(), attempts = 1;
     while (attempts <= (a.retries ?? 0) && (r.ok ? r.data === 'RETRY' : /MRAP|1346458189/.test(r.error ?? ''))) {
       await new Promise((res) => setTimeout(res, 500 * attempts));
@@ -158,7 +158,7 @@ ${HELPERS}`,
     const ms = Math.round(performance.now() - t);
     const extra = attempts > 1 ? { attempts } : {};
     // saved: whether the document has unsaved changes after the script (its path: status / documents list)
-    const state = r.docState ? { saved: r.docState.saved } : {};
+    const state = { ...(r.docState ? { saved: r.docState.saved } : {}), ...(r.docDelta ? { doc_delta: r.docDelta } : {}) };
     const es3 = !r.ok && !a.recipe ? es3LibraryHint(r.error ?? '', body) : undefined;
     if (!r.ok) return { res: fail(J({ error: r.error, ...(es3 ? { hint: es3 } : {}), line: r.line, where: r.where, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra })), outcome: r.bridge ? 'unknown' : 'failed', doc: r.doc, error: r.error };
     return { res: text(clip(J({ result: r.data, doc: r.doc, ...state, warnings: r.warnings, ms, call, ...extra }))), outcome: 'ok', doc: r.doc };

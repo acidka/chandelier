@@ -42,6 +42,8 @@ export interface Envelope<T = any> {
   bridge?: boolean;
   /** after script and batch: the active document's file (null if never saved) and whether it has unsaved changes */
   docState?: { path: string | null; saved: boolean } | null;
+  /** check_doc (C14): change in item counts by kind, or {document_changed: true} */
+  docDelta?: Record<string, number | boolean>;
 }
 
 export interface CmdOptions {
