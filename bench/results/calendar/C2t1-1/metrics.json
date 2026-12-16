@@ -1,0 +1,25 @@
+{
+  "label": "calendar-C2t1-1",
+  "file": "/Users/acidka/.claude-personal/projects/-Users-acidka-PhpstormProjects-illustrator-agent/46ad8156-ec69-4c44-9582-267976905873.jsonl",
+  "window": {
+    "from": "2026-12-16T19:58:15.146Z",
+    "to": "2026-12-16T20:01:51.818Z"
+  },
+  "wallMinutes": 3.6,
+  "modelRequests": 23,
+  "inputTokensTotal": 1695686,
+  "inputTokens": {
+    "uncached": 52,
+    "cacheWrite": 92958,
+    "cacheRead": 1602676
+  },
+  "outputTokens": 22566,
+  "toolCalls": 27,
+  "toolCallsByFamily": {
+    "other": 6,
+    "C our MCP": 21
+  },
+  "toolErrorsByFamily": {
+    "other": 2
+  }
+}

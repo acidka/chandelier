@@ -989,6 +989,28 @@ clones came back as generic arrays and ran 10× slower; two serial fixes (typed 
 array in region stats). Sweep under load earlier the same day: 1 / 4 / 8 threads ≈ 60 / 37 / 34 s.
 Run: `node bench/scene-bench.mjs <image> --threads N`, `node bench/pv-bench.mjs --threads N`.
 
+## 2m. Calendar on the short tool descriptions (0.9.0, T1) — 2026-12-16
+
+Does cutting tool descriptions to a short part (the full text behind `status {guide: "<tool>"}`) hurt a real job? One
+run (arm C2, the calendar scenario), set up as C2v6-2: fresh headless agent (`claude -p`, Opus 5.5) with only this
+build's `chandelier` server (`--strict-mcp-config`, default settings: brief replies), the skill from the working tree
+(`--plugin-dir plugin`), Read and Skill allowed; verbatim prompt. The 0.9.0 working tree (develop at `b097f56`):
+36 tools, tool list 55.8 KB (62.5 KB before T1). Illustrator 29.1.0 ru_RU, macOS 27.2, Apple M1, Node 22.23.
+Files: `bench/results/calendar/C2t1-1/` (runner: `tmp/bench-t1/run.sh`, not committed).
+
+| Run | Wall | Requests | Tool calls (Chandelier) | Input | Output | Tool errors | Quality | RMSE |
+|-----|-----:|---------:|------------------------:|------:|-------:|------------:|--------:|-----:|
+| Calendar C2t1-1 | 3.6 min | 23 | 27 (21) | 1.70 M | 22.6 k | 2 (run rules: `Write`, `Bash`), 0 from Chandelier | K1, K2, K9, K10 ✅ (7 global swatches, 13 paragraph styles, 0 unstyled; preflight 0 errors) | 0.128 January |
+| *C2v6-2 (0.6, full descriptions)* | 3.4 min | 18 | 21 (16) | 1.10 M | 19.7 k | 3 | K1, K2, K9, K10 ✅ | 0.115 |
+
+- **Quality held:** every automatic check passes and January's rmse (0.128) is inside the range of earlier calendar
+  runs (0.112–0.140). The agent made **no argument errors** and never needed a tool's full reference: it read the guide
+  sections `recreate` and `recreate-type`, `run_script {recipe: "list"}` and `{recipe: "help"}`, as earlier runs did.
+- **Cost was higher this run:** 5 more requests than C2v6-2 (the two guide reads, a `fonts` query, two refused calls by
+  the run rules), and the guide texts stay in context, so input grew 1.10 → 1.70 M. The shorter tool list saves
+  ≈ 2 k tokens per request; one run can't separate that from how this agent chose to work.
+- Verdict: short descriptions don't hurt quality on this job; keep them.
+
 ## 3. Targets
 
 | Metric | Target | Status |
