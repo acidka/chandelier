@@ -12,14 +12,14 @@ export const place: ToolDef = {
   description: `Bring a file or SVG markup into the active document.
 path: .png/.jpg/.tif/.psd/… (linked; embed:true embeds) · .pdf/.ai/.eps (linked; page for PDFs; editable:true imports the artwork as editable paths) · .svg (editable by default).
 svg: SVG markup string instead of a file → editable artwork.
-Position: x, y (top-left; default: centred on the artboard), w and/or h (fit, keep_ratio default true). layer / parent, name.
-Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable"}.`,
+Position: x, y (top-left; default: centred on the artboard), w and/or h (fit "contain" default, keep_ratio default true; "cover" fills w × h and clips). layer / parent, name.
+Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?}.`,
   shape: {
     path: z.string().optional(), svg: z.string().optional(),
     embed: z.boolean().optional(), editable: z.boolean().optional(),
     page: z.number().min(1).optional(),
     x: z.number().optional(), y: z.number().optional(), w: z.number().positive().optional(), h: z.number().positive().optional(),
-    keep_ratio: z.boolean().optional(),
+    keep_ratio: z.boolean().optional(), fit: z.enum(['contain', 'cover']).optional(),
     name: z.string().optional(),
     ...placeShape,
   },

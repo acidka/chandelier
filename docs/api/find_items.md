@@ -8,7 +8,7 @@ What an agent reads in `tools/list`:
 
 ```text
 Find items in the active document (all depths) in one pass. All filters are optional and combine (AND):
-type (one or an array), name (glob: * and ?), text (substring of text contents, case-insensitive), font (substring of the PostScript or "Family Style" name), size (font size, or [min,max]), fill / stroke (colour), layer (name, includes sublayers), in (ref of a layer or group), artboard (index: touching it), within ([x,y,w,h]: touching it), top_level (direct children of layers only), hidden / locked / selected (booleans), guides (true = only guides, false = no guides).
+type (one or an array), name (glob: * and ?), text (substring of text contents, case-insensitive), font (substring of the PostScript or "Family Style" name), size (font size, or [min,max]), fill / stroke (colour), layer (name, includes sublayers), in (ref of a layer or group), artboard (index: touching it), within ([x,y,w,h]: touching it), top_level (direct children of layers only), hidden / locked / selected (booleans), guides (true = only guides, false = no guides), filled / stroked (paths, compounds, text), clipped (groups), clipping (paths).
 Returns {total, by_type, items:[…fields], more?}. fields default ["uuid","type","name","box"]; also: layer, parent, text, font, size, fill, stroke, sw, opacity, hidden, locked, selected, artboard. limit default 50, offset for paging, count_only for just the counts.
 ```
 
@@ -32,6 +32,10 @@ Returns {total, by_type, items:[…fields], more?}. fields default ["uuid","type
 | `hidden` | boolean |  | Filter on the hidden state. |
 | `locked` | boolean |  | Filter on the locked state. |
 | `selected` | boolean |  | Filter on the selected state. |
+| `filled` | boolean |  | true = paths, compound paths and text with a fill; false = those without one. Other items never match. |
+| `stroked` | boolean |  | true = paths, compound paths and text with a stroke; false = those without one. Other items never match. |
+| `clipped` | boolean |  | true = clipping groups (a mask); false = groups without one. Other items never match. |
+| `clipping` | boolean |  | true = the clipping paths (masks); false = paths that are not masks. Other items never match. |
 | `fields` | list of (`"uuid"` \| `"type"` \| `"name"` \| `"box"` \| `"layer"` \| `"parent"` \| `"text"` \| `"font"` \| `"size"` \| `"fill"` \| `"stroke"` \| `"sw"` \| `"opacity"` \| `"hidden"` \| `"locked"` \| `"selected"` \| `"artboard"`) |  | Keys per item (default uuid, type, name, box). |
 | `limit` | number 0–1000 |  | Most items to list (default 50). |
 | `offset` | number ≥ 0 |  | Skip this many matches (paging). |
@@ -205,6 +209,18 @@ units: pt
       "type": "boolean"
     },
     "selected": {
+      "type": "boolean"
+    },
+    "filled": {
+      "type": "boolean"
+    },
+    "stroked": {
+      "type": "boolean"
+    },
+    "clipped": {
+      "type": "boolean"
+    },
+    "clipping": {
       "type": "boolean"
     },
     "fields": {

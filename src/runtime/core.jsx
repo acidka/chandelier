@@ -997,6 +997,11 @@ $.global.AIA = (function () {
       if (a.locked !== undefined && !!it.locked !== a.locked) return false;
       if (a.selected !== undefined && !!it.selected !== a.selected) return false;
       if (a.guides !== undefined) { var gd = false; try { gd = t === 'PathItem' && it.guides; } catch (e) {} if (gd !== a.guides) return false; }
+      // B9 (issue #5): paint and clipping filters; items that can't be filled or stroked never match filled/stroked
+      if (a.filled !== undefined) { var fd = painted(it, t, 'filled'); if (fd === null || fd !== a.filled) return false; }
+      if (a.stroked !== undefined) { var sd = painted(it, t, 'stroked'); if (sd === null || sd !== a.stroked) return false; }
+      if (a.clipped !== undefined && (t !== 'GroupItem' || !!it.clipped !== a.clipped)) return false;
+      if (a.clipping !== undefined && (t !== 'PathItem' || !!it.clipping !== a.clipping)) return false;
       if (text !== null && (t !== 'TextFrame' || lower(it.contents).indexOf(text) < 0)) return false;
       if (font !== null || sizeMin !== null) {
         if (t !== 'TextFrame') return false;
@@ -1017,6 +1022,15 @@ $.global.AIA = (function () {
         if (abRect && !A.intersects(b, abRect)) return false;
       }
       return true;
+    }
+    // true/false for paths, compound paths (their first path) and text (its first run); null for other items
+    function painted(it, t, what) {
+      try {
+        if (t === 'PathItem') return !!it[what];
+        if (t === 'CompoundPathItem') return it.pathItems.length ? !!it.pathItems[0][what] : false;
+        if (t === 'TextFrame') { var r = firstRun(it); if (!r) return false; var c = what === 'filled' ? r.fillColor : r.strokeColor; return !!c && c.typename !== 'NoColor'; }
+      } catch (e) { return false; }
+      return null;
     }
     var out = { total: total, by_type: byType };
     if (!a.count_only) {
@@ -1110,8 +1124,8 @@ $.global.AIA = (function () {
       }
     } else if (t === 'TextFrame') textDetail(o, it, a);
     else if (t === 'GroupItem') { o.items = it.pageItems.length; if (it.clipped) o.clipped = true; }
-    else if (t === 'PlacedItem') { try { o.file = it.file.fsName; } catch (e) { o.file = null; o.missing_link = true; } }
-    else if (t === 'RasterItem') { try { o.embedded = it.embedded; } catch (e) {} try { o.file = it.file.fsName; } catch (e) {} }
+    else if (t === 'PlacedItem') { try { o.file = it.file.fsName; } catch (e) { o.file = null; o.missing_link = true; } if (o.file && !/\.(ai|pdf|eps|svgz?)$/i.test(o.file) && A.ppiOf) o.ppi = A.ppiOf(it); }
+    else if (t === 'RasterItem') { try { o.embedded = it.embedded; } catch (e) {} try { o.file = it.file.fsName; } catch (e) {} if (A.ppiOf) o.ppi = A.ppiOf(it); }
     else if (t === 'SymbolItem') { try { o.symbol = it.symbol.name; } catch (e) {} }
     return o;
   };

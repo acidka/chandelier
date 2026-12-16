@@ -1,7 +1,38 @@
 // place, menu_command, history (phase 2). ES3.
 (function (A) {
   var VECTOR = /\.(svg|svgz|ai|pdf|eps)$/i;
+  // effective resolution of a raster or a placed raster file: pixels per inch along x and y (B10)
+  A.ppiOf = function (it) {
+    try {
+      var m = it.matrix, sx = Math.sqrt(m.mValueA * m.mValueA + m.mValueB * m.mValueB), sy = Math.sqrt(m.mValueC * m.mValueC + m.mValueD * m.mValueD);
+      if (sx > 0 && sy > 0) return [Math.round(72 / sx), Math.round(72 / sy)];
+    } catch (e) {}
+    return null;
+  };
+
+  // fit "cover" (B10): scale to fill w x h, centre in the box, clip with a rectangle; returns the clip group
+  function cover(it, s) {
+    if (s.w === undefined || s.h === undefined) throw new Error('fit "cover" needs w and h.');
+    var r = A.rectOf(it, 'geometric'), k = Math.max(s.w / r[2], s.h / r[3]);
+    it.resize(k * 100, k * 100, true, true, true, true, 100, Transformation.TOPLEFT);
+    var bx = s.x, by = s.y;
+    if (bx === undefined || by === undefined) {
+      var ab = A.rectOut(A.abRect());
+      if (bx === undefined) bx = ab[0] + (ab[2] - s.w) / 2;
+      if (by === undefined) by = ab[1] + (ab[3] - s.h) / 2;
+    }
+    var b = A.rectOf(it, 'geometric');
+    A.setGeometry(it, { x: bx + (s.w - b[2]) / 2, y: by + (s.h - b[3]) / 2 });
+    var g = A.track(it.parent.groupItems.add());
+    g.move(it, ElementPlacement.PLACEBEFORE);
+    it.move(g, ElementPlacement.PLACEATEND);
+    A.rect(bx, by, s.w, s.h, { parent: g, fill: 'none', stroke: 'none' });
+    g.clipped = true;
+    return g;
+  }
+
   function fit(it, s) {
+    if (s.fit === 'cover') return cover(it, s);
     if (s.w !== undefined || s.h !== undefined) {
       var r = A.rectOf(it, 'geometric'), sx, sy;
       if (s.keep_ratio === false) { sx = s.w !== undefined ? s.w / r[2] : 1; sy = s.h !== undefined ? s.h / r[3] : 1; }
@@ -109,20 +140,32 @@
       how = 'linked';
     }
     A.track(it);
+    var holder = null;
     try {
-      fit(it, a);
+      holder = fit(it, a) || null;
       if (a.embed && it.typename === 'PlacedItem') {
         var before = c.rasterItems.length;
         it.embed();
         how = 'embedded';
         // embedding replaces the placed item: find the new one (raster images become RasterItems)
         it = null;
-        if (c.rasterItems.length > before) it = c.rasterItems[0];
+        if (holder) it = holder.rasterItems.length ? holder.rasterItems[0] : null;
+        else if (c.rasterItems.length > before) it = c.rasterItems[0];
       }
       if (it && a.name) it.name = a.name;
-    } catch (e) { try { if (it) it.remove(); } catch (e2) {} throw e; }
-    var res = it ? A.out(it) : { note: 'embedded' };
+      if (holder) holder.name = a.name || (it ? it.name : '') || f.displayName;
+    } catch (e) { try { if (holder) holder.remove(); else if (it) it.remove(); } catch (e2) {} throw e; }
+    var res = holder ? A.out(holder) : (it ? A.out(it) : { note: 'embedded' });
     res.how = how;
+    if (holder) res.clipped = true;
+    // effective ppi of a raster (not of vector files); below 300 in a CMYK document: the preflight low_res rule
+    if (it && !vector && how !== 'editable') {
+      var ppi = A.ppiOf(it);
+      if (ppi) {
+        res.ppi = ppi;
+        if (Math.min(ppi[0], ppi[1]) < 300 && A.doc().documentColorSpace === DocumentColorSpace.CMYK) A.warn('placed at ' + Math.min(ppi[0], ppi[1]) + ' ppi: below 300 for print (preflight low_res)');
+      }
+    }
     return res;
   };
 

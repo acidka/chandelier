@@ -10,8 +10,8 @@ What an agent reads in `tools/list`:
 Bring a file or SVG markup into the active document.
 path: .png/.jpg/.tif/.psd/… (linked; embed:true embeds) · .pdf/.ai/.eps (linked; page for PDFs; editable:true imports the artwork as editable paths) · .svg (editable by default).
 svg: SVG markup string instead of a file → editable artwork.
-Position: x, y (top-left; default: centred on the artboard), w and/or h (fit, keep_ratio default true). layer / parent, name.
-Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable"}.
+Position: x, y (top-left; default: centred on the artboard), w and/or h (fit "contain" default, keep_ratio default true; "cover" fills w × h and clips). layer / parent, name.
+Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?}.
 ```
 
 ## Parameters
@@ -28,6 +28,7 @@ Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable"}.
 | `w` | number ≥ 0 |  | Fit to this width. |
 | `h` | number ≥ 0 |  | Fit to this height. |
 | `keep_ratio` | boolean |  | Keep the aspect ratio when fitting (default true). |
+| `fit` | `"contain"` \| `"cover"` |  | "contain" (default): fit inside w × h, keeping the ratio unless keep_ratio:false. "cover": fill w × h (needs both), centred, clipped by a rectangle in a group named after the image; the reply has clipped:true. |
 | `name` | string |  | Item name (shown in the Layers panel; findable with "name:…" refs). |
 | `layer` | string |  | Layer for new items: a name (created if missing; it does not become active) or "@active". |
 | `parent` | string or number |  | Container for new items: a group ref or "layer:Name" (instead of layer). |
@@ -107,6 +108,10 @@ units: pt
     },
     "keep_ratio": {
       "type": "boolean"
+    },
+    "fit": {
+      "type": "string",
+      "enum": ["contain", "cover"]
     },
     "name": {
       "type": "string"

@@ -119,7 +119,11 @@
     "fields": "Keys per item (default uuid, type, name, box).",
     "limit": "Most items to list (default 50).",
     "offset": "Skip this many matches (paging).",
-    "count_only": "Return only total and by_type."
+    "count_only": "Return only total and by_type.",
+    "filled": "true = paths, compound paths and text with a fill; false = those without one. Other items never match.",
+    "stroked": "true = paths, compound paths and text with a stroke; false = those without one. Other items never match.",
+    "clipped": "true = clipping groups (a mask); false = groups without one. Other items never match.",
+    "clipping": "true = the clipping paths (masks); false = paths that are not masks. Other items never match."
   },
   "get_items": {
     "points": "Add path anchor points with their in/out handles (\"path\").",
@@ -348,7 +352,8 @@
     "y": "Top (default: centred on the artboard).",
     "w": "Fit to this width.",
     "h": "Fit to this height.",
-    "keep_ratio": "Keep the aspect ratio when fitting (default true)."
+    "keep_ratio": "Keep the aspect ratio when fitting (default true).",
+    "fit": "\"contain\" (default): fit inside w × h, keeping the ratio unless keep_ratio:false. \"cover\": fill w × h (needs both), centred, clipped by a rectangle in a group named after the image; the reply has clipped:true."
   },
   "symbols": {
     "action": "list, create, place, replace, expand or remove.",

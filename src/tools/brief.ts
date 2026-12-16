@@ -8,7 +8,7 @@ import type { Settings } from '../settings.js';
 export const ITEM_FIELDS = ['uuid', 'type', 'name', 'box', 'geo', 'layer', 'parent', 'opacity', 'blend', 'hidden', 'locked', 'selected', 'note',
   'closed', 'points', 'area', 'clipping', 'fill', 'stroke', 'sw', 'dash', 'cap', 'join', 'path',
   'kind', 'contents', 'anchor', 'lines', 'align', 'paragraph_style', 'runs',
-  'paths', 'subpaths', 'items', 'clipped', 'file', 'missing_link', 'embedded', 'symbol'] as const;
+  'paths', 'subpaths', 'items', 'clipped', 'file', 'missing_link', 'embedded', 'ppi', 'symbol'] as const;
 export const ITEM_BRIEF = ['uuid', 'type', 'name', 'box', 'geo'];
 const COMPANION: Record<string, string> = { path: 'path_truncated', subpaths: 'subpaths_truncated', runs: 'runs_truncated', contents: 'length' };
 
