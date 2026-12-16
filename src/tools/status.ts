@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ToolDef } from './types.js';
-import { text, fail, J } from './types.js';
+import { text, fail, J, fullDescription } from './types.js';
 import type { Ctx } from './types.js';
 import { scriptPath } from '../platform.js';
 import { RUNTIME_VERSION } from '../runtime.js';
@@ -13,13 +13,16 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const status: ToolDef = {
   name: 'status',
-  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.',
+  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.',
   shape: { launch: z.boolean().optional(), restart: z.boolean().optional(), guide: z.string().optional(), call: z.string().optional() },
   async run(a, ctx) {
     const { T, rt, settings, created } = ctx;
     if (a.guide !== undefined) {
+      // a tool's name → its whole description (tools/list carries the short part, T1)
+      const tool = ctx.tools?.get(String(a.guide).trim());
+      if (tool) return text(`${tool.name}: ${fullDescription(tool)}`);
       const g = guideText(a.guide);
-      return g ? text(g) : fail(`unknown guide "${a.guide}": ${guideNames().join(', ') || 'none (skill files missing from this install)'}`);
+      return g ? text(g) : fail(`unknown guide "${a.guide}": ${guideNames().join(', ') || 'none (skill files missing from this install)'}; or a tool's name for its full description`);
     }
     if (a.restart) return restart(ctx);
     if (a.call !== undefined) return callStatus(ctx, a.call);

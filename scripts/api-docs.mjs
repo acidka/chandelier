@@ -85,6 +85,7 @@ function page(t, schema, params, examples, meta) {
     '```text',
     t.description,
     '```',
+    ...(t.details ? ['', 'Its full description, sent by `status {guide: "' + t.name + '"}` (and `tools {name}` in the lean profile):', '', '```text', t.details, '```'] : []),
     '',
     '## Parameters',
     '',

@@ -32,6 +32,8 @@ So:
   is the owner's whole `~/.npm` (2 GB), as a repository cache that any workflow, pull requests included, can restore.
   The self-hosted jobs run without it (`runner.environment == 'github-hosted'` decides in `ci.yml`); `npm ci` there
   still uses the local `~/.npm`, so it is fast anyway.
+- Side effects on the Mac: the suites' scratch files (temp folders) show up in Illustrator's Home → Recent list, and
+  the runner shares the owner's `~/.npm` and `~/.chandelier` (keyed-call log, font index). Nothing else is written.
 - One live run at a time (`concurrency: live-illustrator`).
 - The runner's name in public logs is `chandelier-mac` (no machine or user name).
 

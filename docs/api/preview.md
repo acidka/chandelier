@@ -7,6 +7,15 @@
 What an agent reads in `tools/list`:
 
 ```text
+Render the active document to a PNG. One of: artboard (default active), refs (pad), region [x,y,w,h]; max_px (1024); background; save_to.
+reference: an image of the page → side by side + red difference, rmse, content_box, differences [{rect, kind, items}].
+plate C|M|Y|K|all → separations + ink coverage. more [artboards] → extra renders; preflight, info → those results too.
+image: a file instead (PNG/JPEG; .pdf/.ai/.eps/.svg page) → px, ppi, content_box; region crops and zooms (up to 6), grid, sample [[x,y]] → colours; profile → edge tracks for create_path fit.
+```
+
+Its full description, sent by `status {guide: "preview"}` (and `tools {name}` in the lean profile):
+
+```text
 Render the active document to a PNG image. One of: artboard (default active), refs (framed by pad, default 5%), region ([x,y,w,h] from the artboard's top-left; may lie off it); with artboard, rect and differences are from its top-left. max_px = longest side (default 1024) or width in px; background white|transparent; save_to copies the PNG (with reference also <name>.compare.png).
 reference: image (PNG/JPEG) of the page to compare → [reference | preview | red difference] + rmse (0 = same), content_box (shift/scale) and up to 6 differences {rect, kind shifted (shift = preview − reference) | missing | extra | changed, items}; reference_crop [x,y,w,h] px = the page in it. With region/refs the same part of the reference is compared.
 plate C|M|Y|K|all → separations of the artboard (overprint kept; spots as process) + ink coverage.

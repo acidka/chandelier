@@ -8,6 +8,16 @@ What an agent reads in `tools/list`:
 
 ```text
 Image → editable vector scene (pixel work here; image px until build).
+"analyze": image (PNG/JPEG); crop [x,y,w,h] px or map (4 corners of a photographed face); colors (max inks, 16); detail low|normal|high → id, summary (largest regions, hints) + overlay.
+"edit": id, edits ["merge r3 r4", "drop r12 r20-r40", "drop < 0.05", "split r5 in x y w h", "r2 = swatch:Brand", "r3 over r5", "r9 ellipse|rect|free", "ramp r3 r4", "r8 stroke", "text x y w h", "undo", …] → summary.
+"build": id; rect, artboard, bleed, layer ("Scene") → one undo step: swatches + one path per region; a re-build replaces its own items.
+"refine": id; threshold → measures the build against the image, corrects, rebuilds once.
+```
+
+Its full description, sent by `status {guide: "scene"}` (and `tools {name}` in the lean profile):
+
+```text
+Image → editable vector scene (pixel work here; image px until build).
 "analyze": image (PNG/JPEG); crop [x,y,w,h] px (+margin: shapes ending in it kept) or map: 4 corners px (TL,TR,BR,BL) of a photographed face (bilinear: tapered); size [w,h] target aspect; colors (max inks; default 16, 32 if needed); min_de (6: closer inks merge); detail low|normal|high; max_px (1000; upscales a smaller crop); photo (auto; false: shading → ramp hints) → id, summary (15 largest regions, where = box px; hints) + overlay (ids on image | flat render; overlay:false none).
 "edit": id, edits ["merge r3 r4" (r3 keeps its ink), "drop r12 r20-r40" (what it sits on fills it; "… fill r0" | "… fill none"), "drop < 0.05" (all under 0.05 %), "drop in|out x y w h" | "drop in|out circle cx cy r" (all wholly inside / outside), "split r5 in x y w h" (part in box → new region), "keep r12", "undo [n]", "reset", "r2 = swatch:Brand", "c1 = #d9822b", "r3 = c1", "r3 over r5", "r3 top", "name r3|c0 Wave", "tolerance r3 0.5", "r9 ellipse|circle|rect|rounded|polygon|free|auto", "ramp r3 r4 r5" (one region, linear gradient), "r3 flat", "layers r3 r5" (translucent, multiply over their overlap), "r8 stroke" (band → centreline stroke), "r10 logo" (grouped, finer), "r4 placeholder", "text x y w h" (left for live text → build text_boxes), "r7 text", "stack off", "show r40-r80"] → summary (overlay: true adds the image).
 "build": id; rect (default the artboard), artboard, bleed, layer ("Scene"), position (new layer: "top" default; "bottom", "below:Name"; an existing layer stays put unless given) → one undo step: global swatches + one path or live shape per region; a re-build replaces only its own items (deleted regions stay dropped).

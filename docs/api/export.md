@@ -7,6 +7,15 @@
 What an agent reads in `tools/list`:
 
 ```text
+Export the active document (left unchanged). format: pdf | png | jpg | svg | webp; artboards [indices] | "all" (pdf default all, else active); refs (png); path: a file or a folder.
+PDF: preset (the installed PDF/X-4 by default), pages one_file | per_artboard, bleed, output_intent (CMYK profile), marks, impose: "saddle".
+Raster: scale | dpi | width, background; variants [{name, show, hide}]; each / scales for screen assets.
+Returns {files:[{path, artboards, bytes, …}]}.
+```
+
+Its full description, sent by `status {guide: "export"}` (and `tools {name}` in the lean profile):
+
+```text
 Export the active document (left unchanged).
 format: pdf | png | jpg | svg | webp. artboards: [indices] | "all" (default: all for pdf, else active). refs: just these items (png).
 path: a file or a folder (several outputs: <document or stem>-<artboard>.<ext>). variants: [{name, show:[layers], hide}] → one export each (<stem>-<name>).

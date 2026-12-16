@@ -62,7 +62,7 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| T1 | **Tool-list budget**: make `CHANDELIER_TOOLS=lean` the default for new installs, or split each description into a short part (always sent) and a long part (`tools {name}` / `status {guide}`) | 62.3 of 62.5 KB: no room for new options | P0 | M |
+| T1 | ✅ (2026-12-16, owner: short + long) 62.5 → 54.8 KB **Tool-list budget**: make `CHANDELIER_TOOLS=lean` the default for new installs, or split each description into a short part (always sent) and a long part (`tools {name}` / `status {guide}`) | 62.3 of 62.5 KB: no room for new options | P0 | M |
 | T2 | **Scene analysis cache on disk** by image hash | Re-runs of the same reference repeat seconds of work | P2 | S |
 | T3 | Keep reply-size and schema budgets as CI gates (already unit tests); add the per-job budget (O4) | — | P1 | S |
 

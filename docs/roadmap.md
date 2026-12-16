@@ -340,7 +340,7 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 - [x] ✅ S1 `SECURITY.md` with the threat model (panel socket, `run_script`, `codex-bridge`, `~/.chandelier`); private vulnerability reporting on
 - [x] ✅ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
 - [x] ✅ O2 Stable error codes next to every error text (`code` in every error reply; list in [docs/api](api/README.md#errors))
-- [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
+- [x] ✅ T1 Tool-list budget: short and long descriptions (owner, 2026-12-16): 62.5 → 54.8 KB, the full text by `status {guide: "<tool>"}`
 - [x] ✅ R2 Self-hosted Mac runner `chandelier-mac`: `live.yml` (bridge, then panel) on every release tag, the release waits for it
 - [x] ⏭ R6 Windows x64 run: skipped for 0.9.0 (owner, 2026-12-16); the panel is out of experimental without it
 - [ ] ⏳ P1 items: R3 two Illustrator versions live, R4 server/panel compatibility test, O3 opt-in log, O4 per-job
@@ -351,9 +351,8 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 
 ### Constraints
 
-- ❓ **Tool-list budget:** 60.1 of 61 KB (unit test; raised from 60 KB by the owner on 2026-12-01 for `run_script
-  {unsaved_ok}` and `status {guide}`). A new tool option needs a trimmed description elsewhere or an owner decision on
-  the budget; `CHANDELIER_TOOLS=lean` stays the answer for clients that load every
+- **Tool-list budget:** 54.8 of 62.5 KB since T1 (2026-12-16): a tool whose description grows long gets a short one in the
+  list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 
 ## Future 🧊

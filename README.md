@@ -126,8 +126,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   current Node and make it the default (`nvm install 22 && nvm alias default 22`, or `brew install node`), or give the
   full path of a newer `node` as the command, then restart your MCP client.
 - **Smaller tool list:** clients that load every tool schema up front can set `CHANDELIER_TOOLS=lean`: the eight tools
-  a build uses plus a `tools` tool that lists, explains and calls the rest — about 4.9 k tokens per request instead of
-  16.2 k ([benchmarks](docs/research/benchmarks.md#tool-list-size)). A design-from-image run with it scored 10 of 10
+  a build uses plus a `tools` tool that lists, explains and calls the rest — about 4.5 k tokens per request instead of
+  16.3 k ([benchmarks](docs/research/benchmarks.md#tool-list-size)). A design-from-image run with it scored 10 of 10
   with no extra tool calls ([run](docs/research/benchmarks.md#m2-with-the-lean-tool-profile--2026-11-24-arm-c2-1-run-040)).
   A comma-separated list of tool names works too.
 - **Short replies:** every tool result is re-read on each later request, so replies are brief by default. A create
@@ -264,6 +264,9 @@ x64 Illustrator (Illustrator on Windows ARM loads only Adobe's own panels).
      `claude --dangerously-load-development-channels server:chandelier-panel`. Started without that flag, the session
      doesn't receive panel messages (the panel then keeps showing "waiting for the agent").
 3. Write in the panel's **Chat** tab. The **Status** tab shows the connection and lets you pause sharing your selection.
+
+After an external display is unplugged, the panel may show its content twice too large (a CEP quirk on macOS): close
+it and open it again from Window > Extensions > Chandelier.
 
 The panel is unsigned, so the installer allows unsigned panels for your user (Adobe's `PlayerDebugMode`);
 `npx chandelier-mcp install-panel --uninstall` removes the panel. Without `CHANDELIER_TRANSPORT=panel` nothing

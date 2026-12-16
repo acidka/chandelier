@@ -66,7 +66,11 @@ const safe = (s: string) => s.replace(/[\/\\:*?"<>|]+/g, '_').trim() || 'artboar
 
 export const export_tool: ToolDef = {
   name: 'export',
-  description: `Export the active document (left unchanged).
+  description: `Export the active document (left unchanged). format: pdf | png | jpg | svg | webp; artboards [indices] | "all" (pdf default all, else active); refs (png); path: a file or a folder.
+PDF: preset (the installed PDF/X-4 by default), pages one_file | per_artboard, bleed, output_intent (CMYK profile), marks, impose: "saddle".
+Raster: scale | dpi | width, background; variants [{name, show, hide}]; each / scales for screen assets.
+Returns {files:[{path, artboards, bytes, …}]}.`,
+  details: `Export the active document (left unchanged).
 format: pdf | png | jpg | svg | webp. artboards: [indices] | "all" (default: all for pdf, else active). refs: just these items (png).
 path: a file or a folder (several outputs: <document or stem>-<artboard>.<ext>). variants: [{name, show:[layers], hide}] → one export each (<stem>-<name>).
 Screen assets (png, refs): each:true → a file per item by name; scales:[1,2,3] → name@2x.png….

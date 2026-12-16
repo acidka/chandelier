@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ToolDef, Ctx } from './types.js';
-import { text, fail, J, ArgError } from './types.js';
+import { text, fail, J, ArgError, fullDescription } from './types.js';
 import { respond, runStep } from './respond.js';
 
 // Tool profiles (0.3). Every agent request re-reads the tool list; clients that load every schema (no deferred tool
@@ -46,12 +46,12 @@ export function toolsTool(hidden: string[]): ToolDef {
       if (a.name) {
         const t = ctx.tools.get(a.name);
         if (!t || t.name === 'tools') return fail(`unknown tool "${a.name}"`);
-        return text(J({ name: t.name, description: t.description, input_schema: schemaOf(t), batch_step: !!t.step && t.name !== 'batch' }));
+        return text(J({ name: t.name, description: fullDescription(t), input_schema: schemaOf(t), batch_step: !!t.step && t.name !== 'batch' }));
       }
       if (a.query) {
         const q = words(a.query);
         const scored = all.map((t) => {
-          const name = words(t.name.replace(/_/g, ' ')), desc = words(t.description);
+          const name = words(t.name.replace(/_/g, ' ')), desc = words(fullDescription(t));
           return { t, s: q.reduce((n, w) => n + (name.includes(w) ? 5 : 0) + desc.filter((d) => d.startsWith(w)).length, 0) };
         }).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).slice(0, 6);
         return text(J(scored.map(({ t }) => ({ name: t.name, about: about(t) }))));

@@ -7,6 +7,14 @@
 What an agent reads in `tools/list`:
 
 ```text
+Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n wherever a ref is accepted.
+stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; steps_file.
+files: the steps on each file (paths, folders, globs): open → steps → save (copy into out_dir | in_place | none) → export → close; dry_run.
+```
+
+Its full description, sent by `status {guide: "batch"}` (and `tools {name}` in the lean profile):
+
+```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
 stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.

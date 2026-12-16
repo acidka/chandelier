@@ -580,10 +580,17 @@ The tool list (names, descriptions, input schemas) is re-read on every agent req
 
 | Version | Profile | Tools | Schemas | Instructions | ≈ tokens per request |
 |---------|---------|-------|---------|--------------|----------------------|
+| 0.9 (2026-12-16, short descriptions, T1) | `full` (default) | 36 | 54 840 chars | 2 146 chars | 16.3 k |
+| 0.9 (2026-12-16) | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 13 527 chars | 2 287 chars | 4.5 k |
+| 0.8.12 (2026-12-16, before T1) | `full` | 36 | 62 455 chars | 2 064 chars | 18.4 k |
 | 0.4 | `full` (default) | 35 | 54 979 chars | 1 648 chars | 16.2 k |
 | 0.4 | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 15 407 chars | 1 789 chars | 4.9 k |
 | 0.3 | `full` | 34 | 53 587 chars | 1 644 chars | 15.8 k |
 | 0.3 | `lean` | 9 | 15 400 chars | 1 772 chars | 4.9 k |
+
+T1 (0.9.0, owner 2026-12-16): nine tools (`run_script`, `scene`, `preview`, `preflight`, `export`, `swatches`,
+`data_merge`, `path_ops`, `batch`) list a short description; the full one comes from `status {guide: "<tool>"}`, and an
+argument error points there. 62 455 → 54 840 chars (−7.6 KB, ≈ −2.1 k tokens per request).
 
 History of the full list: 61.6 KB before phase 4 slimming, 48.9 KB after it (2026-11-22), 49.9 KB in 0.2.1. Clients
 that defer tool loading (Claude Code, Claude Desktop) pay only for the names of tools they don't load.

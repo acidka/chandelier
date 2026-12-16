@@ -23,7 +23,7 @@ import { Breaker } from './breaker.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
 Conventions: coordinates [x, y, w, h] from the top-left of the active artboard, y down, in points (configure: units mm/in/px, origin, artboard). Colours "cmyk(100,85,30,25)", "gray(60)", "#1e2a44", "swatch:Name", "swatch:Name@50", "gradient:Name@45", "none". Refs (one or a list): uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (an earlier batch step). Uuids change when a document is reopened.
-Load only the tools a job needs (a build: documents, batch or run_script, preview). Fonts match fuzzily; call fonts only when unsure.
+Load only the tools a job needs (a build: documents, batch or run_script, preview). Fonts match fuzzily; call fonts only when unsure. Tool descriptions are short: status {guide: "<tool>"} gives one's full reference.
 To look at an image or PDF file (pixel size, crop and zoom with a coordinate grid, colour samples, page box) use preview {image}, not Python/PIL, Swift or sips: nothing to install.
 Build a document (aim for ~8 Illustrator calls; no status call first):
 1. documents new (size, units — they become the session units, bleed, artboards, artboard_names, title).
@@ -42,6 +42,8 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
   if (refused) return addCode(fail(refused));
   const r = addCode(await callToolInner(tool, args, ctx));
+  // T1: after an argument error, point to the part of the description kept out of tools/list
+  if (r.isError && tool.details && /"code":"E_ARGS"/.test((r.content[0] as { text?: string })?.text ?? '')) r.content.push({ type: 'text', text: `${tool.name}'s full reference: status {guide: "${tool.name}"}` });
   breaker?.record(bk, !r.isError, r.isError ? firstText(r) : '');
   // every positional reply says its units (a session left in pt while the agent thought mm cost a round), and the frame
   // when it isn't the default one

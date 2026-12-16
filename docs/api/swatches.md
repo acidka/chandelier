@@ -7,6 +7,14 @@
 What an agent reads in `tools/list`:
 
 ```text
+Swatches of the active document. kind: global (default for add) | spot | process | gradient.
+action: list · add (name, color; updates an existing one; gradient: type, stops) · update (name → color / stops / new_name) · remove · clean_defaults · import (.ase path) · recolor (refs → nearest of "to" swatches within tolerance, or map; dry_run) · convert (mode cmyk|rgb|gray).
+Use as colours: "swatch:Name", "swatch:Name@50" (tint), "gradient:Name@45".
+```
+
+Its full description, sent by `status {guide: "swatches"}` (and `tools {name}` in the lean profile):
+
+```text
 Swatches of the active document. kind: "global" (default for add: edit once, every use updates) | "spot" | "process" | "gradient".
 action: "list" (kind, group) · "add" (name, color — updates an existing one, so batches re-run; gradient: type linear|radial, stops [{color, at 0-100, opacity, midpoint}]; group) · "update" (name → color / stops / new_name / group) · "remove" (name or names) ·
 "clean_defaults" (drop default process swatches, unused default gradients/patterns, empty groups; keeps None, Registration, global, spot and "keep") ·

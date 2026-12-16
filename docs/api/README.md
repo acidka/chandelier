@@ -228,7 +228,7 @@ response) and the full JSON Schema of the arguments.
 | [`path_ops`](path_ops.md) | Path operations (results replace the inputs and become the selection). op: |
 | [`layers`](layers.md) | Layers of the active document. Names may be "Parent/Child" paths; a bare name is looked up at any depth; "@active" / "@first" name the active / top layer; "Laye |
 | [`artboards`](artboards.md) | Artboards of the active document. Rects are [x, y, w, h] with y = TOP, in session units, measured from the top-left of ARTBOARD 0 (stable: the active artboard c |
-| [`swatches`](swatches.md) | Swatches of the active document. kind: "global" (default for add: edit once, every use updates) \| "spot" \| "process" \| "gradient". |
+| [`swatches`](swatches.md) | Swatches of the active document. kind: global (default for add) \| spot \| process \| gradient. |
 | [`fonts`](fonts.md) | Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); familie |
 | [`styles`](styles.md) | Paragraph, character and graphic styles (kind, default "paragraph"). |
 | [`place`](place.md) | Bring a file or SVG markup into the active document. |
@@ -236,10 +236,10 @@ response) and the full JSON Schema of the arguments.
 | [`menu_command`](menu_command.md) | Escape hatch: run an Illustrator menu command by its internal name (app.executeMenuCommand), e.g. "group", "expandStyle", "Live Pathfinder Add", "OffsetPath v22 |
 | [`history`](history.md) | Undo or redo in the active document. One step = one earlier tool call (a whole batch is one step); a call cannot undo itself. action "undo" (default) \| "redo",  |
 | [`run_script`](run_script.md) | Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones. |
-| [`batch`](batch.md) | Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, p |
-| [`preview`](preview.md) | Render the active document to a PNG image. One of: artboard (default active), refs (framed by pad, default 5%), region ([x,y,w,h] from the artboard's top-left;  |
-| [`export`](export.md) | Export the active document (left unchanged). |
-| [`preflight`](preflight.md) | Print checks of the active document in one pass; hidden items and hidden/non-printing layers are skipped (skipped_non_printing) unless include_non_printing. |
+| [`batch`](batch.md) | Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n whereve |
+| [`preview`](preview.md) | Render the active document to a PNG. One of: artboard (default active), refs (pad), region [x,y,w,h]; max_px (1024); background; save_to. |
+| [`export`](export.md) | Export the active document (left unchanged). format: pdf \| png \| jpg \| svg \| webp; artboards [indices] \| "all" (pdf default all, else active); refs (png); path: |
+| [`preflight`](preflight.md) | Print checks of the active document in one pass (hidden and non-printing items skipped unless include_non_printing). |
 | [`data_merge`](data_merge.md) | Variable data (certificates, badges, labels, cards): fill a template once per data row. |
 | [`effects`](effects.md) | Live effects on items (editable later in Illustrator; lengths in session units, opacity 0-100). add: [{type, …}] in order: |
 | [`scene`](scene.md) | Image → editable vector scene (pixel work here; image px until build). |

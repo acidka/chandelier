@@ -8,6 +8,14 @@ What an agent reads in `tools/list`:
 
 ```text
 Variable data (certificates, badges, labels, cards): fill a template once per data row.
+Template: the items on artboard (0) or refs; "{{field}}" in text is replaced keeping its style; an item NAMED "{{field}}" takes the value (text, linked image, symbol, fill); "{{?field}}" shows only if non-empty.
+Data: data (.csv/.tsv/.json) or rows [{…}]; offset, limit. mode: artboards (default, one per row) | grid (n-up) | files (one export per row). dry_run:true → fields vs columns.
+```
+
+Its full description, sent by `status {guide: "data_merge"}` (and `tools {name}` in the lean profile):
+
+```text
+Variable data (certificates, badges, labels, cards): fill a template once per data row.
 Template: the items on artboard (default 0) or refs. "{{field}}" inside any text is replaced, keeping its style. An item NAMED "{{field}}" takes the whole value: text → contents, linked image → relinked (file path, fit in its box), symbol → symbol name, shape → fill colour; NAMED "{{?field}}" → shown only if the value is non-empty (not 0/false/no).
 Data: data (.csv/.tsv/.json file; relative image paths resolve from its folder) or rows [{field: value}]; offset, limit.
 mode: "artboards" (default: one new artboard per row; columns, spacing) · "grid" (n-up: grid {cols, rows, dx, dy} copies per new artboard, the first where the template sits) · "files" (one export per row: export {format, path with {field}/{n} tokens, …export args}; the document is left unchanged).

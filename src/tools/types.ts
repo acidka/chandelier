@@ -31,6 +31,9 @@ export interface Step {
 export interface ToolDef<S extends ZodRawShape = ZodRawShape> {
   name: string;
   description: string;
+  /** T1: the full description when `description` (sent in tools/list on every request) is the short one; served by
+   *  status {guide: name}, tools {name} in the lean profile, the API reference, and a hint after an argument error. */
+  details?: string;
   shape: S;
   /** Tools that run inside Illustrator: turn validated args into a runtime step. Such tools can be batch steps. */
   step?(args: any, ctx: Ctx): Promise<Step> | Step;
@@ -42,6 +45,9 @@ export interface ToolDef<S extends ZodRawShape = ZodRawShape> {
 
 /** Thrown by step() for bad arguments: becomes a tool error without reaching Illustrator. */
 export class ArgError extends Error {}
+
+/** A tool's whole reference: its full description when the listed one is short. */
+export const fullDescription = (t: Pick<ToolDef, 'description' | 'details'>): string => t.details ?? t.description;
 
 export const J = (v: unknown): string => JSON.stringify(v);
 export const text = (v: unknown): CallToolResult => ({ content: [{ type: 'text', text: typeof v === 'string' ? v : J(v) }] });

@@ -8,6 +8,16 @@ What an agent reads in `tools/list`:
 
 ```text
 Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones.
+"code" = a function BODY (return a value → JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a .jsx with the same body; "args" = arguments[0..]); recipe: a built-in builder (recipe:"list"; "help" = every AIA helper).
+ES3 only: var; no let/const, arrow functions, template strings, Array map/forEach/indexOf, JSON (AIA.json, AIA.parse).
+Refused: reading a style's attributes (crashes Illustrator); a document with unsaved changes this session didn't make (unsaved_ok:true once the user accepts). retries:n re-runs on MRAP.
+Helpers (global AIA; session units from the artboard's top-left, y down; options LAST as an object): layer(name) / fresh(name) (emptied, for re-runs), group, swatch(name, color), pstyle(name, {font,size,color,leading,align}), text(str, {x, y = baseline, font, size, color, align, style, parent}), rect(x,y,w,h, {fill,stroke,sw,name}), ellipse, line(x1,y1,x2,y2), path([[x,y]…], {closed}), font(name), box(item), refs(ref), color(spec), at(k, fn) (artboard k), mm(v), warn(msg). Type sizes and strokes in pt.
+```
+
+Its full description, sent by `status {guide: "run_script"}` (and `tools {name}` in the lean profile):
+
+```text
+Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones.
 Give "code" (a function BODY: use `return` to get a value back as JSON; Illustrator objects come back as {type, uuid, name, box}) or "file" (a UTF-8 .jsx file with the same body; "args" are arguments[0..]). Non-ASCII text is safe in both.
 ExtendScript is ES3: var only, no let/const/arrow functions/template strings, no Array.indexOf/map/forEach, no JSON object (use AIA.json / AIA.parse).
 Reading a style's attributes crashes Illustrator (refused): read text ranges. Refused on a document with unsaved changes that this session did not create, open or save (a crash would lose them): the user saves first, or unsaved_ok:true once they accept the risk.

@@ -52,7 +52,7 @@ describe('server', () => {
   it('keeps the tool list small (every agent request re-reads it)', async () => {
     const tools = (await client.listTools()).tools;
     const json = JSON.stringify(tools);
-    expect(json.length).toBeLessThan(62_500); // 2026-12-09: 62.4 → 61.7 KB (no-op keywords dropped); 2026-12-05: limit 61 → 62.5 KB (owner) for the print checks (ink, plates, reversed, safe, tints); 2026-12-01: limit 60 → 61 KB (owner) for run_script unsaved_ok + status guide; bugs #16-#26 (2026-11-27): 59.8 KB; 0.6 merge: scene (3.2 KB) + brief replies (D16) = 59.5 KB; 2026-11-22: 48.9 KB after slimming from 61.6 KB; 0.3: 53.6 KB; 0.4: 55.0 KB; 0.5.2: 54.1 KB after trimming 5 descriptions (lean profile: 15.4 KB, its own test); reply brief + fields: 55.8 → 56.1 KB; brief by default: 56.3 KB
+    expect(json.length).toBeLessThan(62_500); // 2026-12-16 T1: 62.5 → 54.8 KB (short descriptions for 9 tools, the full text by status {guide}); 2026-12-09: 62.4 → 61.7 KB (no-op keywords dropped); 2026-12-05: limit 61 → 62.5 KB (owner) for the print checks (ink, plates, reversed, safe, tints); 2026-12-01: limit 60 → 61 KB (owner) for run_script unsaved_ok + status guide; bugs #16-#26 (2026-11-27): 59.8 KB; 0.6 merge: scene (3.2 KB) + brief replies (D16) = 59.5 KB; 2026-11-22: 48.9 KB after slimming from 61.6 KB; 0.3: 53.6 KB; 0.4: 55.0 KB; 0.5.2: 54.1 KB after trimming 5 descriptions (lean profile: 15.4 KB, its own test); reply brief + fields: 55.8 → 56.1 KB; brief by default: 56.3 KB
     expect(json).not.toContain('"$schema"');
     expect(json).not.toContain('9007199254740991');
     expect(json).not.toContain('"propertyNames":{"type":"string"}');
@@ -152,6 +152,17 @@ describe('server', () => {
     expect((await call('batch', { steps: [{ tool: 'nope' }] })).texts[0]).toMatch(/unknown tool/);
     expect((await call('batch', { steps: [{ tool: 'documents', args: { action: 'fly' } }] })).texts[0]).toMatch(/step 0 \(documents\): action/);
     expect((await call('batch', { steps: [{ tool: 'run_script', args: {} }] })).texts[0]).toMatch(/give code, file or recipe/);
+  });
+
+  it('T1: short descriptions in the list, the full one by status {guide: <tool>}, pointed to after an argument error', async () => {
+    const listed = (await client.listTools()).tools.find((t) => t.name === 'preflight')!.description!;
+    const full = (await call('status', { guide: 'preflight' })).texts[0];
+    expect(full.length).toBeGreaterThan(listed.length + 500);
+    expect(full).toMatch(/^preflight: Print checks/);
+    expect(full).toMatch(/registration_color/); // only in the full text
+    const bad = await call('preflight', { colour: 1 });
+    expect(bad.texts).toContain(`preflight's full reference: status {guide: "preflight"}`);
+    expect((await call('status', { guide: 'nope' })).texts[0]).toMatch(/or a tool's name/);
   });
 
   it('documents: export/close only with save, never as a batch step', async () => {
