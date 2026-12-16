@@ -32,8 +32,8 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| R1 | **Green CI as a release gate.** Find why the macOS job is cancelled (the `cancel-in-progress` concurrency group explains a newer push, not the 2026-12-15 13:40 cancel); make `ci` on the release commit a required check in `release.yml` | A red CI that everyone ignores hides real failures | P0 | S |
-| R2 | **Self-hosted live runner.** A Mac with Illustrator runs `npm run test:live` (OS bridge and panel) on each release tag; the release waits for it | Today "tested live" means "someone remembered" | P0 | M |
+| R1 | ✅ **Green CI as a release gate** (2026-12-16). Cause: GitHub's arm64 macOS pool never assigned the job ("not acquired by Runner … capacity constraints", every cancel since 2026-12-03); macOS `ci` now runs on the self-hosted Mac for pushes, and `release.yml` publishes only after `ci` passed on the tagged commit ([ci.md](ci.md)) | A red CI that everyone ignores hides real failures | P0 | S |
+| R2 | ✅ **Self-hosted live runner** (2026-12-16): the owner's Mac (`chandelier-mac`) runs `npm run test:live` (OS bridge, then the panel when open) on each release tag and the release waits for it; never for pull requests ([ci.md](ci.md)) | Today "tested live" means "someone remembered" | P0 | M |
 | R3 | **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
 | R4 | **Server/panel compatibility test**: old server + new panel and the reverse at `protocol: 1`, in CI with the fake panel | Staged upgrades (issue #5) rely on it; today only a user report covers it | P1 | S |
 | R5 | **Long-session watchdog**: opt-in save-and-`status {restart}` at a pause once the session passes the C30/C35 thresholds | Long sessions crash Illustrator and lose work; today we only warn | P2 | M |

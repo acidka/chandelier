@@ -337,14 +337,14 @@ is refused without `release_clip`; `acorn` is a runtime dependency; the retry br
 From pet project to production tool, released as **0.9.0** (owner): the plan with reasons, priorities and sizes is
 [production-plan.md](production-plan.md); tick items in both places. P0 items are the 0.9.0 scope:
 
-- [ ] ⏳ R1 Green CI as a release gate (why the macOS job is cancelled; `ci` required before `release.yml` publishes)
+- [x] ✅ R1 Green CI as a release gate: the cancels were GitHub's macOS capacity; macOS `ci` on the self-hosted Mac, `release.yml` waits for `ci` ([ci.md](ci.md))
 - [ ] ⏳ D4 Breaking-change marker in CHANGELOG release rows until 1.0 (first one: call ids are strings since 0.8.11)
 - [ ] ⏳ D1 `CONTRIBUTING.md`, issue templates (bug report asks for `doctor` output), PR template with the docs checklist
 - [ ] ⏳ S1 `SECURITY.md` and a short threat model (panel socket, `run_script`, `codex-bridge`, `~/.chandelier`)
 - [ ] ⏳ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
 - [ ] ⏳ O2 Stable error codes next to every error text
 - [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
-- [ ] ⏳ R2 Self-hosted Mac runner: `test:live` (bridge and panel) on every release tag
+- [x] ✅ R2 Self-hosted Mac runner `chandelier-mac`: `live.yml` (bridge, then panel) on every release tag, the release waits for it
 - [ ] ⏳ R6 Windows x64 run (the existing item under Platforms and panel), then the panel out of experimental
 - [ ] ⏳ P1 items: R3 two Illustrator versions live, R4 server/panel compatibility test, O3 opt-in log, O4 per-job
   token budget, S2 socket hardening, S3 Dependabot, F1 write lock, F2 batch dry run, F3 headless CLI, P2 first-run

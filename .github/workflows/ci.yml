@@ -1,8 +1,10 @@
 name: ci
 # One run per commit: main only ever fast-forwards to a develop commit that already passed, and a release tag is
-# tested by release.yml. Running the same commit on develop + main + tag queued three macOS jobs at once; GitHub's
-# arm64 macOS capacity then left one unassigned and cancelled it after 15 min ("not acquired by Runner"), which
-# made CI look red (2026-12-03 investigation).
+# tested by release.yml. release.yml waits for this workflow to pass on the release commit (R1).
+# macOS: pushes run on the owner's self-hosted Mac (label `chandelier`, docs/ci.md): GitHub's arm64 macOS pool left
+# jobs unassigned and cancelled them after 15 min ("not acquired by Runner … capacity constraints", 2026-12-03,
+# 2026-12-12, 2026-12-15), which kept CI red without a failing test. Pull requests (forks included) stay on
+# GitHub's machines: code from a fork never runs on the self-hosted Mac.
 on:
   push:
     branches-ignore: [main]
@@ -18,8 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        os: [macos, windows]
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os == 'windows' && fromJSON('["windows-latest"]') || (github.event_name == 'pull_request' && fromJSON('["macos-latest"]') || fromJSON('["self-hosted","macOS","chandelier"]')) }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
