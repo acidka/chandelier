@@ -50,6 +50,7 @@ node scripts/api-docs.mjs         # API reference docs/api/*.md from the tool sc
 node scripts/api-examples.mjs     # re-capture docs/api/examples.json from Illustrator (own scratch document; PANEL=0 without the panel)
 node scripts/schema-size.mjs      # size of the tool list agents re-read on every request (budget: unit test)
 node scripts/reply-size.mjs       # reply sizes, configure reply "full" vs "brief" (after npm run build; exit 1 if a brief shape drifts)
+node dist/index.js doctor          # report for bug reports: Node, Illustrator (never launched), panel, PlayerDebugMode, protocol, settings
 node dist/index.js install-skill --dir <p>  # copy the Illustrator skill into an agent's skills folder (Codex by default; --uninstall)
 node scripts/cep/install.mjs --link  # dev-install the Chandelier panel (CEP) into Illustrator; --debug (DevTools :8098), --uninstall (docs/panel-plan.md)
 CHANDELIER_TRANSPORT=panel npm run test:live  # the live suite through the panel (open Window > Extensions > Chandelier first)

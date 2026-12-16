@@ -114,7 +114,7 @@ as `io.github.acidka/chandelier`, for clients that install servers from it.
 Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 
 <details>
-<summary><b>Setup notes</b>: permissions, Node version, smaller tool list, debug log, from source</summary>
+<summary><b>Setup notes</b>: permissions, Node version, smaller tool list, debug log, doctor, from source</summary>
 
 - **macOS:** on the first call macOS asks whether your terminal (or app) may control Illustrator. Allow it, or later in
   **System Settings → Privacy & Security → Automation**.
@@ -138,6 +138,9 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   `CHANDELIER_APP="/Applications/Adobe Illustrator 2025/Adobe Illustrator.app"`; Windows: its `Illustrator.exe`.
 - **Debug log:** `CHANDELIER_LOG=debug` writes one JSON line per tool call (tool, action, time, result, reply size) to stderr;
   `CHANDELIER_LOG_FILE=/path/to/file` appends them to a file.
+- **Something not working?** `npx -y chandelier-mcp doctor` checks Node, Illustrator (running, version; never
+  launched), the panel (installed, version, `PlayerDebugMode`, open, protocol) and your `CHANDELIER_*` settings, and
+  prints a report to paste into a [bug report](https://github.com/acidka/chandelier/issues/new?template=bug.yml).
 - **From source:**
 
   ```sh
@@ -322,7 +325,8 @@ CHANDELIER_TRANSPORT=panel npm run test:live       # the live suites through the
 claude plugin validate plugin   # the Claude Code plugin (plugin/) and its marketplace (.claude-plugin/)
 ```
 
-Rules for contributors and coding agents: [AGENTS.md](AGENTS.md).
+How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md); every rule, for people and coding agents: [AGENTS.md](AGENTS.md).
+Security: [SECURITY.md](SECURITY.md). CI and the release gates: [docs/ci.md](docs/ci.md).
 
 ## Contributors
 

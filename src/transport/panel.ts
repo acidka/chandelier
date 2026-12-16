@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { Transport, type BridgeReply, type TransportOptions } from './transport.js';
 import { ascii } from './ascii.js';
 
+/** The panel protocol this server speaks (the panel sends its own in hello; src/cep/panel-core.js PROTOCOL). */
+export const PANEL_PROTOCOL = 1;
 export const panelFile = (home = homedir()) => join(home, '.chandelier', 'panel.json');
 
 export interface PanelEvent { seq: number; t: number; type: string; [k: string]: unknown }

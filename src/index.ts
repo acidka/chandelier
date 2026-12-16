@@ -10,7 +10,11 @@ const supported = maj > MIN[0] || (maj === MIN[0] && min >= MIN[1]);
 if (process.argv[2] === 'install-panel') process.exitCode = (await import('./install-panel.js')).installPanel({ args: process.argv.slice(3) });
 // `npx chandelier-mcp install-skill [--codex|--claude|--dir <p>]`: copy the Illustrator skill into an agent's skills folder
 else if (process.argv[2] === 'install-skill') process.exitCode = (await import('./install-skill.js')).installSkill({ args: process.argv.slice(3) });
-else if (process.argv[2] === 'codex-bridge') {
+// `npx chandelier-mcp doctor`: a report of Node, Illustrator, the panel and versions for bug reports
+else if (process.argv[2] === 'doctor') {
+  if (supported) process.exitCode = (await import('./doctor.js')).runDoctor();
+  else { console.log(`FAIL Node ${process.versions.node}: Chandelier needs ${MIN.join('.')} or newer`); process.exitCode = 1; }
+} else if (process.argv[2] === 'codex-bridge') {
   if (supported) process.exitCode = (await import('./codex-bridge.js')).runCodexBridge(process.argv.slice(3));
   else {
     console.error(`The Codex bridge requires Node ${MIN.join('.')} or newer.`);

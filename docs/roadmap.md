@@ -341,7 +341,7 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 - [x] ✅ D4 Breaking-change marker in CHANGELOG release rows until 1.0 (rule in the CHANGELOG header; 0.8.11 and 0.8.12 marked)
 - [x] ✅ D1 `CONTRIBUTING.md`, issue templates (bug report asks for `doctor` output), PR template with the docs checklist
 - [x] ✅ S1 `SECURITY.md` with the threat model (panel socket, `run_script`, `codex-bridge`, `~/.chandelier`); private vulnerability reporting on
-- [ ] ⏳ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
+- [x] ✅ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
 - [ ] ⏳ O2 Stable error codes next to every error text
 - [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
 - [x] ✅ R2 Self-hosted Mac runner `chandelier-mac`: `live.yml` (bridge, then panel) on every release tag, the release waits for it
