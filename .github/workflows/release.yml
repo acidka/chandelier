@@ -77,7 +77,7 @@ jobs:
         with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
       - run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
       # dist/ and the .mcpb from the Mac job; no npm ci here (os: darwin, win32), nothing to install for publishing
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: release-files, path: . }
       - run: test -f dist/index.js && ls build/*.mcpb
       # trusted publishing needs npm >= 11.5
