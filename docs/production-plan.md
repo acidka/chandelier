@@ -44,7 +44,7 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | O1 | ✅ (2026-12-16, `src/doctor.ts`) **`chandelier-mcp doctor`**: Node, Illustrator running and version, panel installed / linked / its version, `PlayerDebugMode` per CSXS, `panel.json` pid alive and `started`, starter present, server↔panel protocol, recorded `bridge-launch.json` entry exists. Prints a report to paste into an issue | Issue #5's user built this themselves; every bug report needs it | P0 | S |
-| O2 | **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY_UNKNOWN`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
+| O2 | ✅ (2026-12-16, `src/errors.ts`; 24 codes) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY_UNKNOWN`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
 | O3 | **Opt-in local log**: `CHANDELIER_LOG=<file>` (JSON lines: time, tool, call id, ms, outcome, error code, transport; never arguments or document text) | Lets a user send facts instead of memories | P1 | S |
 | O4 | **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
 

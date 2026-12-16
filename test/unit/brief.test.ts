@@ -73,9 +73,10 @@ describe('reply "full"', () => {
 
   it('unknown fields fail before Illustrator runs anything', async () => {
     const n = sent.length;
-    expect((await call('get_items', { refs: '7', fields: ['colour'] })).text).toMatch(/get_items: unknown field "colour"/);
-    expect((await call('document_info', { fields: ['inks'] })).text).toMatch(/document_info: unknown field "inks"/);
-    expect((await call('batch', { steps: [{ tool: 'document_info', args: { fields: ['inks'] } }] })).text).toMatch(/unknown field "inks"/);
+    const err = async (tool: string, args: object) => JSON.parse((await call(tool, args)).text);
+    expect(await err('get_items', { refs: '7', fields: ['colour'] })).toMatchObject({ error: expect.stringMatching(/get_items: unknown field "colour"/), code: 'E_ARGS' });
+    expect((await err('document_info', { fields: ['inks'] })).error).toMatch(/document_info: unknown field "inks"/);
+    expect((await err('batch', { steps: [{ tool: 'document_info', args: { fields: ['inks'] } }] })).error).toMatch(/unknown field "inks"/);
     expect(sent.length).toBe(n);
   });
 

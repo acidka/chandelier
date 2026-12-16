@@ -35,9 +35,10 @@ describe('server', () => {
   it('refuses unknown arguments with a hint instead of dropping them (token use: guessed names cost a round)', async () => {
     const r = await call('transform_items', { refs: 'x', move: [10, 0] });
     expect(r.isError).toBe(true);
-    expect(r.texts[0]).toMatch(/unknown argument "move" \(did you mean dx, dy\?\)/);
+    expect(JSON.parse(r.texts[0])).toMatchObject({ code: 'E_ARGS' });
+    expect(JSON.parse(r.texts[0]).error).toMatch(/unknown argument "move" \(did you mean dx, dy\?\)/);
     const t = await call('create_text', { text: 'a', x: 0, y: 0, fontsize: 9 });
-    expect(t.texts[0]).toMatch(/"fontsize" \(did you mean size\?\)/);
+    expect(JSON.parse(t.texts[0]).error).toMatch(/"fontsize" \(did you mean size\?\)/);
     // the tool list carries no additionalProperties (passthrough is server-side only)
     const tl = (await client.listTools()).tools.find((x) => x.name === 'transform_items')!;
     expect((tl.inputSchema as any).additionalProperties).toBeUndefined();
@@ -154,7 +155,7 @@ describe('server', () => {
   });
 
   it('documents: export/close only with save, never as a batch step', async () => {
-    expect((await call('documents', { action: 'list', close: true })).texts[0]).toMatch(/export and close go with action "save"/);
+    expect(JSON.parse((await call('documents', { action: 'list', close: true })).texts[0])).toMatchObject({ error: expect.stringMatching(/export and close go with action "save"/), code: 'E_ARGS' });
     expect((await call('batch', { steps: [{ tool: 'documents', args: { action: 'save', close: true } }] })).texts[0]).toMatch(/not as a batch step/);
   });
 

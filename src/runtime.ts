@@ -10,6 +10,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { RUNTIME_DIR } from './paths.js';
 import { scriptPaths } from './platform.js';
 import { isTimeout } from './transport/errors.js';
+import { codeOfErrno } from './errors.js';
 import type { Transport } from './transport/transport.js';
 import { defaultSettings, type Settings } from './settings.js';
 
@@ -35,6 +36,8 @@ export interface Envelope<T = any> {
   warnings?: string[];
   /** this Illustrator's scripting session: minutes since the runtime first loaded into it, calls since */
   session?: { min: number; calls: number };
+  /** stable error code (src/errors.ts); set here for bridge errors from their errno, else from the text */
+  code?: string;
   /** true when the failure happened before reaching the runtime (bridge / Apple event level) */
   bridge?: boolean;
   /** after script and batch: the active document's file (null if never saved) and whether it has unsaved changes */
@@ -99,7 +102,7 @@ export class Runtime {
     for (let attempt = 0; attempt < 2; attempt++) {
       const m = await this.T.js(src, timeout ?? defTimeout);
       if (!m.ok) {
-        const env: Envelope<T> = { ok: false, error: m.error ?? 'unknown bridge error', bridge: true };
+        const env: Envelope<T> = { ok: false, error: m.error ?? 'unknown bridge error', bridge: true, ...(m.errno != null ? { code: codeOfErrno(m.errno) } : {}) };
         if (isTimeout(m.errno) && cmd !== 'ping') env.error += ' ' + await this.afterTimeout(call, cmd);
         return env;
       }

@@ -342,7 +342,7 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 - [x] ✅ D1 `CONTRIBUTING.md`, issue templates (bug report asks for `doctor` output), PR template with the docs checklist
 - [x] ✅ S1 `SECURITY.md` with the threat model (panel socket, `run_script`, `codex-bridge`, `~/.chandelier`); private vulnerability reporting on
 - [x] ✅ O1 `chandelier-mcp doctor`: one report of Node, Illustrator, panel, `PlayerDebugMode`, versions, protocol
-- [ ] ⏳ O2 Stable error codes next to every error text
+- [x] ✅ O2 Stable error codes next to every error text (`code` in every error reply; list in [docs/api](api/README.md#errors))
 - [ ] ⏳ T1 Tool-list budget: lean profile by default, or short and long descriptions
 - [x] ✅ R2 Self-hosted Mac runner `chandelier-mac`: `live.yml` (bridge, then panel) on every release tag, the release waits for it
 - [ ] ⏳ R6 Windows x64 run (the existing item under Platforms and panel), then the panel out of experimental

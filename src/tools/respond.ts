@@ -69,6 +69,7 @@ export function clip(s: string, budget = BUDGET): string {
 
 export function errorText(env: Envelope): string {
   const o: Record<string, unknown> = { error: env.error };
+  if (env.code) o.code = env.code;
   if (env.line) o.line = env.line;
   if (env.where) o.where = env.where;
   if (env.doc !== undefined) o.doc = env.doc;

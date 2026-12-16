@@ -9,7 +9,7 @@ import { PanelTransport } from './transport/panel.js';
 import { events } from './tools/events.js';
 import { Runtime } from './runtime.js';
 import { TOOLS } from './tools/index.js';
-import { fail, ArgError, type Ctx, type ToolDef } from './tools/types.js';
+import { fail, ArgError, J, type Ctx, type ToolDef } from './tools/types.js';
 import { respond, runStep } from './tools/respond.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { VERSION } from './version.js';
@@ -18,6 +18,7 @@ import { defaultSettings } from './settings.js';
 import { profile, toolsTool } from './tools/tools_meta.js';
 import { guideNames, guideText, guideSummary } from './skill.js';
 import { staleSkills } from './install-skill.js';
+import { withCode, argCode } from './errors.js';
 import { Breaker } from './breaker.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
@@ -39,8 +40,8 @@ const breaker = Breaker.fromEnv();
 export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<CallToolResult> {
   const t = performance.now();
   const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
-  if (refused) return fail(refused);
-  const r = await callToolInner(tool, args, ctx);
+  if (refused) return addCode(fail(refused));
+  const r = addCode(await callToolInner(tool, args, ctx));
   breaker?.record(bk, !r.isError, r.isError ? firstText(r) : '');
   // every positional reply says its units (a session left in pt while the agent thought mm cost a round), and the frame
   // when it isn't the default one
@@ -54,6 +55,15 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
     const chars = r.content.reduce((n, c) => n + (c.type === 'text' ? c.text.length : 0), 0), images = r.content.filter((c) => c.type === 'image').length;
     log({ tool: tool.name, ...(typeof args?.action === 'string' ? { action: args.action } : {}), ms: Math.round((performance.now() - t) * 10) / 10, ok: !r.isError, chars, ...(images ? { images } : {}), reply: ctx.settings.reply, error: r.isError ? firstText(r).slice(0, 300) : undefined });
   }
+  return r;
+}
+
+/** O2: an error reply's first text gets its stable `code` (src/errors.ts). */
+export function addCode(r: CallToolResult): CallToolResult {
+  if (!r.isError) return r;
+  const first = r.content?.find((c) => c.type === 'text') as { text: string } | undefined;
+  if (first) first.text = withCode(first.text);
+  else r.content = [{ type: 'text', text: withCode('error') }, ...(r.content ?? [])];
   return r;
 }
 
@@ -164,7 +174,8 @@ async function callToolInner(tool: ToolDef, args: any, ctx: Ctx): Promise<CallTo
     if (!tool.step) return fail(`tool ${tool.name} has no implementation`);
     return respond(await runStep(tool, args, ctx));
   } catch (e) {
-    return fail(e instanceof ArgError ? e.message : String((e as Error)?.message ?? e));
+    if (e instanceof ArgError) return fail(e.message.startsWith('{') ? e.message : J({ error: e.message, code: argCode(e.message) }));
+    return fail(String((e as Error)?.message ?? e));
   }
 }
 
@@ -178,6 +189,17 @@ function log(entry: Record<string, unknown>): void {
     if (process.env.CHANDELIER_LOG_FILE) appendFileSync(process.env.CHANDELIER_LOG_FILE, line);
     else process.stderr.write(line);
   } catch { /* logging never breaks a call */ }
+}
+
+/** O2: errors the SDK makes itself (argument validation, unknown tool) get a `code` too. */
+function codeSdkErrors(server: McpServer): void {
+  const handlers = (server.server as unknown as { _requestHandlers?: Map<string, (req: unknown, extra: unknown) => Promise<any>> })._requestHandlers;
+  const original = handlers?.get('tools/call');
+  if (!handlers || !original) return;
+  handlers.set('tools/call', async (req, extra) => {
+    const res = await original(req, extra);
+    return res?.isError ? addCode(res) : res;
+  });
 }
 
 /**
@@ -320,5 +342,6 @@ export function createServer(opts: { transport?: Transport; tmp?: string; tools?
   registerPrompts(server);
   registerSkill(server);
   slimToolList(server);
+  codeSdkErrors(server);
   return { server, ctx };
 }

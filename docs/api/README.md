@@ -73,18 +73,49 @@ A tool call returns `content`, a list of items:
 
 ### Errors
 
-A failed call is a normal result with `isError: true`. Its text is usually JSON:
+A failed call is a normal result with `isError: true`. Its text is JSON (since 0.9.0 always, with a `code`):
 
 ```json
-{"error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.", "doc": "API examples"}
+{"error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.", "code": "E_REF_NOT_FOUND", "doc": "API examples"}
 ```
 
 | Key | When |
 |-----|------|
 | `error` | always: what went wrong and, where possible, what to do |
+| `code` | always (0.9.0): a stable error code, below. Branch on it, not on the wording |
 | `line`, `where` | an ExtendScript error: the line in your `run_script` code (or in the runtime module) |
 | `doc` | the document the call ran against |
 | `warnings` | anything noticed before the failure |
+
+**Error codes.** The wording of `error` may change in any release; a code is renamed or removed only in a release
+marked breaking. A failed `batch` carries the code of the step that failed. Errors the MCP SDK makes itself (argument
+validation) get one too.
+
+| Code | Meaning |
+|------|---------|
+| `E_ARGS` | Arguments missing, unknown, out of range or not allowed together: fix the call |
+| `E_NOT_FOUND` | A file, image, data file, preset, recipe or guide named in the call does not exist |
+| `E_REF_NOT_FOUND` | Refs matched no item, or an artboard / layer / style / swatch named in the call does not exist |
+| `E_NO_DOCUMENT` | No document is open (or the one asked for is not) |
+| `E_FONT` | A font is not installed |
+| `E_EXPECT_DOC` | batch {expect_doc}: the active document is not the expected one; nothing ran |
+| `E_UNSAVED_GUARD` | Refused: the document has unsaved changes this session did not make (unsaved_ok after the user agrees), or a save/close/restart would lose them |
+| `E_STYLE_READ` | Refused: the code reads a style's attributes, which crashes Illustrator |
+| `E_ES3` | Refused: the code is not ES3, Illustrator's script language; nothing ran |
+| `E_SCRIPT` | The run_script code threw an error in Illustrator (`line` says where) |
+| `E_RETRY_LIMIT` | Refused: the same call failed several times in a row (CHANDELIER_RETRY_LIMIT) |
+| `E_KEY` | A keyed call is still running or its outcome is unknown: check status {call}, retry with a new key |
+| `E_CALL_UNKNOWN` | status {call}: no such call id |
+| `E_MRAP` | Illustrator's transient internal error (MRAP): retry once; if it repeats, save and status {restart} |
+| `E_NOT_RUNNING` | Illustrator is not running: start it, or status {launch: true} |
+| `E_CRASHED` | Illustrator quit or crashed during the call |
+| `E_TIMEOUT` | No answer before the timeout: the call may still finish; check status {call} before repeating a write |
+| `E_BUSY` | Illustrator stayed busy or refused the call (often a modal dialog is open) |
+| `E_PERMISSION` | The OS blocked the call (macOS Automation permission; Windows elevation mismatch) |
+| `E_PANEL` | The Chandelier panel is not connected, closed or disconnected (CHANDELIER_TRANSPORT=panel) |
+| `E_BRIDGE` | Another failure between the server and Illustrator |
+| `E_ILLUSTRATOR` | Illustrator could not do what was asked (any other error from inside Illustrator) |
+| `E_INTERNAL` | Any other error in the server |
 
 **`run_script` code is checked as ES3** before it is sent: a syntax error (`let`, arrow functions, template strings…)
 comes back at once as `{"error": "not run: the code is not ES3 …", "line": 2, "column": 5}`; a comment `// es3:off`
@@ -95,16 +126,16 @@ refused without running (`not run: this exact … call failed …`) until someth
 or time. `CHANDELIER_RETRY_LIMIT=0` turns this off for clients that retry by their own rules.
 
 Arguments are checked before Illustrator is touched. A wrong type or a value outside an enum or range comes back as an
-`isError` result with plain text from the MCP SDK, naming the parameter and the allowed values:
+`isError` result from the MCP SDK, naming the parameter and the allowed values (code `E_ARGS`):
 
-```text
-MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of "rect"|"rounded_rect"|"ellipse"|"polygon"|"star"|"line" at shape
+```json
+{"error": "MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of \"rect\"|\"rounded_rect\"|\"ellipse\"|\"polygon\"|\"star\"|\"line\" at shape", "code": "E_ARGS"}
 ```
 
 An **unknown key** is refused too, rather than ignored, so a guessed name doesn't silently do nothing:
 
-```text
-unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.
+```json
+{"error": "unknown argument \"move\" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.", "code": "E_ARGS"}
 ```
 
 **Timeouts.** A call that runs past the `timeout` (`configure`, default 300 s) is reported as timed out. Illustrator
