@@ -9,7 +9,8 @@ What an agent reads in `tools/list`:
 ```text
 Change text frames (refs: text frames or groups containing them). In order:
 contents (replace all text) → replace {find, with, all (default true), ignore_case} (without refs: in EVERY text frame of the document; keeps the styling of the replaced text) → paragraph props / character props for the whole frame → ranges:[{start, end | match, nth, …props}] to style parts.
-Props as in create_text. Returns {count, items, edits, overset?}.
+max_width (session units): point text wider than it shrinks, horizontal scale first (to 80 %), then size.
+Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.
 ```
 
 ## Parameters
@@ -20,6 +21,7 @@ Props as in create_text. Returns {count, items, edits, overset?}.
 | `contents` | string |  | Replace the whole text. |
 | `replace` | {find, with, all, ignore_case} |  | Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document. |
 | `ranges` | object[] |  | Style parts: [{start, end \| match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based). |
+| `max_width` | number ≥ 0 |  | Point text wider than this (session units) shrinks to fit: each run's horizontal scale first, down to 80 % of what it was, then its size. The reply lists fitted [{uuid, hscale, size (percent of before), width}]; a warning below 70 % of the size. |
 | `font` | string |  | Font: a fuzzy name ("Arial Bold") or a PostScript name ("Arial-BoldMT"). |
 | `size` | number ≥ 0 |  | Type size in pt. |
 | `fill` | string |  | Text colour. |
@@ -165,6 +167,10 @@ Response:
         },
         "additionalProperties": {}
       }
+    },
+    "max_width": {
+      "type": "number",
+      "exclusiveMinimum": 0
     },
     "font": {
       "description": "fuzzy: \"Arial Bold\" or a PostScript name",

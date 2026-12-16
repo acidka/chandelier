@@ -163,6 +163,24 @@
   var PARA_KEYS = ['paragraph_style', 'align', 'space_before', 'space_after', 'first_indent', 'left_indent', 'right_indent', 'hyphenation'];
   function anyKey(s, keys) { for (var i = 0; i < keys.length; i++) if (s[keys[i]] !== undefined) return true; return false; }
 
+  function widthOf(tf) { var b = A.vb(tf); return b[2] - b[0]; }
+  function scaleRuns(tf, key, k) {
+    var rs = tf.textRanges;
+    for (var r = 0; r < rs.length; r++) { var ca = rs[r].characterAttributes; ca[key] = ca[key] * k; }
+  }
+  // returns {uuid, hscale, size} (factors applied) when the frame had to shrink, else null
+  function fitWidth(tf, target) {
+    var w = widthOf(tf);
+    if (!(w > target) || target <= 0) return null;
+    var kh = Math.max(0.8, target / w);
+    A.retry(function () { scaleRuns(tf, 'horizontalScale', kh); });
+    var ks = 1, w2 = widthOf(tf);
+    if (w2 > target + 0.01) { ks = target / w2; A.retry(function () { scaleRuns(tf, 'size', ks); }); }
+    var out = { uuid: tf.uuid, hscale: Math.round(kh * 1000) / 10, size: Math.round(ks * 1000) / 10, width: A.toU(widthOf(tf)) };
+    if (ks < 0.7) A.warn('Text ' + tf.uuid + ' shrank to ' + out.size + ' % of its size to fit max_width: shorten it instead?');
+    return out;
+  }
+
   A.cmd.edit_text = function (a) {
     var frames = [], i, j, k, total = 0;
     if (a.refs !== undefined) {
@@ -174,7 +192,7 @@
     } else if (a.replace) A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); });
     else throw new Error('Give refs (text frames or groups), or replace:{find, with} to work on every text frame.');
     if (!frames.length) throw new Error('No text frames in ' + A.json(a.refs) + '.');
-    var changed = [], widths = {};
+    var changed = [], widths = {}, fitted = [];
     for (i = 0; i < frames.length; i++) {
       var tf = frames[i], n = 0;
       try { if (tf.kind === TextType.POINTTEXT) { var vb0 = A.vb(tf); widths[tf.uuid] = vb0[2] - vb0[0]; } } catch (e) {}
@@ -208,10 +226,16 @@
           }
         }
       }
+      // B8 (issue #5): point text wider than max_width shrinks: horizontal scale first (to 80 % of each run's), then size
+      if (a.max_width !== undefined && tf.kind === TextType.POINTTEXT) {
+        var fitR = fitWidth(tf, A.u(a.max_width));
+        if (fitR) { fitted.push(fitR); n++; }
+      }
       if (n) { total += n; changed.push(tf); }
     }
     var res = A.outList(changed);
     res.edits = total;
+    if (fitted.length) res.fitted = fitted;
     var over = [];
     for (i = 0; i < changed.length; i++) if (A.overset(changed[i])) over.push(changed[i].uuid);
     if (over.length) { res.overset = over; A.warn(over.length + ' text frame(s) now overset: ' + over.join(', ')); }

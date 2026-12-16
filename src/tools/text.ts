@@ -84,12 +84,14 @@ export const edit_text: ToolDef = {
   name: 'edit_text',
   description: `Change text frames (refs: text frames or groups containing them). In order:
 contents (replace all text) → replace {find, with, all (default true), ignore_case} (without refs: in EVERY text frame of the document; keeps the styling of the replaced text) → paragraph props / character props for the whole frame → ranges:[{start, end | match, nth, …props}] to style parts.
-Props as in create_text. Returns {count, items, edits, overset?}.`,
+max_width (session units): point text wider than it shrinks, horizontal scale first (to 80 %), then size.
+Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.`,
   shape: {
     refs: refSchema.optional(),
     contents: z.string().optional(),
     replace: z.object({ find: z.string().min(1), with: z.string().optional(), all: z.boolean().optional(), ignore_case: z.boolean().optional() }).optional(),
     ranges: z.array(rangeShape).optional().describe('[{start, end (exclusive; negative = from the end) | match, nth (0-based), ignore_case, ...character/paragraph props}]'),
+    max_width: z.number().positive().optional(),
     ...charShape, ...paraShape,
   },
   step: (a) => ({ cmd: 'edit_text', args: a }),

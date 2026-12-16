@@ -198,7 +198,8 @@
     "ranges": "Style parts: [{start, end | match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based).",
     "fill": "Text colour.",
     "stroke": "Text stroke colour.",
-    "stroke_width": "Text stroke width, pt."
+    "stroke_width": "Text stroke width, pt.",
+    "max_width": "Point text wider than this (session units) shrinks to fit: each run's horizontal scale first, down to 80 % of what it was, then its size. The reply lists fitted [{uuid, hscale, size (percent of before), width}]; a warning below 70 % of the size."
   },
   "modify_items": {
     "x": "New left edge.",
