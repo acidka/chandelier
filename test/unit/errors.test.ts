@@ -2,7 +2,7 @@
 // in docs/api/README.md.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ERROR_CODES, classify, codeOfErrno, withCode, argCode } from '../../src/errors.js';
+import { ERROR_CODES, classify, codeOfErrno, withCode, argCode, ranOf } from '../../src/errors.js';
 
 const SAMPLES: [string, string][] = [
   ['unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx, dy.', 'E_ARGS'],
@@ -57,11 +57,23 @@ describe('error codes', () => {
   });
 
   it('reply shape: plain text → {error, code}; JSON gets code after error; an existing code stays', () => {
-    expect(JSON.parse(withCode('Illustrator is not running.'))).toEqual({ error: 'Illustrator is not running.', code: 'E_NOT_RUNNING' });
-    expect(withCode('{"error":"boom","line":3,"doc":"a"}')).toBe('{"error":"boom","code":"E_SCRIPT","line":3,"doc":"a"}');
-    expect(withCode('{"error":"x","code":"E_TIMEOUT"}')).toBe('{"error":"x","code":"E_TIMEOUT"}');
+    expect(JSON.parse(withCode('Illustrator is not running.'))).toEqual({ error: 'Illustrator is not running.', code: 'E_NOT_RUNNING', ran: 'no' });
+    expect(withCode('{"error":"boom","line":3,"doc":"a"}')).toBe('{"error":"boom","code":"E_SCRIPT","ran":"yes","line":3,"doc":"a"}');
+    expect(withCode('{"error":"x","code":"E_TIMEOUT"}')).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe"}');
+    expect(withCode(withCode('{"error":"x","code":"E_TIMEOUT"}'))).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe"}'); // idempotent
     // a failed batch: the code of the step that failed
     expect(JSON.parse(withCode('{"completed":1,"failed_step":1,"results":[{"ok":true},{"ok":false,"error":"No items for \\"name:X\\""}]}')).code).toBe('E_REF_NOT_FOUND');
+  });
+
+  it('ran: no for refusals, maybe when the call may still run, yes once the runtime started', () => {
+    expect(ranOf('E_ARGS')).toBe('no');
+    expect(ranOf('E_EXPECT_DOC', { error: 'x', doc: 'a' })).toBe('no'); // checked in Illustrator before any step
+    expect(ranOf('E_TIMEOUT')).toBe('maybe');
+    expect(ranOf('E_CRASHED')).toBe('maybe');
+    expect(ranOf('E_REF_NOT_FOUND', { error: 'x', doc: 'a' })).toBe('yes');
+    expect(ranOf('E_NOT_FOUND')).toBe('no'); // a file checked by the server
+    expect(ranOf('E_REF_NOT_FOUND', { completed: 0, failed_step: 0 })).toBe('yes');
+    expect(JSON.parse(withCode('{"completed":2,"failed_step":2,"results":[{"ok":true},{"ok":true},{"ok":false,"error":"No items for \\"x\\""}]}')).ran).toBe('yes');
   });
 
   it('docs/api/README.md lists every code', () => {

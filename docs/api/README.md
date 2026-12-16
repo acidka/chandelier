@@ -76,13 +76,14 @@ A tool call returns `content`, a list of items:
 A failed call is a normal result with `isError: true`. Its text is JSON (since 0.9.0 always, with a `code`):
 
 ```json
-{"error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.", "code": "E_REF_NOT_FOUND", "doc": "API examples"}
+{"error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.", "code": "E_REF_NOT_FOUND", "ran": "yes", "doc": "API examples"}
 ```
 
 | Key | When |
 |-----|------|
 | `error` | always: what went wrong and, where possible, what to do |
 | `code` | always (0.9.0): a stable error code, below. Branch on it, not on the wording |
+| `ran` | always (0.9.0): did Illustrator run anything? `"no"`: nothing changed, fix and repeat · `"maybe"`: the call may still have run (`E_TIMEOUT`, `E_CRASHED`, `E_BUSY`, `E_BRIDGE`, `E_PANEL`): check `status {call}` before repeating a write · `"yes"`: the runtime started and failed, partial changes possible (`history undo`) |
 | `line`, `where` | an ExtendScript error: the line in your `run_script` code (or in the runtime module) |
 | `doc` | the document the call ran against |
 | `warnings` | anything noticed before the failure |
@@ -129,13 +130,13 @@ Arguments are checked before Illustrator is touched. A wrong type or a value out
 `isError` result from the MCP SDK, naming the parameter and the allowed values (code `E_ARGS`):
 
 ```json
-{"error": "MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of \"rect\"|\"rounded_rect\"|\"ellipse\"|\"polygon\"|\"star\"|\"line\" at shape", "code": "E_ARGS"}
+{"error": "MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of \"rect\"|\"rounded_rect\"|\"ellipse\"|\"polygon\"|\"star\"|\"line\" at shape", "code": "E_ARGS", "ran": "no"}
 ```
 
 An **unknown key** is refused too, rather than ignored, so a guessed name doesn't silently do nothing:
 
 ```json
-{"error": "unknown argument \"move\" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.", "code": "E_ARGS"}
+{"error": "unknown argument \"move\" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.", "code": "E_ARGS", "ran": "no"}
 ```
 
 **Timeouts.** A call that runs past the `timeout` (`configure`, default 300 s) is reported as timed out. Illustrator

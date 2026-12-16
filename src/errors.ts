@@ -30,6 +30,22 @@ export const ERROR_CODES = {
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 
+/** O2+ (issue #5): did Illustrator run anything before the error? "no" = nothing changed, safe to fix and repeat;
+ *  "maybe" = the call may still have run (reconcile with status {call}); "yes" = the script started and failed,
+ *  partial changes possible (history undo). */
+export type Ran = 'no' | 'maybe' | 'yes';
+const RAN_NO = new Set<ErrorCode>(['E_ARGS', 'E_EXPECT_DOC', 'E_UNSAVED_GUARD', 'E_STYLE_READ', 'E_ES3', 'E_RETRY_LIMIT', 'E_KEY', 'E_CALL_UNKNOWN', 'E_NOT_RUNNING', 'E_PERMISSION', 'E_NO_DOCUMENT']);
+const RAN_MAYBE = new Set<ErrorCode>(['E_TIMEOUT', 'E_CRASHED', 'E_BUSY', 'E_BRIDGE', 'E_PANEL']);
+
+/** `ran` of an error: from its code, else from where it came from (a reply of the runtime carries doc/line/where;
+ *  a refusal in the server doesn't), else from batch progress. */
+export function ranOf(code: ErrorCode, reply?: Record<string, unknown>): Ran {
+  if (RAN_NO.has(code)) return 'no';
+  if (RAN_MAYBE.has(code)) return 'maybe';
+  if (reply && (typeof reply.completed === 'number' ? reply.completed > 0 || 'failed_step' in reply : ('doc' in reply || 'line' in reply || 'where' in reply))) return 'yes';
+  return code === 'E_SCRIPT' || code === 'E_MRAP' || code === 'E_ILLUSTRATOR' ? 'yes' : 'no';
+}
+
 /** Code of a bridge error number (Apple event errno or Windows HRESULT). */
 export function codeOfErrno(errno: number | null | undefined): ErrorCode {
   if (errno == null) return 'E_BRIDGE';
@@ -89,16 +105,19 @@ export function withCode(textIn: string): string {
   try { o = JSON.parse(textIn); } catch { o = undefined; }
   if (o && typeof o === 'object' && !Array.isArray(o) && typeof (o as { error?: unknown }).error === 'string') {
     const r = o as Record<string, unknown>;
-    if (typeof r.code === 'string') return textIn;
-    const { error, ...rest } = r;
-    return JSON.stringify({ error, code: classify(error as string, r), ...rest });
+    const { error, code: had, ran: hadRan, ...rest } = r;
+    const code = (typeof had === 'string' && had in ERROR_CODES ? had : classify(error as string, r)) as ErrorCode;
+    return JSON.stringify({ error, code, ran: typeof hadRan === 'string' ? hadRan : ranOf(code, r), ...rest });
   }
   if (o && typeof o === 'object' && !Array.isArray(o)) {
     // a structured failure without an error string (batch results): code from the first step error
     const r = o as Record<string, unknown>;
-    if (typeof r.code === 'string') return textIn;
+    if (typeof r.code === 'string' && typeof r.ran === 'string') return textIn;
     const first = JSON.stringify(r).match(/"error":"((?:[^"\\]|\\.)*)"/)?.[1] ?? '';
-    return JSON.stringify({ code: classify(JSON.parse(`"${first}"`)), ...r });
+    const code = (typeof r.code === 'string' ? r.code : classify(JSON.parse(`"${first}"`))) as ErrorCode;
+    const { code: _c, ran: _r, ...rest } = r;
+    return JSON.stringify({ code, ran: ranOf(code, r), ...rest });
   }
-  return JSON.stringify({ error: textIn, code: classify(textIn) });
+  const code = classify(textIn);
+  return JSON.stringify({ error: textIn, code, ran: ranOf(code) });
 }
