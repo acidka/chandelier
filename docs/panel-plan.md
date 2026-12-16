@@ -168,6 +168,15 @@ closes stays closed until Illustrator is relaunched: the starter has already run
 **Window → Extensions → Chandelier** reopens it. On quit the panel removes `~/.chandelier/panel.json`; after a crash
 the file can stay, so clients check that its `pid` is alive (and, since 0.8.10, compare `started`).
 
+Reopen after a display change (bug #45, 0.9.0): after an external display is plugged in or out, CEP can draw the panel
+twice too large, and only closing and reopening it helps; the page itself can't see the doubling (its pixel ratio,
+viewport and font size stay right). `panel.js` checks `screen.width × height @ devicePixelRatio` every 2 s; when a new
+value holds for two checks and no script is running, it keeps the unsent message in `localStorage`, dispatches the CEP
+event `io.github.acidka.chandelier.reopen` and calls `closeExtension()`; the starter, still loaded, opens the panel
+again 0.6 s later. At most once a minute (`chandelier.reopenedAt`); `chandelierReopen()` in DevTools does it by hand.
+Reopening starts a new socket on a new port; clients re-read `panel.json`. Needs the starter from this version, so a
+restart of Illustrator after the update. Not caught: two displays of the same size and pixel ratio.
+
 After `npm run build` reload the panel (close and reopen it, or `location.reload()` in DevTools). Switching branches
 leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --uninstall`.
 

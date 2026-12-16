@@ -398,6 +398,46 @@
     }
   }
   function fail(key, detail) { problem = { key: key, detail: detail }; show('status'); }
+  // Bug #45: after a display is plugged in or out, CEP can draw the panel twice too large, and only closing and
+  // reopening it helps. The page can't see the doubling, only the display change (screen size or pixel ratio): on
+  // one it asks the hidden starter (starter.html) to open it again and closes itself. Not while a script runs, at
+  // most once a minute; the unsent message is kept. window.chandelierReopen() does it by hand (DevTools).
+  var REOPEN_EVENT = 'io.github.acidka.chandelier.reopen', reopenedKey = 'chandelier.reopenedAt', draftKey = 'chandelier.draft';
+  function displaySignature() { return screen.width + 'x' + screen.height + '@' + window.devicePixelRatio; }
+  function reopen(reason) {
+    var last = 0;
+    try { last = Number(window.localStorage.getItem(reopenedKey)) || 0; } catch (error) {}
+    if (Date.now() - last < 60000) return false;
+    try {
+      window.localStorage.setItem(reopenedKey, String(Date.now()));
+      window.localStorage.setItem(draftKey, $('msg').value);
+    } catch (error) {}
+    console.log('[chandelier] reopening the panel: ' + reason);
+    cep.dispatchEvent({ type: REOPEN_EVENT, scope: 'APPLICATION', appId: '', extensionId: '', data: String(reason) });
+    setTimeout(function () { cep.closeExtension(); }, 150);
+    return true;
+  }
+  window.chandelierReopen = function () { try { window.localStorage.removeItem(reopenedKey); } catch (error) {} return reopen('by hand'); };
+  function watchDisplay() {
+    var seen = displaySignature(), changedTo = null;
+    setInterval(function () {
+      var now = displaySignature();
+      if (now === seen) { changedTo = null; return; }
+      if (now !== changedTo) { changedTo = now; return; } // wait until the new layout holds for one more tick
+      var working = false;
+      try { working = panel && panel.info().activity === 'working'; } catch (error) {}
+      if (working) return;
+      if (reopen(seen + ' -> ' + now)) return;
+      seen = now; changedTo = null;
+    }, 2000);
+  }
+  function restoreDraft() {
+    try {
+      var text = window.localStorage.getItem(draftKey);
+      window.localStorage.removeItem(draftKey);
+      if (text && !$('msg').value) { $('msg').value = text; updateSend(); }
+    } catch (error) {}
+  }
   if (!cep) return fail('noHost');
   if (!req) return fail('noNode');
   applyTheme();
@@ -422,12 +462,14 @@
     });
     panel.start().then(function () {
       panelReady = true;
+      restoreDraft();
       detectAssistants();
     }).catch(function (error) { fail('startupError', error.message); });
     ['documentAfterActivate', 'documentAfterDeactivate', 'documentAfterSave', 'applicationActivate'].forEach(function (type) {
       try { cep.addEventListener(type, function () { panel.poke(); }); } catch (error) {}
     });
     window.addEventListener('resize', function () { panel.deferSnapshot(); });
+    watchDisplay();
     window.addEventListener('beforeunload', function () {
       if (renderFrame != null) window.cancelAnimationFrame(renderFrame);
       if (codexAttempt) clearTimeout(codexAttempt.timer);

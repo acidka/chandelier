@@ -11,6 +11,10 @@
     (function () {
       var cep = window.__adobe_cep__;
       if (cep && cep.requestOpenExtension) cep.requestOpenExtension('io.github.acidka.chandelier.panel', '');
+      // bug #45: the panel closes itself after a display change, which CEP may draw twice too large; open it again
+      if (cep && cep.addEventListener) cep.addEventListener('io.github.acidka.chandelier.reopen', function () {
+        setTimeout(function () { cep.requestOpenExtension('io.github.acidka.chandelier.panel', ''); }, 600);
+      });
     })();
   </script>
 </body>
