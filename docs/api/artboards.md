@@ -126,7 +126,7 @@ Response:
 
 ```json
 {
-  "uuid": "908",
+  "uuid": "925",
   "name": "Crop Marks",
   "type": "group",
   "box": [-23.17, -23.17, 446.35, 346.35],
@@ -233,4 +233,4 @@ units: pt
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

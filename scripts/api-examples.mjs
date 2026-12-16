@@ -90,9 +90,11 @@ try {
   await ex('create_text', 'A small table with grid', { font: 'Arial', size: 9, grid: { x: 20, y: 40, cols: 3, dx: 50, dy: 14, cells: ['Mo', 'Tu', 'We', '1', '2', '3'] }, layer: 'Table' }, { note: 'Put on the second artboard with batch, or move it later; here it lands on the reference artboard.' });
   await ex('edit_text', 'Colour one word', { refs: uuid(title), ranges: [{ match: 'Illustrator', fill: '#d9822b' }] });
   await ex('edit_text', 'Find and replace in the whole document', { replace: { find: 'Hello', with: 'Hi' } });
+  await ex('edit_text', 'Shrink a headline to fit a width (horizontal scale first, then size)', { refs: uuid(title), max_width: 120 });
 
   await ex('find_items', 'Find text frames', { type: 'text', fields: ['uuid', 'name', 'text', 'font', 'size'] });
   await ex('find_items', 'Count items by type', { count_only: true });
+  await ex('find_items', 'Stroked shapes without a fill', { type: 'path', stroked: true, filled: false, fields: ['uuid', 'name', 'stroke', 'sw'] });
   await ex('get_items', 'Detail of a path, with points', { refs: uuid(wave), points: true });
   await ex('get_items', 'Chosen fields of several items', { refs: [uuid(card), uuid(title)], fields: ['uuid', 'type', 'name', 'box', 'fill', 'contents'] });
   await ex('get_tree', 'Outline of the document', { depth: 2, limit: 5 });
@@ -112,6 +114,7 @@ try {
   await ex('arrange_items', 'Ungroup', { action: 'ungroup', refs: 'name:Dots' });
   await ex('path_ops', 'Unite two shapes', { op: 'unite', refs: ['name:Dot A', 'name:Dot B'], name: 'Blob' });
   await ex('path_ops', 'Offset a path outwards', { op: 'offset', refs: 'name:Frame', distance: 4, joins: 'round', keep_original: true });
+  await ex('path_ops', 'A cut contour: unite, offset, a stroke without fill', { op: 'contour', refs: 'name:Blob', distance: 3, stroke_width: 0.5, keep_original: true, name: 'Cut line' });
   await ex('effects', 'A drop shadow', { refs: 'name:Card', add: [{ type: 'drop_shadow', x: 3, y: 3, blur: 4, color: '#000000', opacity: 40 }] });
 
   await ex('layers', 'Add a non-printing layer', { action: 'add', name: 'Notes', printable: false, position: 'top' });
@@ -130,6 +133,7 @@ try {
   await ex('history', 'Redo it', { action: 'redo' });
 
   await ex('run_script', 'ExtendScript code with a return value', { code: 'var d = app.activeDocument; return {artboards: d.artboards.length, items: d.pageItems.length};' });
+  await ex('run_script', 'check_doc: what the script changed, in item counts', { check_doc: true, code: 'AIA.rect(360, 20, 10, 10, {fill: "gray(30)", name: "Counted"}); return 1;' });
   await ex('run_script', 'Helpers: AIA.* in a script', { code: 'AIA.fresh("Scripted"); var t = AIA.text("By script", {x: 20, y: 290, size: 9, color: "gray(70)"}); return t;' });
   await ex('run_script', 'The built-in recipes', { recipe: 'list' });
   await ex('batch', 'Several steps in one call, with an @n ref', { steps: [{ tool: 'create_shape', args: { shape: 'rect', x: 20, y: 20, w: 80, h: 40, fill: '#e9c46a', name: 'Note box' }, artboard: 1 }, { tool: 'create_text', args: { text: 'On the back', x: 26, y: 44, font: 'Arial', size: 10 }, artboard: 1 }, { tool: 'arrange_items', args: { action: 'group', refs: ['@0', '@1'], name: 'Note' } }] });

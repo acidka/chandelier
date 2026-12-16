@@ -217,8 +217,12 @@ Request (`tools/call` params):
 
 Response (`isError: true`):
 
-```text
-MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of "rect"|"rounded_rect"|"ellipse"|"polygon"|"star"|"line" at shape
+```json
+{
+  "error": "MCP error -32602: Input validation error: Invalid arguments for tool create_shape: Invalid option: expected one of \"rect\"|\"rounded_rect\"|\"ellipse\"|\"polygon\"|\"star\"|\"line\" at shape",
+  "code": "E_ARGS",
+  "ran": "no"
+}
 ```
 
 <details><summary>JSON Schema of the arguments</summary>
@@ -356,4 +360,4 @@ MCP error -32602: Input validation error: Invalid arguments for tool create_shap
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

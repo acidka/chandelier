@@ -125,6 +125,50 @@ Response:
 units: pt
 ```
 
+### Stroked shapes without a fill
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "find_items",
+  "arguments": {
+    "type": "path",
+    "stroked": true,
+    "filled": false,
+    "fields": ["uuid", "name", "stroke", "sw"]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "total": 2,
+  "by_type": {
+    "path": 2
+  },
+  "items": [
+    {
+      "uuid": "698",
+      "name": "Wave",
+      "stroke": "cmyk(12.6,55,90.2,2.2)",
+      "sw": 3
+    },
+    {
+      "uuid": "697",
+      "stroke": "cmyk(0,0,0,60)",
+      "sw": 1
+    }
+  ]
+}
+```
+
+```text
+units: pt
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -267,4 +311,4 @@ units: pt
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

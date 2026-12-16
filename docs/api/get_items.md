@@ -99,7 +99,7 @@ Response:
       "uuid": "702",
       "type": "text",
       "name": "Title",
-      "box": [20, 239.41, 148.33, 29.63],
+      "box": [20, 239.41, 120, 29.63],
       "contents": "Hi, Illustrator"
     }
   ]
@@ -128,6 +128,8 @@ Response (`isError: true`):
 ```json
 {
   "error": "No item with uuid 999999 in API examples. It may have been deleted, or belong to another document.",
+  "code": "E_REF_NOT_FOUND",
+  "ran": "yes",
   "doc": "API examples"
 }
 ```
@@ -177,4 +179,4 @@ Response (`isError: true`):
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

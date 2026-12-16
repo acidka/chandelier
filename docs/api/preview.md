@@ -114,11 +114,11 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 1 K
 ```
 
 ```text
-preflight: {"ok":true,"summary":{"errors":0,"warnings":2,"info":1},"color_space":"CMYK","skipped_non_printing":0,"inks":{"process":["Cyan","Magenta","Yellow","Black"],"spot":[],"spot_defined":[]},"checks":{"tint":{"severity":"warning","count":1,"items":[{"uuid":"930","name":"Note box","type":"path","detail":"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"}]},"black_knockout":{"severity":"warning","count":1,"items":[{"uuid":"931","type":"text","detail":"text 10 pt 100 K knocks out of colour: set it to overprint"}]},"live_text":{"severity":"info","count":1,"items":[],"note":"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it"}},"bleed_pt":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"}}
+preflight: {"ok":true,"summary":{"errors":0,"warnings":2,"info":1},"color_space":"CMYK","skipped_non_printing":0,"inks":{"process":["Cyan","Magenta","Yellow","Black"],"spot":[],"spot_defined":[]},"checks":{"tint":{"severity":"warning","count":1,"items":[{"uuid":"948","name":"Note box","type":"path","detail":"fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"}]},"black_knockout":{"severity":"warning","count":1,"items":[{"uuid":"949","type":"text","detail":"text 10 pt 100 K knocks out of colour: set it to overprint"}]},"live_text":{"severity":"info","count":1,"items":[],"note":"live (not outlined) text frames: fine for editable templates; outline them if the print shop needs it"}},"bleed_pt":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"}}
 ```
 
 ```text
-document_info: {"name":"API examples","colorSpace":"CMYK","units":"pt","bleed":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"},"artboardCount":3,"counts":{"all":32,"group":3,"text":10,"path":15,"symbol":2,"compound":2},"issues":{"unnamedText":8,"unstyledText":9},"issueItems":{"unnamedText":[{"uuid":"929","text":"By script"},{"uuid":"711","text":"3"},{"uuid":"710","text":"2"}],"unstyledText":[{"uuid":"931","text":"On the back"},{"uuid":"929","text":"By script"},{"uuid":"711","text":"3"}]}}
+document_info: {"name":"API examples","colorSpace":"CMYK","units":"pt","bleed":{"left":9,"top":9,"right":9,"bottom":9,"source":"xmp"},"artboardCount":3,"counts":{"all":33,"group":3,"text":10,"path":16,"symbol":2,"compound":2},"issues":{"unnamedText":8,"unstyledText":9},"issueItems":{"unnamedText":[{"uuid":"947","text":"By script"},{"uuid":"711","text":"3"},{"uuid":"710","text":"2"}],"unstyledText":[{"uuid":"949","text":"On the back"},{"uuid":"947","text":"By script"},{"uuid":"711","text":"3"}]}}
 ```
 
 ```text
@@ -155,7 +155,7 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 17 
   "color": "rgb",
   "shown_px": [300, 228],
   "zoom": 0.72,
-  "content_box": [19, 29, 370, 272],
+  "content_box": [19, 25, 370, 276],
   "background": "#ffffff",
   "grid": 100,
   "samples": [
@@ -330,4 +330,4 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 17 
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

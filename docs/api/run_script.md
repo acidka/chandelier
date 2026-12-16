@@ -79,8 +79,38 @@ Response:
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 30,
-  "call": "385fc3-54"
+  "ms": 6,
+  "call": "424138-57"
+}
+```
+
+### check_doc: what the script changed, in item counts
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "run_script",
+  "arguments": {
+    "check_doc": true,
+    "code": "AIA.rect(360, 20, 10, 10, {fill: \"gray(30)\", name: \"Counted\"}); return 1;"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "result": 1,
+  "doc": "API examples",
+  "saved": false,
+  "doc_delta": {
+    "items": 1,
+    "paths": 1
+  },
+  "ms": 28,
+  "call": "424138-58"
 }
 ```
 
@@ -103,14 +133,14 @@ Response:
 {
   "result": {
     "type": "TextFrame",
-    "uuid": "929",
+    "uuid": "947",
     "box": [20, 282.47, 31.84, 9.78],
     "text": "By script"
   },
   "doc": "API examples",
   "saved": false,
-  "ms": 30,
-  "call": "385fc3-55"
+  "ms": 28,
+  "call": "424138-59"
 }
 ```
 
@@ -162,7 +192,7 @@ Request (`tools/call` params):
   "name": "run_script",
   "arguments": {
     "code": "return 1;",
-    "key": "api-examples-run-1797358158601"
+    "key": "api-examples-run-1797451036918"
   }
 }
 ```
@@ -174,8 +204,8 @@ Response:
   "result": 1,
   "doc": "API examples",
   "saved": false,
-  "ms": 5,
-  "call": "385fc3-60"
+  "ms": 7,
+  "call": "424138-64"
 }
 ```
 
@@ -226,4 +256,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

@@ -49,7 +49,14 @@ Response:
 {
   "events": [],
   "next": 1,
-  "state": null,
+  "state": {
+    "doc": null,
+    "path": "",
+    "docs": 0,
+    "saved": true,
+    "count": 0,
+    "items": []
+  },
   "panel": "connected"
 }
 ```
@@ -134,4 +141,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

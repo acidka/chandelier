@@ -122,8 +122,12 @@ Request (`tools/call` params):
 
 Response (`isError: true`):
 
-```text
-unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.
+```json
+{
+  "error": "unknown argument \"move\" (did you mean dx, dy?). transform_items takes: refs, dx, dy, scale, sx, sy, rotate, reflect, origin, as_group, copies, scale_strokes.",
+  "code": "E_ARGS",
+  "ran": "no"
+}
 ```
 
 <details><summary>JSON Schema of the arguments</summary>
@@ -203,4 +207,4 @@ unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx,
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

@@ -74,24 +74,24 @@ Request (`tools/call` params):
 Response:
 
 ```text
-{"id":"s1","file":"/tmp/aia-vBqi6b/scenes/s1/scene.json","px":[418,318],"regions":73,"drawn":73,"colours":4,"edges":83,"anchors":257,"est_rmse":0.082,"ms":875}
+{"id":"s1","file":"/tmp/aia-KiIVce/scenes/s1/scene.json","px":[418,318],"regions":74,"drawn":74,"colours":4,"edges":84,"anchors":237,"est_rmse":0.085,"ms":875}
 id    colour   area%   kind      z    where           next              conf c    name
-r0    #fdfdfe  77.6    rect      0    0,0 418x318     r1 r6 r2 r4       .97  c0   
-r1    #12579b  13.4    rect      1    19,29 180x100   r0 r7             .97  c1   
-r2    #e0964c  3.6     flat      44   209,29 90x74    r0                .99  c2   
-r3    #12579b  1.6     rounded   2    245,165 48x48   r0 r8             1.00 c1   
-r4    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   
-r5    #3d988b  0.78    circle    57   339,239 36x36   r0                .98  c3   
-r6    #e0964c  0.50    flat      45   29,178 201x32   r0                .78  c2   
-r7    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   
-r8    #fdfdfe  0.11    rect      64   263,183 12x12   r3                1.00 c0   
-r9    #12579b  0.093   flat      4    137,252 13x17   r0                .81  c1   
-r10   #e0964c  0.077   circle    46   260,256 13x13   r0 r25            .81  c2   
-r11   #e0964c  0.071   flat      47   238,256 12x13   r0 r65            .70  c2   
-r12   #e0964c  0.069   flat      48   208,256 11x13   r0                .58  c2   
-r13   #e0964c  0.068   flat      49   194,256 11x13   r0                .86  c2   
-r14   #e0964c  0.051   flat      50   220,252 8x17    r0                .59  c2   
-+58 regi… [382 more chars]
+r0    #fdfdfe  81.3    rect      0    0,0 418x318     r1 r5 r3 r2       .96  c0   
+r1    #12579b  13.4    rect      1    19,29 180x100   r0 r6 r61         .97  c1   
+r2    #12579b  1.6     rounded   2    245,165 48x48   r0 r7             1.00 c1   
+r3    #12579b  0.82    flat      3    326,51 54x46    r0                .50  c1   
+r4    #449086  0.78    circle    55   339,239 36x36   r0                .98  c2   
+r5    #d9832a  0.49    stroke    43   29,178 201x32   r0                .80  c3   
+r6    #fdfdfe  0.17    flat      63   29,30 38x21     r1                .77  c0   
+r7    #fdfdfe  0.11    rect      64   263,183 12x12   r2                1.00 c0   
+r8    #12579b  0.077   flat      4    150,252 11x17   r0                .72  c1   
+r9    #d9832a  0.062   flat      45   197,256 9x13    r0                .85  c3   
+r10   #d9832a  0.059   ellipse   44   250,256 10x13   r0 r30            .79  c3   
+r11   #d9832a  0.056   flat      47   208,256 9x13    r0                .57  c3   
+r12   #d9832a  0.053   flat      46   233,256 9x13    r0 r67            .59  c3   
+r13   #d9832a  0.046   flat      48   243,252 6x17    r0                .07  c3   
+r14   #12579b  0.041   flat      5    256,221 14x5    r0                .18  c1   
++59 regi… [450 more chars]
 ```
 
 ### Build the scene on an artboard
@@ -116,7 +116,7 @@ Response:
 {
   "id": "s1",
   "layer": "Scene",
-  "items": 65,
+  "items": 63,
   "swatches": 4,
   "rect": [0, 0, 200, 200],
   "units": "pt",
@@ -241,4 +241,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

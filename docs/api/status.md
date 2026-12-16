@@ -47,12 +47,12 @@ Response:
     "failed": 0
   },
   "last_call": {
-    "call": "46a65d-7",
+    "call": "8ea43a-83",
     "cmd": "documents",
     "finished": true,
-    "started": 1797358109317,
+    "started": 1797451011253,
     "ok": true,
-    "ms": 49,
+    "ms": 202,
     "created": [],
     "doc": null
   },
@@ -64,15 +64,15 @@ Response:
     "reply": "brief",
     "timeout": 300
   },
-  "latency_ms": 81.9,
-  "runtime": "2a237a09e7",
+  "latency_ms": 109,
+  "runtime": "a9a7dea065",
   "runtime_loads": 0,
   "bridge_spawns": 1,
   "server": "0.8.12",
   "transport": "bridge",
   "session": {
     "hours": 0.1,
-    "calls": 238
+    "calls": 929
   }
 }
 ```
@@ -126,7 +126,7 @@ Request (`tools/call` params):
 {
   "name": "status",
   "arguments": {
-    "call": "385fc3-60"
+    "call": "424138-64"
   }
 }
 ```
@@ -135,20 +135,20 @@ Response:
 
 ```json
 {
-  "id": "385fc3-60",
+  "id": "424138-64",
   "tool": "run_script",
-  "key": "api-examples-run-1797358158601",
-  "started": "2026-12-15T18:09:18.602Z",
+  "key": "api-examples-run-1797451036918",
+  "started": "2026-12-16T19:57:16.918Z",
   "status": "ok",
-  "finished": "2026-12-15T18:09:18.607Z",
-  "ms": 5,
+  "finished": "2026-12-16T19:57:16.926Z",
+  "ms": 8,
   "doc": "API examples",
   "reply": {
     "result": 1,
     "doc": "API examples",
     "saved": false,
-    "ms": 5,
-    "call": "385fc3-60"
+    "ms": 7,
+    "call": "424138-64"
   }
 }
 ```
@@ -179,4 +179,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

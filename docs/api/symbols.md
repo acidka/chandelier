@@ -50,7 +50,7 @@ Response:
 {
   "symbol": "Star symbol",
   "instance": {
-    "uuid": "922",
+    "uuid": "939",
     "type": "symbol",
     "box": [314.78, 21.08, 64.31, 66.48]
   }
@@ -79,7 +79,7 @@ Response:
 
 ```json
 {
-  "uuid": "923",
+  "uuid": "940",
   "type": "symbol",
   "box": [20, 20, 38.69, 40]
 }
@@ -177,4 +177,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

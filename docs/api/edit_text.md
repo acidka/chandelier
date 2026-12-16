@@ -114,6 +114,43 @@ Response:
 }
 ```
 
+### Shrink a headline to fit a width (horizontal scale first, then size)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "edit_text",
+  "arguments": {
+    "refs": "702",
+    "max_width": 120
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "702",
+      "box": [20, 239.41, 120, 29.63]
+    }
+  ],
+  "edits": 1,
+  "fitted": [
+    {
+      "uuid": "702",
+      "hscale": 80.9,
+      "size": 100,
+      "width": 120
+    }
+  ]
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -268,4 +305,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

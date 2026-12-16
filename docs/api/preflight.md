@@ -63,8 +63,8 @@ Response:
   "ok": true,
   "summary": {
     "errors": 0,
-    "warnings": 29,
-    "info": 11
+    "warnings": 28,
+    "info": 10
   },
   "color_space": "CMYK",
   "skipped_non_printing": 0,
@@ -76,16 +76,16 @@ Response:
   "checks": {
     "tint": {
       "severity": "warning",
-      "count": 5,
+      "count": 4,
       "items": [
         {
-          "uuid": "930",
+          "uuid": "948",
           "name": "Note box",
           "type": "path",
           "detail": "fill cmyk(10,22.5,66.8,1): K 1 % < 3 %: drops out"
         },
         {
-          "uuid": "927",
+          "uuid": "944",
           "type": "path",
           "detail": "fill cmyk(76.2,14.8,49.6,1.2): K 1.2 % < 3 %: drops out"
         },
@@ -102,32 +102,19 @@ Response:
       "count": 8,
       "items": [
         {
-          "uuid": "916",
+          "uuid": "933",
           "type": "path",
           "detail": "stroke"
         },
         {
-          "uuid": "915",
+          "uuid": "932",
           "type": "path",
           "detail": "stroke"
         },
         {
-          "uuid": "914",
+          "uuid": "931",
           "type": "path",
           "detail": "stroke"
-        }
-      ]
-    },
-    "transparency": {
-      "severity": "info",
-      "count": 1,
-      "items": [
-        {
-          "layer": "Слой 1",
-          "detail": "opacity 80, multiply",
-          "count": 1,
-          "uuid": "804",
-          "name": "Blob"
         }
       ]
     },
@@ -136,7 +123,7 @@ Response:
       "count": 1,
       "items": [
         {
-          "uuid": "929",
+          "uuid": "947",
           "type": "text",
           "detail": "text \"By script\" closer than 3 mm to the trim"
         }
@@ -147,7 +134,7 @@ Response:
       "count": 7,
       "items": [
         {
-          "uuid": "931",
+          "uuid": "949",
           "type": "text",
           "detail": "text 10 pt 100 K knocks out of colour: set it to overprint"
         },
@@ -168,17 +155,17 @@ Response:
       "count": 8,
       "items": [
         {
-          "uuid": "916",
+          "uuid": "933",
           "type": "path",
           "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
         },
         {
-          "uuid": "915",
+          "uuid": "932",
           "type": "path",
           "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
         },
         {
-          "uuid": "914",
+          "uuid": "931",
           "type": "path",
           "detail": "stroke 0.25 pt in rich black: blurs if the plates shift; use 100 K"
         }
@@ -364,4 +351,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

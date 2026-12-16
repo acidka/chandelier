@@ -57,7 +57,7 @@ Response:
 
 ```json
 {
-  "uuid": "926",
+  "uuid": "943",
   "name": "Badge",
   "type": "group",
   "box": [330, 230, 36, 36],
@@ -131,4 +131,4 @@ units: pt
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

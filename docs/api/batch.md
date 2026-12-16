@@ -105,7 +105,7 @@ Response:
         "count": 1,
         "items": [
           {
-            "uuid": "930",
+            "uuid": "948",
             "box": [20, 20, 80, 40]
           }
         ]
@@ -117,7 +117,7 @@ Response:
         "count": 1,
         "items": [
           {
-            "uuid": "931",
+            "uuid": "949",
             "box": [26, 35.42, 53.92, 11.83]
           }
         ]
@@ -129,14 +129,14 @@ Response:
         "count": 1,
         "items": [
           {
-            "uuid": "932",
+            "uuid": "950",
             "box": [460, 20, 80, 40]
           }
         ]
       }
     }
   ],
-  "call": "385fc3-56",
+  "call": "424138-60",
   "saved": false
 }
 ```
@@ -180,7 +180,7 @@ Response:
   "total": 2,
   "completed": 2,
   "results": [],
-  "call": "385fc3-57",
+  "call": "424138-61",
   "saved": false
 }
 ```
@@ -201,7 +201,7 @@ Request (`tools/call` params):
       "name": "API examples"
     },
     "timings": true,
-    "key": "api-examples-1797358158574",
+    "key": "api-examples-1797451036871",
     "steps": [
       {
         "tool": "run_script",
@@ -241,15 +241,15 @@ Response:
         "count": 1,
         "items": [
           {
-            "uuid": "932",
+            "uuid": "950",
             "box": [460, 20, 80, 40]
           }
         ]
       },
-      "ms": 1
+      "ms": 0
     }
   ],
-  "call": "385fc3-58",
+  "call": "424138-62",
   "saved": false
 }
 ```
@@ -286,6 +286,8 @@ Response (`isError: true`):
 ```json
 {
   "error": "expect_doc: no step ran. The active document has name \"API examples\" (expected \"Poster.ai\").",
+  "code": "E_EXPECT_DOC",
+  "ran": "no",
   "doc": "API examples"
 }
 ```
@@ -402,4 +404,4 @@ Response (`isError: true`):
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

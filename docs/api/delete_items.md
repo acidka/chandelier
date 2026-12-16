@@ -38,8 +38,13 @@ Response:
 
 ```json
 {
-  "deleted": 2
+  "deleted": 1,
+  "not_found": ["name:Blob"]
 }
+```
+
+```text
+warnings: ["Nothing found for name:Blob: nothing deleted there."]
 ```
 
 <details><summary>JSON Schema of the arguments</summary>
@@ -73,4 +78,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.

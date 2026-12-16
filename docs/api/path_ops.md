@@ -104,6 +104,39 @@ Response:
 }
 ```
 
+### A cut contour: unite, offset, a stroke without fill
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "path_ops",
+  "arguments": {
+    "op": "contour",
+    "refs": "name:Blob",
+    "distance": 3,
+    "stroke_width": 0.5,
+    "keep_original": true,
+    "name": "Cut line"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "862",
+      "box": [196.75, 16.75, 96.5, 80]
+    }
+  ],
+  "replaced": ["804"]
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -187,4 +220,4 @@ Response:
 
 </details>
 
-Examples captured 2026-12-15 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
+Examples captured 2026-12-16 with Illustrator 29.1.0 (darwin), Node 22.23.3, chandelier-mcp 0.8.12.
