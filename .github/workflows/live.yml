@@ -16,8 +16,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-node@v7   # no cache: it would upload the owner's ~/.npm (docs/ci.md)
+        with: { node-version: 22 }
       - run: npm ci
       - name: Illustrator is running
         run: |

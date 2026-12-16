@@ -26,9 +26,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      # no npm cache on the self-hosted Mac: setup-node would upload the owner's whole ~/.npm as a GitHub cache, which
+      # pull-request workflows can restore (seen 2026-12-16, run cancelled before the upload)
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22, cache: "${{ runner.environment == 'github-hosted' && 'npm' || '' }}" }
       - run: npm ci
+      # S3: known vulnerabilities in what users install (runtime dependencies) fail the build
+      - run: npm audit --omit=dev --audit-level=high
+        if: matrix.os == 'macos'
       - run: npm run typecheck
       - run: npm run build
       - run: npm run lint:jsx

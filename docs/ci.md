@@ -28,6 +28,10 @@ So:
 - The live suites follow the test rules in [AGENTS.md](../AGENTS.md): they work only in documents they create, close
   them without saving, and abort when another document comes to the front. Nothing launches Illustrator: when it is
   not running the live job fails with "open it and re-run".
+- **No GitHub cache from the Mac.** `actions/setup-node` with `cache: npm` saves the npm cache folder, which on the Mac
+  is the owner's whole `~/.npm` (2 GB), as a repository cache that any workflow, pull requests included, can restore.
+  The self-hosted jobs run without it (`runner.environment == 'github-hosted'` decides in `ci.yml`); `npm ci` there
+  still uses the local `~/.npm`, so it is fast anyway.
 - One live run at a time (`concurrency: live-illustrator`).
 - The runner's name in public logs is `chandelier-mac` (no machine or user name).
 
