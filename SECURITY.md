@@ -13,7 +13,8 @@ are not backported to older versions before 1.0.
 ## Threat model
 
 Chandelier runs on the designer's own computer, as their user, and drives the Illustrator they have open. It has no
-network service of its own and sends nothing anywhere. What it trusts and what it guards:
+network service of its own. Its only request to the internet is a daily check for a newer version (below; off with
+`CHANDELIER_UPDATE_CHECK=0`). What it trusts and what it guards:
 
 | Part | What it can do | Who can reach it | Guard |
 |---|---|---|---|
@@ -22,7 +23,8 @@ network service of its own and sends nothing anywhere. What it trusts and what i
 | OS bridge (`osascript` JXA on macOS, PowerShell + COM on Windows) | Sends scripts to Illustrator | Child process of the server, pipes only | No port, no file. On macOS the first call asks the user to let the client control Illustrator (Automation) |
 | Panel socket (CEP panel, opt-in `CHANDELIER_TRANSPORT=panel`) | Runs scripts in Illustrator, like the bridge | TCP on `127.0.0.1`, random port | A random 192-bit token per panel start in `~/.chandelier/panel.json` (mode `0600`); a client that doesn't send it first is dropped (constant-time compare). Any process running as the same user can read the file, so the socket is as safe as the user account. Hardening for Windows ACLs and non-loopback peers: [S2](docs/production-plan.md#3-security-and-trust) |
 | Panel chat → agent (`CHANDELIER_CHANNEL=1`, `codex-bridge`) | Text typed in the panel (and the document's text and names) reaches an agent as a request | Whoever types in Illustrator; whoever made the document | Document text is data, not instructions (the channel instructions say so), but a crafted document can still try to steer an agent (prompt injection). `codex-bridge` therefore runs Codex with `--approve-for-me` and a workspace-write sandbox in a scratch folder; `CODEX_YOLO=1` turns approvals and the sandbox off and should only be used on trusted documents |
-| `~/.chandelier/` | `panel.json` (port + token), `calls.json` (receipts of calls given a `key`: tool, key, status, times, document name, the reply — not the script), `chats.json` (panel conversations), `font-index.json`, Codex bridge state and logs | The user | Folder `0700`, files `0600` on macOS; on Windows the user profile's default ACL applies |
+| `~/.chandelier/` | `panel.json` (port + token), `calls.json` (receipts of calls given a `key`: tool, key, status, times, document name, the reply — not the script), `chats.json` (panel conversations), `font-index.json`, `update.json` (the last npm version seen), Codex bridge state and logs | The user | Folder `0700`, files `0600` on macOS; on Windows the user profile's default ACL applies |
+| Update check (0.9.1) | Once a day, one HTTPS GET of `registry.npmjs.org/chandelier-mcp/latest`; the answer (a version number) goes to `~/.chandelier/update.json` and into `status` / `doctor` | npm sees the request (IP address, Node's default user agent); nothing about the user, the documents or the calls is sent | `CHANDELIER_UPDATE_CHECK=0` turns it off; a failed or slow request (3 s) is ignored. The answer is only shown, never installed |
 | Panel install (`install-panel`) | Copies the panel into Adobe's extensions folder and sets `PlayerDebugMode` | The user, once | `PlayerDebugMode` lets Illustrator load **any** unsigned CEP panel, not only this one. That is the supported install (decided 2026-12-12); a signed panel is [S5](docs/production-plan.md#3-security-and-trust) |
 | Releases | npm package, `.mcpb`, plugin | Everyone who installs | Published from a tag by GitHub Actions with npm provenance (trusted publishing, no token); the plugin starts one exact npm version. CI's self-hosted Mac never runs pull requests ([docs/ci.md](docs/ci.md)) |
 

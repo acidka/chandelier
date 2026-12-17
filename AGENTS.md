@@ -3,9 +3,9 @@
 ## What this is
 **Chandelier** (люстра — Ukrainian slang for Illustrator): an MCP server that drives Adobe Illustrator fast: a persistent bridge (JXA `src/bridge/bridge-mac.js` on macOS, PowerShell/COM `src/bridge/bridge-win.ps1` on Windows, picked in `src/platform.ts`), an
 ExtendScript runtime loaded once into Illustrator (`src/runtime/core.jsx` + one module per tool family, sent as one source; `$.global.AIA`), ready builders in `src/recipes/` (`run_script {recipe}`), and a
-TypeScript MCP server (`src/`, built to `dist/`), an experimental CEP panel for events and chat (`src/cep/`, opt-in `CHANDELIER_TRANSPORT=panel`; `codex-bridge`
+TypeScript MCP server (`src/`, built to `dist/`), a CEP panel for events and chat (`src/cep/`, opt-in `CHANDELIER_TRANSPORT=panel`; `codex-bridge`
 runs Codex CLI on panel messages, `src/codex-bridge.ts`), packaged for npm (`chandelier-mcp`), as a Claude Code plugin
-(`plugin/`) and as a Claude Desktop bundle (`scripts/build-mcpb.mjs`). Plan and decisions: `docs/plan.md`. Open work: `docs/roadmap.md`. History: `CHANGELOG.md`.
+(`plugin/`; the same folder is a Cursor plugin, `plugin/.cursor-plugin/`) and as a Claude Desktop bundle (`scripts/build-mcpb.mjs`). Plan and decisions: `docs/plan.md`. Open work: `docs/roadmap.md`. History: `CHANGELOG.md`.
 
 ## Commands
 Use Node ≥ 22.15 (if `node` on your PATH is older, run a newer one by its full path).

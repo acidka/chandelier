@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2026-12-15 (bugs #1–#26, #28–#44 fixed or closed; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2026-12-17 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered
@@ -13,7 +13,6 @@ Illustrator-side issues seen on Windows are quirks C30, C31. #27 is on branch `f
 
 | # | Sev. | Found | Where | Bug | Workaround | Fix idea |
 |---|---|---|---|---|---|---|
-| #44 | ✅ | 2026-12-15 | issue #5 (Illustrator 31, reporter) | Persistent `MRAP` on some rasters: `modify_items {x}` and `align_items` on a freshly placed raster, `get_items` and `export {refs}` on fixture C's raster, also after retries; `modify_items {opacity}` works. Not reproduced on 29.1 | `run_script` with your own bounds | Repro matrix of image kinds; a fallback bounds source; `E_MRAP` code ([plan A5](issue-5-plan.md#a5--persistent-mrap-on-some-rasters-fresh-place-and-fixture-c)). **Fixed 2026-12-16**: reproduced on 29.1 (every `get_items` on a freshly placed PNG); `getPageItemFromUuid` returns the image as a GroupItem whose `file`/`matrix` are undefined (quirk C42); `A.byUuid` finds the real item. `test/live-090.mjs` |
 | #45 | 🟡 | 2026-12-16 | Panel, macOS, after an external display is unplugged (Illustrator 29.1, owner) | The panel's content is drawn about twice as large and cut off by its window. Inside the page all is right (CDP: `devicePixelRatio` 2, viewport 350 × 400, 12 px text, no zoom): the host doubles CEF's Retina bitmap once more. CEP/Illustrator, not our code | Close the panel and reopen it (Window > Extensions > Chandelier); else restart Illustrator | 0.9.0: the panel reopens itself after a display change (screen size or pixel ratio), through the starter ([panel-plan](panel-plan.md)); waits for the owner's display test |
 
 ## To verify
@@ -31,6 +30,8 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2026-12-17 | Issue #5 (0.9.0 re-test on Illustrator 31 `zh_CN`): 🟡 a malformed ref (`"__nope__"`) came back `E_ILLUSTRATOR`, now `E_ARGS`; 🟡 a `run_script` batch step returning `{ok:false}` came back `E_INTERNAL`, now `E_SCRIPT`. The reporter confirmed on 31 what 0.8.12 and 0.9.0 fixed: #44, unreadable fonts (C37), localized PDF presets (C38), PNG alpha (C39), blank exports | unit `errors.test.ts`; checked live 2026-12-17 (released in 0.9.1) |
+| 2026-12-16 | #44 🔴 (issue #5, Illustrator 31) persistent `MRAP` on some rasters: `modify_items {x}`, `align_items`, `get_items` and `export {refs}` on a freshly placed or embedded image. `getPageItemFromUuid` returns such an image as a GroupItem whose `file` / `matrix` are undefined (quirk C42); `A.byUuid` finds the real item. Confirmed on 31 by the reporter (2026-12-17) | `test/live-090.mjs` |
 | 2026-12-15 | Issue #5 (0.8.11 field run, Illustrator 31): 🔴 one unreadable font broke `fonts`, `create_text {font}` and `preflight missing_font` (C37); 🔴 replies over 20 000 characters were cut mid-JSON; 🟠 `ungroup {release_clip: false}` still dissolved clipped groups; 🔴 PDF export failed on a localized Illustrator (C38); 🟠 transparent PNGs without alpha (C39) | [plan](issue-5-plan.md), `test/live-issue5.mjs` |
 | 2026-12-15 | V7 verified: the panel starter (issue #2) opens the panel on Illustrator 31.0.0, macOS, at the first activation after launch (reporter's check on 0.8.9) | [panel plan § 4](panel-plan.md#4-set-it-up) |
 | 2026-12-09 | #43 🟠 (recreate suite 08 v4, v5) `scene` edit `rN stroke` on a band with no single centreline (the figures' outline loops: branches, uneven width) left the region out of the fills and drew no stroke either: the summary said `stroke?` and the region vanished from the render and the build. Centrelines are now fitted first; a region without one goes back to a fill and the reply says so (`rN: no single centreline … kept as a fill`) | unit `block1-1127.test.ts` (fails without the fix) |

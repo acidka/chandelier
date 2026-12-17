@@ -1,4 +1,4 @@
-# Issue #5: plan for the 0.8.11 field-report findings
+# Issue #5: plan for the 0.8.11 field-report findings (and the 0.9.0 re-test)
 
 Written 2026-12-15. Source: [issue #5](https://github.com/acidka/chandelier/issues/5), the reporter's comments
 of 2026-12-15 15:42 (ranking of the 0.9.0 items) and 17:23 (live 0.8.11 run on macOS 27.3, Illustrator 31.0.0
@@ -265,6 +265,22 @@ The reporter's main request for O2 (production plan): each code states if Illust
 2. **C13:** `acorn` is a runtime dependency.
 3. **C15:** the breaker is on by default (`CHANDELIER_RETRY_LIMIT=0` turns it off).
 4. **Release:** the fixes ship as **0.8.12**.
+
+## Status (2026-12-17): all done, released in 0.8.12, 0.9.0 and 0.9.1
+
+The reporter's 0.9.0 re-test on Illustrator 31.0.0 `zh_CN` (macOS 27.3, comment of 2026-12-17 07:52) confirmed A1
+(GFKU fonts, and the "5 missing fonts" were false positives), A2, A3, A4a, A4b, A5 on fixture C, B6–B10, B12, C13–C15
+and O2+: 48 of 48 targeted checks, their regression suite 14 of 14, the P2 parity PNG byte-identical. Their four
+minor observations, answered on the issue the same day:
+
+| # | Observation | Outcome |
+|---|---|---|
+| 1 | A malformed ref (`"__nope_a1__"`) → `E_ILLUSTRATOR` | `Unknown reference` is now `E_ARGS` (`ran: "no"` in a plain tool call) — 0.9.1 |
+| 2 | A `run_script` batch step returning `{ok:false}` → `E_INTERNAL` | The step carries `code: "E_SCRIPT"` and the batch error uses it — 0.9.1 |
+| 3 | `status {call}` has two reply shapes | Not by tool: a keyed call answers from the log, an unkeyed one from Illustrator's record. Documented in the [API overview](api/README.md); one shape in the 1.0 contract (D3) |
+| 4 | `get_tree` has no `has_more` / `has_note`; `preview` writes no file without `save_to` | No change: neither ever did (the booleans were the reporter's own) |
+
+Left open: B11 `duplicate_items {to_document}` and B10 resampling to a target ppi (by demand, [roadmap](roadmap.md)).
 
 ## Status (2026-12-16)
 

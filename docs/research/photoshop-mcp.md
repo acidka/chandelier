@@ -13,7 +13,10 @@ Typed error codes (ours also carry `ran`), recipes, MCP prompts (we register 2),
 Claude Desktop bundle, the MCP Registry, README translations, CONTRIBUTING / SECURITY / issue templates, never
 launching the app on a health check.
 
-## Worth taking (on the [roadmap](../roadmap.md#from-photoshop-mcp-2026-12-16-owner-add-to-the-roadmap))
+## Worth taking (on the [roadmap](../roadmap.md#next-010-from-photoshop-mcp-2026-12-16))
+
+Shipped in 0.9.1 (2026-12-17): tool annotations, next step in errors, update notice, one-click install with a Cursor
+plugin. The rest is on the roadmap for 0.10 or later.
 
 | Idea | Theirs | For us |
 |------|--------|--------|

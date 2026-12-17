@@ -23,7 +23,7 @@ checkout). Any MCP client works: the official SDKs, or plain JSON lines.
   "clientInfo":{"name":"my-client","version":"1.0"}}}
                                                                {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",
                                                                  "capabilities":{"tools":{…},"prompts":{…},"resources":{…}},
-                                                                 "serverInfo":{"name":"chandelier","version":"0.8.8"},
+                                                                 "serverInfo":{"name":"chandelier","version":"0.9.1"},
                                                                  "instructions":"chandelier drives Adobe Illustrator…"}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}

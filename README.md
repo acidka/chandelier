@@ -73,7 +73,7 @@ Methods, every run and the caveats (one run per arm for the latest numbers): [be
 ## Quick start
 
 **Needs:** macOS or Windows 11, Adobe Illustrator 2025 or later, running (tested on 29.1 on macOS and 2027 / 31.0 on
-Windows 11 ARM64), and Node.js 22.15 or later for the Claude Code and `npx` routes.
+Windows 11 ARM64; 31.0 on macOS confirmed by a production user, [#5](https://github.com/acidka/chandelier/issues/5)), and Node.js 22.15 or later for the Claude Code and `npx` routes.
 
 **Claude Code — plugin (recommended):** the MCP server, an Illustrator skill and the `/ai-preview` and `/ai-preflight`
 commands.
@@ -200,7 +200,10 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   chat inside Illustrator: select something, write "make this red", and the agent changes exactly that; it can also
   watch your selection and wait for you.
 - **Agent-friendly.** Compact responses, conventions sent once in the server instructions, errors that say what to do
-  next, and two ready prompts: `recreate_design` and `print_export`.
+  next, and two ready prompts: `recreate_design` and `print_export`. Errors carry a stable `code`, whether anything ran (so
+  a retry is safe or not) and the call to make next; read-only tools are marked so a client can approve them without
+  asking. For pipelines: a call id on every script and batch (`status {call}` after a timeout), `key` to run a call
+  once, `batch {expect_doc}` to check the document first.
 
 ## What you can ask
 
@@ -273,8 +276,9 @@ x64 Illustrator (Illustrator on Windows ARM loads only Adobe's own panels).
      doesn't receive panel messages (the panel then keeps showing "waiting for the agent").
 3. Write in the panel's **Chat** tab. The **Status** tab shows the connection and lets you pause sharing your selection.
 
-After an external display is unplugged, the panel may show its content twice too large (a CEP quirk on macOS): close
-it and open it again from Window > Extensions > Chandelier.
+After an external display is plugged in or out, CEP on macOS can draw the panel twice too large; since 0.9.0 the panel
+notices and reopens itself, keeping an unsent message. If it still looks wrong, close it and open it again from
+Window > Extensions > Chandelier.
 
 The panel is unsigned, so the installer allows unsigned panels for your user (Adobe's `PlayerDebugMode`);
 `npx chandelier-mcp install-panel --uninstall` removes the panel. Without `CHANDELIER_TRANSPORT=panel` nothing
@@ -295,10 +299,11 @@ behind them: [plan](docs/plan.md).
 
 ## Status
 
-Current release: **0.9.0** (2026-12-16) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
+Current release: **0.9.1** (2026-12-17) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
 
 | Release | Date | What it added |
 |---------|------|---------------|
+| **0.9.1** | 2026-12-17 | For MCP clients and pipelines: every tool carries MCP annotations, so a client can auto-approve the read-only ones (`find_items`, `get_items`, `preview`, `preflight`, …); error replies add `next`, the call to make next (`E_TIMEOUT` → `status {call: "…"}`); `status` and `doctor` say when npm has a newer version (one check a day; `CHANDELIER_UPDATE_CHECK=0` turns it off); one-click install for Cursor and VS Code, and a Cursor plugin with the Illustrator skill and commands. From the 0.9.0 re-test on Illustrator 31 (#5): a malformed ref is now `E_ARGS` (was `E_ILLUSTRATOR`), a `run_script` batch step that returns `{ok:false}` is `E_SCRIPT` (was `E_INTERNAL`); the two `status {call}` reply shapes are documented. ⚠ Breaking: those two cases have new codes. |
 | **0.9.0** | 2026-12-16 | Production basics: every error is a JSON object with a stable `code` and `ran` (`no` · `maybe` · `yes`), so an agent knows whether a retry is safe; `chandelier-mcp doctor` prints a report for bug reports; tool descriptions are short and `status {guide: "<tool>"}` gives a tool's full reference, which leaves room in the tool list; the Chandelier panel is no longer experimental and reopens itself after a display change; releases wait for CI and the live suite on a Mac with Illustrator. New: `find_items {filled, stroked, clipped, clipping}`, `place {fit: "cover"}` and the effective `ppi` of placed images, `path_ops {op: "contour"}` (cut lines), `run_script` / `batch {check_doc}` (what changed, in item counts), `edit_text {max_width}`. Fixed: images addressed by uuid failed with MRAP (#44). Contribution guide, security policy, issue templates. ⚠ Breaking: every error reply is JSON `{error, code, ran, …}`; plain-text errors are gone. |
 | **0.8.12** | 2026-12-15 | Fixes from a field report on Illustrator 31 (#5): fonts that scripts can't read no longer break font lookups; long replies stay valid JSON (`truncated` says what was cut); PDF export picks the installed PDF/X-4 preset on a localized Illustrator; transparent PNGs always have alpha; `preflight` reports characters that have no glyph in their font (`missing_glyph`: empty boxes, or a fallback font); one-colour exports, point text past its artboard and `data_merge` grid cells off the artboard are reported; `path_ops` names the items it replaced; `run_script` refuses code that isn't ES3 before it runs; the same call failing 3 times in a row is refused (`CHANDELIER_RETRY_LIMIT`). ⚠ Breaking: `ungroup` of a clipped group needs `release_clip` (true removes the mask, false keeps the group). |
 | **0.8.11** | 2026-12-15 | Command receipts (#5): every `run_script` and `batch` reply carries a `call` id and whether the document has unsaved changes; `status {call}` tells whether a call finished and succeeded, even after a timeout or a lost reply; give a call a `key` and it runs only once (a repeat returns the first reply), logged in `~/.chandelier/calls.json`. `batch {expect_doc}` runs nothing unless the right document is in front; `batch {timings: true}` reports each step's time. The panel's Status tab shows how many connected clients are actually waiting for messages. |

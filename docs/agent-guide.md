@@ -145,8 +145,9 @@ does preflight + export.
 
 | What you see | What to do |
 |---|---|
+| Any error | It is JSON: `code` (stable, branch on it), `ran` (`no`: nothing changed, fix and repeat · `maybe`: check `status {call}` before repeating a write · `yes`: it ran in part, `history undo` if needed) and, for most codes, `next`: the call to make next ([errors](api/README.md#errors)) |
 | `MRAP` (1346458189) | Transient Illustrator error. Swatches, styles, text styling and reads already retry inside Illustrator (`status` shows `mrap`); if one still reaches you, retry once (`run_script {retries}` does it). If it repeats, save your documents and call `status {restart: true}`: it quits and relaunches Illustrator and reopens them (refused while one is unsaved); the runtime reloads by itself |
-| "Timed out …" | The error says whether Illustrator answers again (the call probably finished) or not (a dialog may be open, or it is still busy). Call `status`: `last_call` shows whether call #n finished and the uuids it created. Never repeat non-idempotent work before that |
+| "Timed out …" (`E_TIMEOUT`) | The error says whether Illustrator answers again (the call probably finished) or not (a dialog may be open, or it is still busy). Call `status {call: "<id>"}` (the id is in the error and in `next`): finished, ok, the uuids it created. Never repeat non-idempotent work before that; a `key` on `run_script` / `batch` makes a repeat safe |
 | "not running" | `status {launch: true}` |
 | "… has unsaved changes and was not made in this session" (`run_script`) | A crash inside a script would lose the user's edits ([quirk C35](research/illustrator-quirks.md)). Ask the user to save; save it yourself only if they agree; or `unsaved_ok: true` once they accept the risk |
 | "Illustrator has taken scripts for N h …" | Long sessions crash more often (quirks C30, C35): at the next pause save the documents, then `status {restart}` |
@@ -268,7 +269,7 @@ swatch match by the swatch's colour and stay tints. Gradients are recoloured onc
 `export`, `find_items`, `get_items` and `tools` are listed. `tools {}` lists the rest, `tools {query}` searches,
 `tools {name}` returns a schema, `tools {call, args}` runs one; step tools also work inside `batch`.
 
-## Working from the Chandelier panel (0.5, experimental)
+## Working from the Chandelier panel (0.5)
 
 Only when the `events` tool is listed (server started with `CHANDELIER_TRANSPORT=panel`; the designer opened Window >
 Extensions > Chandelier). Design and trials: [panel plan](panel-plan.md).

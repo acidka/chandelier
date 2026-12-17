@@ -74,7 +74,7 @@ JPEG 插图的描摹更干净，在 PerfectVector 自己的基准上接近它（
 ## 快速开始
 
 **需要：** macOS 或 Windows 11，正在运行的 Adobe Illustrator 2025 或更高版本（已在 macOS 上的 29.1 和 Windows 11 ARM64
-上的 2027 / 31.0 测试），使用 Claude Code 和 `npx` 时需要 Node.js 22.15 或更高版本。
+上的 2027 / 31.0 测试；macOS 上的 31.0 已由生产用户确认，[#5](https://github.com/acidka/chandelier/issues/5)），使用 Claude Code 和 `npx` 时需要 Node.js 22.15 或更高版本。
 
 **Claude Code — 插件（推荐）：** MCP 服务器、Illustrator 技能以及 `/ai-preview` 和 `/ai-preflight` 命令。
 
@@ -150,7 +150,9 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 - **在你身边** *（自 0.5 起；0.9 起不再是实验性功能）*。[Chandelier 面板](#chandelier-panel)把聊天放进 Illustrator：选中某物，
   写「把这个改成红色」，智能体就只改它。
 - **对智能体友好。** 简洁的响应，约定只在服务器说明中发送一次，错误信息会说明下一步怎么做，还有两个现成提示：
-  `recreate_design` 和 `print_export`。
+  `recreate_design` 和 `print_export`。错误带有固定的 `code`、是否已经执行（重试是否安全）以及下一步该调用
+  什么；只读工具带有标记，客户端可以不询问直接允许。面向流水线：每个脚本和批处理都有调用 ID（超时后用 `status {call}`），
+  `key` 让调用只执行一次，`batch {expect_doc}` 先检查文档。
 
 <a id="what-you-can-ask"></a>
 ## 可以让它做什么
@@ -219,9 +221,9 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 <a id="status"></a>
 ## 状态
 
-当前版本：**0.9.0**（2026-12-16），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
+当前版本：**0.9.1**（2026-12-17），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
 0.8.0 新增：更干净的 `scene` 描摹——JPEG 边缘的杂色条和零散深色并入相邻区域，细线和茎干保持完整，小点（孔、高光）
-保持原有大小。PerfectVector 基准：锚点 8 324 → 7 399，匹配 98.04 → 98.81 %。另外新增：28 种印刷品的规格与设置（`print-product` 配方）。0.8.1 新增六种印刷品（门把挂牌、桌牌、胶装封面，共 34 种），并修复了实测中发现的问题：PDF 导出包含所有画板，`preflight` 会提示可变字体。0.8.2 修复了与参考图的对比，并补充了重建指南。0.8.3：每月使用不同颜色的日历会保留各自的颜色（`calendar-month` 配方）。0.8.4 新增陷印：用 Illustrator 的陷印自动生成（“Traps”图层）、黑色叠印，以及新的 `preflight` 检查（镂空的黑色、未陷印的边缘）。0.8.5 新增更多印刷检查（总墨量、专色版、小号反白文字、安全区、网点、重复专色、图像配置文件、条码），EAN/QR 码配方、印刷标记、骑马钉拼版和分色预览。0.8.6 为修复版：`scene` 中无法转为描边的区域不再消失，工具列表也更小。 0.8.7 带来全新面板（明暗主题、中日韩输入、会话、图片附件、简体中文）和 Codex 桥接 `codex-bridge`。 0.8.8 面板支持九种语言。0.8.9：Illustrator 启动时面板自动打开（Illustrator 31 也支持），可选择本机助手，并新增每个工具的 API 文档及请求/响应示例。0.8.10：`batch` 中返回 `{ok:false}` 的 `run_script` 步骤会让批处理停止，`status` 会显示调用是否经由面板。0.8.11：`run_script` 和 `batch` 的每个回复都带有 `call` id，`status {call}` 可查询调用是否完成，`key` 让调用只执行一次，`batch {expect_doc}` 先检查文档。0.8.12：根据 Illustrator 31 上的实测报告修复：脚本无法读取的字体不再导致字体查找失败，过长的回复仍是合法 JSON，PDF 导出支持本地化版 Illustrator，`preflight` 会找出字体中没有字形的字符（`missing_glyph`），`run_script` 在运行前拒绝非 ES3 代码，同一调用连续失败三次后会被拦下。⚠ 取消编组剪切组时现在必须给出 `release_clip`。0.9.0：面向生产的基础——每个错误都是带固定 `code` 和 `ran`（`no` · `maybe` · `yes`）的 JSON，智能体可据此判断能否重试；`chandelier-mcp doctor` 生成用于报告问题的报告；工具描述变短，完整说明用 `status {guide: "<tool>"}` 查看；面板不再是实验功能，显示器变化后会自动重新打开。新增：`find_items {filled, stroked, clipped, clipping}`、`place {fit: "cover"}` 及置入图像的实际 `ppi`、`path_ops {op: "contour"}`（切割线）、`check_doc`、`edit_text {max_width}`；修复：置入图像的 MRAP。⚠ 所有错误回复现在都是 JSON `{error, code, ran, …}`。
+保持原有大小。PerfectVector 基准：锚点 8 324 → 7 399，匹配 98.04 → 98.81 %。另外新增：28 种印刷品的规格与设置（`print-product` 配方）。0.8.1 新增六种印刷品（门把挂牌、桌牌、胶装封面，共 34 种），并修复了实测中发现的问题：PDF 导出包含所有画板，`preflight` 会提示可变字体。0.8.2 修复了与参考图的对比，并补充了重建指南。0.8.3：每月使用不同颜色的日历会保留各自的颜色（`calendar-month` 配方）。0.8.4 新增陷印：用 Illustrator 的陷印自动生成（“Traps”图层）、黑色叠印，以及新的 `preflight` 检查（镂空的黑色、未陷印的边缘）。0.8.5 新增更多印刷检查（总墨量、专色版、小号反白文字、安全区、网点、重复专色、图像配置文件、条码），EAN/QR 码配方、印刷标记、骑马钉拼版和分色预览。0.8.6 为修复版：`scene` 中无法转为描边的区域不再消失，工具列表也更小。 0.8.7 带来全新面板（明暗主题、中日韩输入、会话、图片附件、简体中文）和 Codex 桥接 `codex-bridge`。 0.8.8 面板支持九种语言。0.8.9：Illustrator 启动时面板自动打开（Illustrator 31 也支持），可选择本机助手，并新增每个工具的 API 文档及请求/响应示例。0.8.10：`batch` 中返回 `{ok:false}` 的 `run_script` 步骤会让批处理停止，`status` 会显示调用是否经由面板。0.8.11：`run_script` 和 `batch` 的每个回复都带有 `call` id，`status {call}` 可查询调用是否完成，`key` 让调用只执行一次，`batch {expect_doc}` 先检查文档。0.8.12：根据 Illustrator 31 上的实测报告修复：脚本无法读取的字体不再导致字体查找失败，过长的回复仍是合法 JSON，PDF 导出支持本地化版 Illustrator，`preflight` 会找出字体中没有字形的字符（`missing_glyph`），`run_script` 在运行前拒绝非 ES3 代码，同一调用连续失败三次后会被拦下。⚠ 取消编组剪切组时现在必须给出 `release_clip`。0.9.0：面向生产的基础——每个错误都是带固定 `code` 和 `ran`（`no` · `maybe` · `yes`）的 JSON，智能体可据此判断能否重试；`chandelier-mcp doctor` 生成用于报告问题的报告；工具描述变短，完整说明用 `status {guide: "<tool>"}` 查看；面板不再是实验功能，显示器变化后会自动重新打开。新增：`find_items {filled, stroked, clipped, clipping}`、`place {fit: "cover"}` 及置入图像的实际 `ppi`、`path_ops {op: "contour"}`（切割线）、`check_doc`、`edit_text {max_width}`；修复：置入图像的 MRAP。⚠ 所有错误回复现在都是 JSON `{error, code, ran, …}`。0.9.1：每个工具都带 MCP 注解（客户端可自动批准只读工具），错误回复新增 `next`（下一步该调用什么），npm 有新版本时 `status` 和 `doctor` 会提示（每天检查一次，`CHANDELIER_UPDATE_CHECK=0` 可关闭），Cursor 和 VS Code 一键安装，以及带技能和命令的 Cursor 插件。⚠ 格式错误的引用现在是 `E_ARGS`，返回 `{ok:false}` 的 `batch` 步骤是 `E_SCRIPT`。
 
 所有版本：[CHANGELOG](CHANGELOG.md)；后续计划：[roadmap](docs/roadmap.md)；全部文档（英文）：[docs](docs/README.md)。
 

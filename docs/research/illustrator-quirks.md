@@ -2,7 +2,8 @@
 
 Sources: the maintainer's issue log from production work (A1–A10, B1–B12, 2026-11-10…21),
 the owner's agent guide (`illustrator-for-ai-agents.md`), and our own spike (C1–C3, 2026-11-22).
-Environment: Illustrator 29.1.0 (build 142), **ru_RU UI**, macOS 27.2.
+Environment: Illustrator 29.1.0 (build 142), **ru_RU UI**, macOS 27.2, unless a row names its own (Windows: C30, C31;
+Illustrator 31 from a field report: C37–C39).
 
 Each row is a **design requirement**. Status: ✅ handled in code · 🔄 spike/partial · ⏳ planned (phase).
 

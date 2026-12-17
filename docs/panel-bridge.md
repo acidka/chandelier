@@ -5,7 +5,8 @@ and answers them. Claude Code uses channels and Codex uses `chandelier-mcp codex
 ([panel plan](panel-plan.md)). Any other runtime talks to the same MCP server that it already uses for `run_script`
 and `batch`, through the `events` tool ([reference page](api/events.md); the whole tool contract with requests and
 responses: [API reference](api/README.md)). Examples below are in JavaScript and Python. Written 2026-12-12 for 0.8.8
-(issue #3).
+(issue #3); checked against 0.9.1 (2026-12-17): the `events` contract is unchanged, and since 0.9.0 an error reply is
+JSON `{error, code, ran, next?, …}` ([errors](api/README.md#errors)), so branch on `code` rather than the text.
 
 ## The setup
 

@@ -114,7 +114,8 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
 
 | What you see | What to do |
 |---|---|
-| "Timed out …" | The error says whether Illustrator answers again. Call `status`: `last_call` shows whether call #n finished and what it created. Don't repeat non-idempotent work before that |
+| Any error | JSON with `code`, `ran` (`no`: fix and repeat · `maybe`: check `status {call}` first · `yes`: it ran in part) and often `next`, the call to make next |
+| "Timed out …" | The error says whether Illustrator answers again. Call `status {call: "<id>"}` (id in the error): whether it finished and what it created. Don't repeat non-idempotent work before that |
 | "Chandelier needs Node.js 22.15 or later" | The user's default `node` is too old: show them the fix from the message (install Node 22+, make it the default, restart Claude Code) |
 | "Illustrator is not running" | Ask the user to start it (or `status {launch: true}` if they agree) |
 | "quit or crashed" | Ask the user to restart Illustrator; the runtime reloads itself |

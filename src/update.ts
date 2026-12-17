@@ -49,7 +49,7 @@ export async function refreshUpdate(o: { file?: string; now?: number; fetchFn?: 
     const v = ((await r.json()) as { version?: unknown }).version;
     if (typeof v !== 'string' || !/^\d+\.\d+\.\d+/.test(v)) return cache;
     cache = { checked: now, latest: v };
-    try { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(cache)); } catch { /* read-only home: ask again next time */ }
+    try { mkdirSync(dirname(file), { recursive: true, mode: 0o700 }); writeFileSync(file, JSON.stringify(cache), { mode: 0o600 }); } catch { /* read-only home: ask again next time */ }
     return cache;
   } catch { return cache; } // offline, blocked or slow: say nothing
 }

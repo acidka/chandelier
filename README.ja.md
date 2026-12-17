@@ -76,7 +76,7 @@ Chandelier のファイルはすべて品質チェックリストで 10 点中 9
 ## クイックスタート
 
 **必要なもの：** macOS または Windows 11、起動中の Adobe Illustrator 2025 以降（macOS の 29.1、Windows 11 ARM64 の
-2027 / 31.0 で確認）、Claude Code と `npx` を使う場合は Node.js 22.15 以降。
+2027 / 31.0 で確認。macOS の 31.0 は本番ユーザーが確認、[#5](https://github.com/acidka/chandelier/issues/5)）、Claude Code と `npx` を使う場合は Node.js 22.15 以降。
 
 **Claude Code — プラグイン（推奨）：** MCP サーバー、Illustrator スキル、`/ai-preview` と `/ai-preflight` コマンド。
 
@@ -162,7 +162,10 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
 - **あなたのそばで** *（0.5 から。0.9 で実験的扱いを終了）*。[Chandelier パネル](#chandelier-panel)は Illustrator 内の
   チャットです。何かを選んで「これを赤に」と書けば、エージェントはそれだけを変えます。
 - **エージェントに優しい。** 簡潔な応答、サーバー指示で一度だけ送る規約、次にすべきことを伝えるエラー、そして
-  2 つの既製プロンプト：`recreate_design` と `print_export`。
+  2 つの既製プロンプト：`recreate_design` と `print_export`。エラーには固定の `code`、実行済みかどうか（再試行が安全か）、
+  次に呼ぶべきツールが付きます。読み取り専用のツールには印があり、クライアントが確認なしで許可できます。パイプライン向けに、
+  スクリプトとバッチごとの呼び出し ID（タイムアウト後は `status {call}`）、一度だけ実行する `key`、先に文書を確かめる
+  `batch {expect_doc}`。
 
 <a id="what-you-can-ask"></a>
 ## 頼めること
@@ -234,10 +237,10 @@ Illustrator が必要です。
 <a id="status"></a>
 ## ステータス
 
-現在のリリース：**0.9.0**（2026-12-16）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
+現在のリリース：**0.9.1**（2026-12-17）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
 バンドル。0.8.0 の新機能：`scene` のトレースがよりきれいに。JPEG のにじみの帯や散らばった暗色は隣の領域に溶け込み、
 細い線や茎は途切れず、小さな点（穴、ハイライト）は元の大きさで残ります。PerfectVector ベンチマーク：アンカー
-8 324 → 7 399、一致率 98.04 → 98.81 %。さらに、28 種類の印刷物の仕様とセットアップ（`print-product` レシピ）。0.8.1 は印刷物を 6 種類追加（ドアハンガー、テーブルテント、無線綴じの表紙。計 34 種類）し、実地テストで見つかった問題を修正：PDF 書き出しはすべてのアートボードを含み、`preflight` は可変フォントを警告します。0.8.2 は参照画像との比較を修正し、再現ガイドを補足しました。0.8.3 では、月ごとに色を変えたカレンダーがその色を保ちます（`calendar-month` レシピ）。0.8.4 はトラッピングを追加：Illustrator のトラップによる自動トラップ（「Traps」レイヤー）、スミのオーバープリント、`preflight` の新しいチェック（ノックアウトするスミ、トラップのない境界）。0.8.5 は印刷チェックを追加（総インキ量、特色版、白抜きの小さな文字、安全領域、網点、重複した特色、画像プロファイル、バーコード）、EAN/QR コードのレシピ、トンボと印刷マーク、中綴じの面付け、色分解プレビュー。0.8.6 は修正版：`scene` で線に変換できない領域が消えなくなり、ツール一覧も小さくなりました。 0.8.7 はパネルを刷新（ライト／ダーク、CJK 入力、会話、画像の添付、中国語）し、Codex ブリッジ `codex-bridge` を追加。 0.8.8 でパネルが日本語を含む 9 言語に対応。0.8.9 では Illustrator の起動時にパネルが自動で開き（Illustrator 31 でも）、ローカルアシスタントを選べ、全ツールの API リファレンス（リクエスト/レスポンス例付き）を追加。0.8.10 では `batch` 内で `{ok:false}` を返す `run_script` ステップがバッチを止め、`status` は呼び出しがパネル経由かどうかを示します。0.8.11 では `run_script` と `batch` の各応答に `call` id が付き、`status {call}` で完了したかを確認でき、`key` で呼び出しを一度だけ実行し、`batch {expect_doc}` がドキュメントを確認します。0.8.12 は Illustrator 31 の実地レポートによる修正版：スクリプトから読めないフォントがあってもフォント検索が壊れず、長い応答も正しい JSON のまま、ローカライズ版 Illustrator でも PDF 書き出しが動き、`preflight` がフォントにグリフのない文字を検出し（`missing_glyph`）、`run_script` は ES3 でないコードを実行前に拒否し、同じ呼び出しが 3 回続けて失敗すると止めます。⚠ クリップグループの `ungroup` には `release_clip` が必要になりました。0.9.0 は本番運用の基礎：すべてのエラーが安定した `code` と `ran`（`no` · `maybe` · `yes`）を持つ JSON になり、エージェントは再試行してよいか判断できます。`chandelier-mcp doctor` はバグ報告用のレポートを出力します。ツールの説明は短くなり、全文は `status {guide: "<tool>"}` で読めます。パネルは実験段階を終え、ディスプレイの変更後に自動で開き直します。新機能：`find_items {filled, stroked, clipped, clipping}`、`place {fit: "cover"}` と配置画像の実効 `ppi`、`path_ops {op: "contour"}`（カットライン）、`check_doc`、`edit_text {max_width}`。修正：配置画像での MRAP。⚠ エラー応答はすべて JSON `{error, code, ran, …}` になりました。
+8 324 → 7 399、一致率 98.04 → 98.81 %。さらに、28 種類の印刷物の仕様とセットアップ（`print-product` レシピ）。0.8.1 は印刷物を 6 種類追加（ドアハンガー、テーブルテント、無線綴じの表紙。計 34 種類）し、実地テストで見つかった問題を修正：PDF 書き出しはすべてのアートボードを含み、`preflight` は可変フォントを警告します。0.8.2 は参照画像との比較を修正し、再現ガイドを補足しました。0.8.3 では、月ごとに色を変えたカレンダーがその色を保ちます（`calendar-month` レシピ）。0.8.4 はトラッピングを追加：Illustrator のトラップによる自動トラップ（「Traps」レイヤー）、スミのオーバープリント、`preflight` の新しいチェック（ノックアウトするスミ、トラップのない境界）。0.8.5 は印刷チェックを追加（総インキ量、特色版、白抜きの小さな文字、安全領域、網点、重複した特色、画像プロファイル、バーコード）、EAN/QR コードのレシピ、トンボと印刷マーク、中綴じの面付け、色分解プレビュー。0.8.6 は修正版：`scene` で線に変換できない領域が消えなくなり、ツール一覧も小さくなりました。 0.8.7 はパネルを刷新（ライト／ダーク、CJK 入力、会話、画像の添付、中国語）し、Codex ブリッジ `codex-bridge` を追加。 0.8.8 でパネルが日本語を含む 9 言語に対応。0.8.9 では Illustrator の起動時にパネルが自動で開き（Illustrator 31 でも）、ローカルアシスタントを選べ、全ツールの API リファレンス（リクエスト/レスポンス例付き）を追加。0.8.10 では `batch` 内で `{ok:false}` を返す `run_script` ステップがバッチを止め、`status` は呼び出しがパネル経由かどうかを示します。0.8.11 では `run_script` と `batch` の各応答に `call` id が付き、`status {call}` で完了したかを確認でき、`key` で呼び出しを一度だけ実行し、`batch {expect_doc}` がドキュメントを確認します。0.8.12 は Illustrator 31 の実地レポートによる修正版：スクリプトから読めないフォントがあってもフォント検索が壊れず、長い応答も正しい JSON のまま、ローカライズ版 Illustrator でも PDF 書き出しが動き、`preflight` がフォントにグリフのない文字を検出し（`missing_glyph`）、`run_script` は ES3 でないコードを実行前に拒否し、同じ呼び出しが 3 回続けて失敗すると止めます。⚠ クリップグループの `ungroup` には `release_clip` が必要になりました。0.9.0 は本番運用の基礎：すべてのエラーが安定した `code` と `ran`（`no` · `maybe` · `yes`）を持つ JSON になり、エージェントは再試行してよいか判断できます。`chandelier-mcp doctor` はバグ報告用のレポートを出力します。ツールの説明は短くなり、全文は `status {guide: "<tool>"}` で読めます。パネルは実験段階を終え、ディスプレイの変更後に自動で開き直します。新機能：`find_items {filled, stroked, clipped, clipping}`、`place {fit: "cover"}` と配置画像の実効 `ppi`、`path_ops {op: "contour"}`（カットライン）、`check_doc`、`edit_text {max_width}`。修正：配置画像での MRAP。⚠ エラー応答はすべて JSON `{error, code, ran, …}` になりました。0.9.1：すべてのツールに MCP アノテーション（読み取り専用のツールをクライアントが自動承認できます）、エラー応答に次の呼び出しを示す `next`、npm に新しいバージョンがあれば `status` と `doctor` が通知（1 日 1 回の確認、`CHANDELIER_UPDATE_CHECK=0` で無効）、Cursor と VS Code へのワンクリックインストール、スキルとコマンド付きの Cursor プラグイン。⚠ 書式の誤った参照は `E_ARGS`、`{ok:false}` を返す `batch` のステップは `E_SCRIPT` になりました。
 
 全リリース：[CHANGELOG](CHANGELOG.md)、今後の予定：[roadmap](docs/roadmap.md)、全ドキュメント（英語）：[docs](docs/README.md)。
 

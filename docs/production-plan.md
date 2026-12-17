@@ -1,12 +1,25 @@
 # Production-grade plan
 
 Started 2026-12-15 (after 0.8.11). Goal (owner): Chandelier is a production tool people can run a business on, not a
-pet project. Target (owner, 2026-12-15): this upgrade ships as **0.9.0**. This page lists what that takes, by area, with a priority and a rough size. The open items are also in
-the [roadmap](roadmap.md#production-grade-owner-2026-12-15); tick them there and here together.
+pet project. Target (owner, 2026-12-15): this upgrade ships as **0.9.0**. **Status (2026-12-17): the P0 items shipped in
+0.9.0 (R6 skipped); 0.9.1 added tool annotations, `next` in errors and an update notice. Open: the P1 items before 1.0,
+the P2 items after it.** This page lists what that takes, by area, with a priority and a rough size. The open items are also in
+the [roadmap](roadmap.md#production-grade-before-10-owner-2026-12-15); tick them there and here together.
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
 
-## Where it stands (2026-12-15)
+## Where it stands now (2026-12-17, 0.9.1)
+
+- CI is green and gates releases: unit tests on every push to `develop` (macOS on the self-hosted Mac, Windows hosted),
+  and the live suite on the self-hosted Mac before a tag publishes. 555 unit tests; 24 live suites on macOS.
+- `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
+- Every error is JSON with a stable `code` (23), `ran` and, for most codes, `next`; `doctor` prints a bug-report
+  summary. Still missing: the opt-in structured log (O3).
+- The panel is out of experimental; still unsigned (`PlayerDebugMode`) and not run on x64 Windows (V3, R6 skipped).
+- Tool list 57.6 of 62.5 KB after T1 and the 0.9.1 annotations.
+- No written support policy or frozen API contract yet (D2, D3).
+
+## Where it stood when the plan started (2026-12-15)
 
 Strong already:
 
@@ -44,7 +57,7 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | O1 | ✅ (2026-12-16, `src/doctor.ts`) **`chandelier-mcp doctor`**: Node, Illustrator running and version, panel installed / linked / its version, `PlayerDebugMode` per CSXS, `panel.json` pid alive and `started`, starter present, server↔panel protocol, recorded `bridge-launch.json` entry exists. Prints a report to paste into an issue | Issue #5's user built this themselves; every bug report needs it | P0 | S |
-| O2 | ✅ (2026-12-16, `src/errors.ts`; 24 codes) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY_UNKNOWN`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
+| O2 | ✅ (2026-12-16, `src/errors.ts`; 23 codes, `ran` in 0.9.0, `next` in 0.9.1) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
 | O3 | **Opt-in local log**: `CHANDELIER_LOG=<file>` (JSON lines: time, tool, call id, ms, outcome, error code, transport; never arguments or document text) | Lets a user send facts instead of memories | P1 | S |
 | O4 | **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
 
@@ -100,6 +113,9 @@ What still reads as a pet project:
 1. R1 green CI as a gate · D4 breaking-change marker · D1 contributing and templates · S1 security policy (all S)
 2. O1 `doctor` · O2 error codes · T1 tool-list budget
 3. R2 live runner · R6 Windows x64 → P1 panel out of experimental
+
+**0.9.1** (2026-12-17, outside this plan): tool annotations, `next` in errors, update notice, one-click install for
+Cursor and VS Code ([roadmap](roadmap.md#done)).
 
 **1.0**:
 

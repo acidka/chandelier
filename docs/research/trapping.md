@@ -1,7 +1,7 @@
 # Trapping: what exists, what's missing, plan (2026-12-05)
 
 Owner, 2026-12-05: high priority. This page is the research behind the roadmap section
-[Trapping](../roadmap.md#trapping-owner-2026-12-05--high-priority). Items marked *to verify* have not been tried
+[Trapping](../roadmap.md#done) (shipped in 0.8.4). Items marked *to verify* have not been tried
 live yet.
 
 ## What trapping is

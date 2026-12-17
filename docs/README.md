@@ -4,10 +4,10 @@ Chandelier is an MCP server that lets AI agents work in Adobe Illustrator **fast
 ~5 ms per call), with **few calls** (batches, one-call checks and finishes) and with **full scripting power** when the
 tools aren't enough. The [README](../README.md) is the short tour; this folder is the source of truth.
 
-> Status: **0.7.3** (2026-12-01): npm `chandelier-mcp`, MCP Registry, Claude Code plugin, Claude Desktop bundle;
-> macOS and Windows; 36 tools, among them `scene` (an image → an editable vector scene, 0.6; shape models and
-> cleaner curves, 0.7); the experimental
-> [Chandelier panel](panel-plan.md). Releases: [CHANGELOG](../CHANGELOG.md); what's open: [roadmap](roadmap.md).
+> Status: **0.9.1** (2026-12-17): npm `chandelier-mcp`, MCP Registry, Claude Code plugin, Cursor plugin, Claude
+> Desktop bundle; macOS and Windows; 36 tools (37 with the panel's `events`), among them `scene` (an image → an
+> editable vector scene), print checks and trapping, and stable error codes; the [Chandelier panel](panel-plan.md)
+> (out of experimental since 0.9.0). Releases: [CHANGELOG](../CHANGELOG.md); what's open: [roadmap](roadmap.md).
 
 ## Use it
 
@@ -25,14 +25,14 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 | [roadmap.md](roadmap.md) | What's open and next, finished phases and milestones with their exit results, rejected ideas |
 | [ci.md](ci.md) | CI: the workflows, the self-hosted Mac runner (unit tests on push, live suite before each release), its safety rules and set-up |
 | [production-plan.md](production-plan.md) | From pet project to production tool: reliability, observability, security, tokens, pipelines, product, process — priorities and sizes |
-| [issue-5-plan.md](issue-5-plan.md) | The second field report of issue #5 (0.8.11 on Illustrator 31): each finding with its cause, fix, tests and release (0.8.12, 0.9.0) |
+| [issue-5-plan.md](issue-5-plan.md) | The field reports of issue #5 (0.8.11 and 0.9.0 on Illustrator 31): each finding with its cause, fix, tests and release (0.8.12, 0.9.0, 0.9.1) |
 | [../CHANGELOG.md](../CHANGELOG.md) | What each release added, and the dated log of every change |
 | [bugs.md](bugs.md) | Known bugs and unverified parts, with workarounds and fix ideas |
 | [recreate-testing.md](recreate-testing.md) | Testing the recreate guide with fresh subagents: reference artboard first, one artboard per test, prompt template, evaluation |
 | [windows-plan.md](windows-plan.md) | The Windows version (shipped in 0.2): bridge options, COM details, steps W0–W8, risks, decisions, VM setup |
 | [api/](api/README.md) | API reference: the MCP contract (envelope, replies, errors, conventions) and one page per tool with parameters and captured request/response examples; generated from the code |
 | [panel-bridge.md](panel-bridge.md) | Answering panel messages from any other agent: the `events` loop, message fields, `say`/`chat_key`, push, JS and Python examples |
-| [panel-plan.md](panel-plan.md) | The Chandelier panel (CEP, experimental since 0.5): chat, selection events, channel wake-up; design, protocol, live trials (P1–P5), limits |
+| [panel-plan.md](panel-plan.md) | The Chandelier panel (CEP; since 0.5, out of experimental in 0.9.0): chat, selection events, channel wake-up; design, protocol, live trials (P1–P5), limits |
 | [logo-plan.md](logo-plan.md) | How the logo and GitHub hero were designed through Chandelier (done 2026-11-22), and what that job found |
 
 ## Research and measurements
@@ -42,7 +42,9 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 | [research/benchmarks.md](research/benchmarks.md) | Every measurement: per-call latency, the calendar and design-from-image agent benchmarks, the panel, targets |
 | [research/illustrator-quirks.md](research/illustrator-quirks.md) | Known Illustrator 29.x failures and how Chandelier handles each one |
 | [research/feature-gaps.md](research/feature-gaps.md) | Missing tools, user needs, all known competitors with pros and cons, the order 0.1.x–0.4 followed (2026-11-23; all shipped) |
-| [research/photoshop-mcp.md](research/photoshop-mcp.md) | What photoshop-mcp does that we don't: ideas taken onto the roadmap and ones left out (2026-12-16) |
+| [research/photoshop-mcp.md](research/photoshop-mcp.md) | What photoshop-mcp does that we don't: ideas taken onto the roadmap (the four cheap ones shipped in 0.9.1) and ones left out (2026-12-16) |
+| [research/print-requirements.md](research/print-requirements.md) | What printers' preflight checks for beyond trapping, what Chandelier covers, the gaps by priority (2026-12-05; shipped in 0.8.5) |
+| [research/trapping.md](research/trapping.md) | Trapping: what exists in Illustrator, what was missing, the plan (2026-12-05; shipped in 0.8.4) |
 | [research/competitors.md](research/competitors.md) | `ie3jp/illustrator-mcp-server` and Adobe's official MCP (beta): what they do, tool parity map |
 | [research/plan-then-run.md](research/plan-then-run.md) | Proposal, on hold: an opt-in mode where the designer approves a whole job once, then it runs at full speed |
 | [research/scene-tool.md](research/scene-tool.md) | The `scene` tool's spec (shipped in 0.6): image → editable vector scene, so free-form recreation needs fewer agent rounds |

@@ -15,11 +15,16 @@ page is built in one call, with global swatches, paragraph styles and a real ble
 - **Commands** — `/ai-preview` (show the active document and a short preflight) and `/ai-preflight` (preflight for
   print and explain what to fix).
 
+The same folder is also a Cursor plugin (`.cursor-plugin/plugin.json`, the server in `mcp.json`): copy it to
+`~/.cursor/plugins/local/chandelier` and reload the window.
+
 ## What it runs, reads and sends
 
 - **Start:** `node launch.mjs` (in this folder) runs `npx -y --prefix <this folder> --package chandelier-mcp@<version>
   chandelier-mcp`, so npm downloads the open-source [`chandelier-mcp`](https://www.npmjs.com/package/chandelier-mcp)
-  package once at that exact version and runs it on your computer. That download is the plugin's only network access.
+  package once at that exact version and runs it on your computer. Besides that download, the server asks npm once a
+  day for the latest version number, to say in `status` when an update is out (nothing else is sent;
+  `CHANDELIER_UPDATE_CHECK=0` turns it off).
 - **Illustrator:** on macOS through Apple events (`osascript`; macOS asks once whether your app may control
   Illustrator); on Windows through a PowerShell process and Illustrator's COM interface, with a small helper compiled
   once into `%LOCALAPPDATA%\chandelier\`. It never starts Illustrator unless you ask, and it changes only documents it

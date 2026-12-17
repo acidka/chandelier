@@ -58,6 +58,13 @@ from AI tools" (helpx.adobe.com, updated 2026-04-28).
 **Why it's not enough:** beta app only, no scripting escape hatch, no print features, approval click per change.
 **What to watch:** when it reaches the stable app, re-check its tool list and speed, and add it to the benchmark.
 
+**Update 2026-12-17 (field report, [issue #5](https://github.com/acidka/chandelier/issues/5)):** a production user runs
+Adobe's MCP on **Illustrator 31.0.0** (HTTP on `127.0.0.1:18412`, Bearer key, 47 tools: `ListDocuments`, `FindObjects`,
+`ListArtboards`, `GetCanvasStructure`, `CapturePreview`, …) as a read-only plane next to Chandelier, which does every
+write; its whole-tree call returned very large payloads or failed on layers with 700+ objects. A second stdio MCP
+client on the same Illustrator fought it for the session; Chandelier's panel socket did not. Not yet checked by us
+(no Illustrator 31 here); the pairing is in the [API overview](../api/README.md).
+
 ## 3. Platform outlook
 
 - **CEP** panels still work in Illustrator 2025; no end date announced for Illustrator.

@@ -75,7 +75,7 @@ PerfectVector 자체 벤치마크에서 그에 근접합니다(픽셀 일치 98.
 ## 빠른 시작
 
 **필요한 것:** macOS 또는 Windows 11, 실행 중인 Adobe Illustrator 2025 이상(macOS의 29.1, Windows 11 ARM64의
-2027 / 31.0에서 테스트), Claude Code와 `npx`를 쓸 경우 Node.js 22.15 이상.
+2027 / 31.0에서 테스트, macOS의 31.0은 실사용자가 확인, [#5](https://github.com/acidka/chandelier/issues/5)), Claude Code와 `npx`를 쓸 경우 Node.js 22.15 이상.
 
 **Claude Code — 플러그인(권장):** MCP 서버, Illustrator 스킬, `/ai-preview`와 `/ai-preflight` 명령.
 
@@ -156,7 +156,10 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
 - **당신 곁에서** *(0.5부터; 0.9에서 실험 단계 종료)*. [Chandelier 패널](#chandelier-panel)은 Illustrator 안의 채팅입니다.
   무언가를 선택하고 "이걸 빨간색으로"라고 쓰면 에이전트가 바로 그것만 바꿉니다.
 - **에이전트 친화적.** 간결한 응답, 서버 지침으로 한 번만 보내는 규칙, 다음에 할 일을 알려 주는 오류, 그리고 준비된
-  프롬프트 두 개: `recreate_design`과 `print_export`.
+  프롬프트 두 개: `recreate_design`과 `print_export`. 오류에는 고정된 `code`, 이미 실행되었는지(재시도가
+  안전한지), 다음에 할 호출이 담깁니다. 읽기 전용 도구는 표시되어 클라이언트가 묻지 않고 허용할 수 있습니다. 파이프라인용:
+  모든 스크립트와 배치의 호출 ID(타임아웃 뒤 `status {call}`), 한 번만 실행하는 `key`, 먼저 문서를 확인하는
+  `batch {expect_doc}`.
 
 <a id="what-you-can-ask"></a>
 ## 요청 예시
@@ -228,10 +231,10 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="status"></a>
 ## 상태
 
-현재 릴리스: **0.9.0**(2026-12-16), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
+현재 릴리스: **0.9.1**(2026-12-17), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
 0.8.0의 새 기능: 더 깔끔한 `scene` 트레이스 — JPEG 번짐 띠와 흩어진 어두운 색은 이웃 영역에 녹아들고, 가는 선과
 줄기는 끊기지 않으며, 작은 점(구멍, 하이라이트)은 원래 크기로 남습니다. PerfectVector 벤치마크: 기준점 8 324 → 7 399,
-일치 98.04 → 98.81 %. 그리고 28가지 인쇄물의 사양과 설정(`print-product` 레시피). 0.8.1은 인쇄물 6가지(도어 행거, 테이블 텐트, 무선 제본 표지; 모두 34가지)를 더하고 현장 테스트에서 찾은 문제를 고쳤습니다: PDF 내보내기에 모든 대지가 들어가고, `preflight`가 가변 글꼴을 경고합니다. 0.8.2는 참조 이미지 비교를 고치고 재현 가이드를 보완했습니다. 0.8.3부터 달마다 색이 다른 달력이 그 색을 유지합니다(`calendar-month` 레시피). 0.8.4는 트래핑을 더합니다: Illustrator 트랩으로 만든 자동 트랩("Traps" 레이어), 먹 중복 인쇄, `preflight`의 새 검사(녹아웃되는 먹, 트랩 없는 경계). 0.8.5는 인쇄 검사를 더합니다(총 잉크량, 특수 판, 작은 반전 글자, 안전 영역, 망점, 중복된 별색, 이미지 프로파일, 바코드). EAN/QR 코드 레시피, 인쇄 마크, 중철 하리꼬미, 색분해 미리보기도. 0.8.6은 수정 릴리스: `scene`에서 선으로 바꿀 수 없는 영역이 더 이상 사라지지 않고, 도구 목록이 작아졌습니다. 0.8.7은 패널을 새로 단장하고(라이트/다크, CJK 입력, 대화, 이미지 첨부, 중국어) Codex 브리지 `codex-bridge`를 더했습니다. 0.8.8에서 패널이 한국어를 포함한 9개 언어를 지원합니다. 0.8.9에서는 Illustrator를 시작하면 패널이 자동으로 열리고(Illustrator 31 포함), 로컬 어시스턴트를 고를 수 있으며, 모든 도구의 API 문서와 요청/응답 예시가 추가되었습니다. 0.8.10에서는 `batch` 안에서 `{ok:false}`를 반환하는 `run_script` 단계가 배치를 멈추고, `status`가 호출이 패널을 거치는지 보여 줍니다. 0.8.11에서는 `run_script`와 `batch`의 모든 응답에 `call` id가 붙고, `status {call}`로 호출이 끝났는지 확인하며, `key`로 호출을 한 번만 실행하고, `batch {expect_doc}`가 문서를 먼저 확인합니다. 0.8.12는 Illustrator 31 현장 보고에 따른 수정 릴리스입니다: 스크립트가 읽을 수 없는 글꼴이 있어도 글꼴 찾기가 깨지지 않고, 긴 응답도 올바른 JSON으로 남으며, 현지화된 Illustrator에서도 PDF 내보내기가 되고, `preflight`가 글꼴에 글리프가 없는 문자를 찾으며(`missing_glyph`), `run_script`는 ES3가 아닌 코드를 실행 전에 거부하며, 같은 호출이 세 번 연속 실패하면 멈춥니다. ⚠ 클리핑 그룹의 `ungroup`에는 이제 `release_clip`이 필요합니다. 0.9.0은 프로덕션 기반입니다: 모든 오류가 고정된 `code`와 `ran`(`no` · `maybe` · `yes`)을 가진 JSON이 되어, 에이전트가 다시 호출해도 되는지 알 수 있습니다. `chandelier-mcp doctor`는 버그 보고용 리포트를 만듭니다. 도구 설명이 짧아졌고 전체 설명은 `status {guide: "<tool>"}`로 봅니다. 패널은 더 이상 실험 기능이 아니며 디스플레이가 바뀌면 스스로 다시 열립니다. 새 기능: `find_items {filled, stroked, clipped, clipping}`, `place {fit: "cover"}`와 배치 이미지의 실제 `ppi`, `path_ops {op: "contour"}`(칼선), `check_doc`, `edit_text {max_width}`. 수정: 배치 이미지의 MRAP. ⚠ 이제 모든 오류 응답은 JSON `{error, code, ran, …}`입니다.
+일치 98.04 → 98.81 %. 그리고 28가지 인쇄물의 사양과 설정(`print-product` 레시피). 0.8.1은 인쇄물 6가지(도어 행거, 테이블 텐트, 무선 제본 표지; 모두 34가지)를 더하고 현장 테스트에서 찾은 문제를 고쳤습니다: PDF 내보내기에 모든 대지가 들어가고, `preflight`가 가변 글꼴을 경고합니다. 0.8.2는 참조 이미지 비교를 고치고 재현 가이드를 보완했습니다. 0.8.3부터 달마다 색이 다른 달력이 그 색을 유지합니다(`calendar-month` 레시피). 0.8.4는 트래핑을 더합니다: Illustrator 트랩으로 만든 자동 트랩("Traps" 레이어), 먹 중복 인쇄, `preflight`의 새 검사(녹아웃되는 먹, 트랩 없는 경계). 0.8.5는 인쇄 검사를 더합니다(총 잉크량, 특수 판, 작은 반전 글자, 안전 영역, 망점, 중복된 별색, 이미지 프로파일, 바코드). EAN/QR 코드 레시피, 인쇄 마크, 중철 하리꼬미, 색분해 미리보기도. 0.8.6은 수정 릴리스: `scene`에서 선으로 바꿀 수 없는 영역이 더 이상 사라지지 않고, 도구 목록이 작아졌습니다. 0.8.7은 패널을 새로 단장하고(라이트/다크, CJK 입력, 대화, 이미지 첨부, 중국어) Codex 브리지 `codex-bridge`를 더했습니다. 0.8.8에서 패널이 한국어를 포함한 9개 언어를 지원합니다. 0.8.9에서는 Illustrator를 시작하면 패널이 자동으로 열리고(Illustrator 31 포함), 로컬 어시스턴트를 고를 수 있으며, 모든 도구의 API 문서와 요청/응답 예시가 추가되었습니다. 0.8.10에서는 `batch` 안에서 `{ok:false}`를 반환하는 `run_script` 단계가 배치를 멈추고, `status`가 호출이 패널을 거치는지 보여 줍니다. 0.8.11에서는 `run_script`와 `batch`의 모든 응답에 `call` id가 붙고, `status {call}`로 호출이 끝났는지 확인하며, `key`로 호출을 한 번만 실행하고, `batch {expect_doc}`가 문서를 먼저 확인합니다. 0.8.12는 Illustrator 31 현장 보고에 따른 수정 릴리스입니다: 스크립트가 읽을 수 없는 글꼴이 있어도 글꼴 찾기가 깨지지 않고, 긴 응답도 올바른 JSON으로 남으며, 현지화된 Illustrator에서도 PDF 내보내기가 되고, `preflight`가 글꼴에 글리프가 없는 문자를 찾으며(`missing_glyph`), `run_script`는 ES3가 아닌 코드를 실행 전에 거부하며, 같은 호출이 세 번 연속 실패하면 멈춥니다. ⚠ 클리핑 그룹의 `ungroup`에는 이제 `release_clip`이 필요합니다. 0.9.0은 프로덕션 기반입니다: 모든 오류가 고정된 `code`와 `ran`(`no` · `maybe` · `yes`)을 가진 JSON이 되어, 에이전트가 다시 호출해도 되는지 알 수 있습니다. `chandelier-mcp doctor`는 버그 보고용 리포트를 만듭니다. 도구 설명이 짧아졌고 전체 설명은 `status {guide: "<tool>"}`로 봅니다. 패널은 더 이상 실험 기능이 아니며 디스플레이가 바뀌면 스스로 다시 열립니다. 새 기능: `find_items {filled, stroked, clipped, clipping}`, `place {fit: "cover"}`와 배치 이미지의 실제 `ppi`, `path_ops {op: "contour"}`(칼선), `check_doc`, `edit_text {max_width}`. 수정: 배치 이미지의 MRAP. ⚠ 이제 모든 오류 응답은 JSON `{error, code, ran, …}`입니다. 0.9.1: 모든 도구에 MCP 어노테이션(클라이언트가 읽기 전용 도구를 자동 승인할 수 있음), 오류 응답에 다음 호출을 알려 주는 `next`, npm에 새 버전이 있으면 `status`와 `doctor`가 알림(하루 한 번 확인, `CHANDELIER_UPDATE_CHECK=0`으로 끔), Cursor와 VS Code 원클릭 설치, 스킬과 명령이 든 Cursor 플러그인. ⚠ 형식이 잘못된 참조는 이제 `E_ARGS`, `{ok:false}`를 반환하는 `batch` 단계는 `E_SCRIPT`입니다.
 
 모든 릴리스: [CHANGELOG](CHANGELOG.md), 앞으로의 계획: [roadmap](docs/roadmap.md), 전체 문서(영어): [docs](docs/README.md).
 
