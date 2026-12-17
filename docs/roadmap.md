@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-17 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.9.1** (2026-12-17). What each release added and the dated log of every change:
+Current release: **0.10.0** (2026-12-17). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their
@@ -10,28 +10,13 @@ checklists are in git history (this file held them in full until 2026-11-27, and
 
 ## Open
 
-### Next: 0.10 (from photoshop-mcp, 2026-12-16)
-
-What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp.md)); the four cheap ones shipped in 0.9.1.
-
-- [x] ✅ (2026-12-17) **More MCP prompts**: the recipes and guide workflows as `prompts/list` entries (print product, calendar, barcode,
-  data merge, preflight + fix, trapping, recreate), slash commands in Claude Desktop, Cursor and VS Code without the plugin;
-  a unit test keeps recipes and prompts in step
-- [x] ✅ (2026-12-17, `preview {show: "user"}`; view checked in a simulated host and headless Chrome, not yet in Claude Desktop) **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not
-  sent to the model (fewer tokens), with buttons for export / preflight; the image reply stays for other clients
-- [x] ✅ (2026-12-17, `status {capabilities: true}`) **Capabilities**: what this Illustrator version and platform support (panel and `AutoVisible`, PDF presets,
-  Missing Glyph Protection, CEP on Windows ARM, …) in `status`, so an agent picks a path without trying it
-- [x] ✅ (2026-12-17, `fonts {install}`) **Install a missing font** from a file the user names (user font folder on macOS / Windows, opt-in), next to
-  `preflight missing_font`
-
 ### Production grade before 1.0 (owner, 2026-12-15)
 
 The plan with reasons, priorities and sizes: [production-plan.md](production-plan.md); tick items in both places. The
-P0 items shipped in 0.9.0 (row in [Done](#done)).
+P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#done)).
 
-- [ ] ⏳ P1 items: R3 two Illustrator versions live, R4 server/panel compatibility test, O3 opt-in log, O4 per-job
-  token budget, S2 socket hardening, F1 write lock, F2 batch dry run, F3 headless CLI, P2 first-run check, D2 support
-  policy, D3 1.0 contract (also: one shape for the two `status {call}` replies, promised on issue #5)
+- [ ] ⏳ P1 item left: R3 two Illustrator versions in one live run (needs a second Illustrator version on the release
+  Mac; the other P1 items shipped in 0.10.0)
 - [ ] 🧊 P2 items: R5 long-session watchdog, S5 signed panel option, T2 scene cache, F4 pipeline mode, F5 events out,
   P3 results gallery
 
@@ -64,13 +49,9 @@ P0 items shipped in 0.9.0 (row in [Done](#done)).
 - [ ] 🧊 Scene speed and quality ideas (analyze is ≤ 2.3 s of 5–11 min runs, so fewer calls first; region-step and
   fitting ideas, ramp hints, render-and-compare) — [scene-plan § 10](research/scene-plan.md#10-future-ideas-speed-and-quality-2026-11-27)
 
-### From the issue #5 field reports
-
-- [x] B11 `duplicate_items {to_document}`, B10 resampling to a target ppi (`place {max_ppi}`) (2026-12-17; [issue-5-plan.md](issue-5-plan.md))
-
 ### Constraints
 
-- **Tool-list budget:** 57.6 of 62.5 KB with the tool annotations (2026-12-17; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
+- **Tool-list budget:** 58.6 of 62.5 KB in 0.10.0 (57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
   list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 
@@ -117,6 +98,7 @@ P0 items shipped in 0.9.0 (row in [Done](#done)).
 | 🎯 0.8.10–0.8.12 — field reports (#5) | 2026-12-15 | Command receipts (`call`, `status {call}`, `key`), `batch {expect_doc, timings}`, unreadable fonts, JSON-safe truncation, localized PDF presets, `missing_glyph`, ES3 check, retry breaker ([issue-5-plan.md](issue-5-plan.md)) |
 | 🎯 0.9.0 — production basics ([plan](production-plan.md)) | 2026-12-16 | P0 done: stable error codes with `ran`, `doctor`, short tool descriptions (T1: 62.5 → 54.8 KB), CI on the self-hosted Mac as the release gate with the live suite, CONTRIBUTING / SECURITY / issue templates, breaking-change markers; panel out of experimental (R6 Windows x64 run skipped); bug #44 fixed; confirmed on Illustrator 31 `zh_CN` by the #5 reporter (2026-12-17) |
 | 🎯 0.9.1 — for MCP clients | 2026-12-17 | From photoshop-mcp: tool annotations, `next` in errors, update notice, one-click install for Cursor and VS Code and a Cursor plugin; #5 re-test fixes (malformed ref `E_ARGS`, `{ok:false}` step `E_SCRIPT`); all 24 macOS live suites green |
+| 🎯 0.10 — toward 1.0 | 2026-12-17 | From photoshop-mcp: MCP prompts per recipe, `status {capabilities}`, `fonts {install}`, `preview` as an MCP App. Pre-1.0 P1 ([plan](production-plan.md)): server/panel compatibility test (R4), opt-in call log (O3), job budget in the live workflow (O4), `~/.chandelier` private on Windows by SID and a loopback-only panel socket (S2), write lock per document (F1), `batch {dry_run}` (F2), `chandelier-mcp run` (F3), `chandelier-mcp try` (P2), support policy and 1.0 contract with a snapshot test ([contract.md](contract.md), D2, D3). #5 leftovers: `duplicate_items {to_document}` (B11), `place {max_ppi}` (B10), one `status {call}` shape. R3 left |
 
 ## Rejected ❌
 
