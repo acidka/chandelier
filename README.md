@@ -142,8 +142,9 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   `CHANDELIER_REPLY=full` brings back every key.
 - **Several Illustrator versions installed:** `CHANDELIER_APP` sends every call to one install — macOS: the app,
   `CHANDELIER_APP="/Applications/Adobe Illustrator 2025/Adobe Illustrator.app"`; Windows: its `Illustrator.exe`.
-- **Debug log:** `CHANDELIER_LOG=debug` writes one JSON line per tool call (tool, action, time, result, reply size) to stderr;
-  `CHANDELIER_LOG_FILE=/path/to/file` appends them to a file.
+- **Call log:** `CHANDELIER_LOG_FILE=/path/to/file` appends one JSON line per tool call (time, tool, action, call id, ms,
+  ok, error code and `ran`, transport, reply size; never arguments or document text), made to attach to a bug report.
+  `CHANDELIER_LOG=debug` writes the same to stderr with the error's first lines, for development.
 - **Something not working?** `npx -y chandelier-mcp doctor` checks Node, Illustrator (running, version; never
   launched), the panel (installed, version, `PlayerDebugMode`, open, protocol) and your `CHANDELIER_*` settings, and
   prints a report to paste into a [bug report](https://github.com/acidka/chandelier/issues/new?template=bug.yml).

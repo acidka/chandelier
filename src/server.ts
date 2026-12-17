@@ -59,7 +59,7 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   if (LOG) {
     // reply size: what the agent re-reads on every later request (text chars; images counted, not sized)
     const chars = r.content.reduce((n, c) => n + (c.type === 'text' ? c.text.length : 0), 0), images = r.content.filter((c) => c.type === 'image').length;
-    log({ tool: tool.name, ...(typeof args?.action === 'string' ? { action: args.action } : {}), ms: Math.round((performance.now() - t) * 10) / 10, ok: !r.isError, chars, ...(images ? { images } : {}), reply: ctx.settings.reply, error: r.isError ? firstText(r).slice(0, 300) : undefined });
+    log(logEntry(tool.name, args, r, { ms: Math.round((performance.now() - t) * 10) / 10, chars, images, reply: ctx.settings.reply, transport: transportOf(ctx.T) }));
   }
   return r;
 }
@@ -185,14 +185,31 @@ async function callToolInner(tool: ToolDef, args: any, ctx: Ctx): Promise<CallTo
   }
 }
 
-// Debug log (phase 5): CHANDELIER_LOG=debug writes one JSON line per tool call to stderr (MCP clients keep the
-// server's stderr in their logs); CHANDELIER_LOG_FILE=<path> appends the lines to that file instead.
+// Call log (phase 5; O3 in 0.10): one JSON line per tool call. CHANDELIER_LOG_FILE=<path> appends to that file
+// (created 0600) the facts a bug report needs and nothing from the user's documents: time, server version and pid,
+// tool, action, call id, ms, ok, error code and ran, transport, reply size. CHANDELIER_LOG=debug writes the same lines
+// to stderr (MCP clients keep it in their logs) and adds the error's first 300 characters, for development.
 const LOG = process.env.CHANDELIER_LOG === 'debug' || !!process.env.CHANDELIER_LOG_FILE;
 const firstText = (r: CallToolResult): string => String((r.content?.find((c) => c.type === 'text') as { text?: string } | undefined)?.text ?? '');
+const transportOf = (T: Ctx['T']): string => (T instanceof PanelTransport ? (T.connected ? 'panel' : 'bridge (panel not connected)') : 'bridge');
+
+/** One log line's fields: never arguments, item names or document text (only in debug mode, the error's start). */
+export function logEntry(tool: string, args: any, r: CallToolResult, m: { ms: number; chars: number; images: number; reply: string; transport: string }, debug = process.env.CHANDELIER_LOG === 'debug'): Record<string, unknown> {
+  const text = firstText(r);
+  const call = /"call":"([0-9a-z]+-\d+)"/.exec(text)?.[1];
+  let code: string | undefined, ran: string | undefined;
+  if (r.isError) { try { const j = JSON.parse(text); code = j.code; ran = j.ran; } catch { /* plain text */ } }
+  return {
+    v: VERSION, pid: process.pid, tool, ...(typeof args?.action === 'string' ? { action: args.action } : {}), ...(call ? { call } : {}),
+    ms: m.ms, ok: !r.isError, ...(code ? { code } : {}), ...(ran ? { ran } : {}), transport: m.transport,
+    chars: m.chars, ...(m.images ? { images: m.images } : {}), reply: m.reply, ...(debug && r.isError ? { error: text.slice(0, 300) } : {}),
+  };
+}
+
 function log(entry: Record<string, unknown>): void {
   const line = JSON.stringify({ t: new Date().toISOString(), ...entry }) + '\n';
   try {
-    if (process.env.CHANDELIER_LOG_FILE) appendFileSync(process.env.CHANDELIER_LOG_FILE, line);
+    if (process.env.CHANDELIER_LOG_FILE) appendFileSync(process.env.CHANDELIER_LOG_FILE, line, { mode: 0o600 });
     else process.stderr.write(line);
   } catch { /* logging never breaks a call */ }
 }

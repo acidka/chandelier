@@ -49,7 +49,7 @@ and **resources** `chandelier://skill/<name>`, the Illustrator skill that `statu
 | `CHANDELIER_CHANNEL=1` | With the panel: push the designer's messages as `notifications/claude/channel` instead of `events` ([panel bridge](../panel-bridge.md#waking-an-idle-agent-instead-of-polling)) |
 | `CHANDELIER_TOOLS=lean` (or a comma list) | A smaller tool list (`status`, `documents`, `batch`, `run_script`, `preview`, `export`, `find_items`, `get_items`) plus a `tools` tool that lists, searches, describes and calls the rest |
 | `CHANDELIER_REPLY=full` | Every reply in full (default `brief`; also `configure {reply}`) |
-| `CHANDELIER_LOG=debug`, `CHANDELIER_LOG_FILE=<path>` | One JSON line per tool call, to stderr or to that file |
+| `CHANDELIER_LOG_FILE=<path>`, `CHANDELIER_LOG=debug` | One JSON line per tool call: `t`, `v`, `pid`, `tool`, `action`, `call`, `ms`, `ok`, `code`, `ran`, `transport`, `chars`, `images`, `reply` (file `0600`; never arguments or document text). `debug`: to stderr, plus `error` (its first 300 characters) |
 | `CHANDELIER_RETRY_LIMIT` | Refuse a call that failed this many times in a row with the same arguments (default 3; `0` = off) |
 | `CHANDELIER_UPDATE_CHECK=0` | No daily check for a newer version (below) |
 | `CHANDELIER_BRIDGE_START_MS` | How long to wait for the OS bridge to start (default 15 000; slow or emulated machines) |
