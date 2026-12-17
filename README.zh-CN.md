@@ -114,6 +114,9 @@ claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Win
 Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)，
 名称为 `io.github.acidka/chandelier`。
 
+**确认能用**（Illustrator 已打开）：`npx -y chandelier-mcp try` 几秒内在新文档里做一张小测试卡片并保持打开
+（`--launch` 会先启动 Illustrator）。
+
 然后让智能体做点什么（见[可以让它做什么](#what-you-can-ask)）。macOS 权限、Node 版本、精简工具列表、调试日志、
 从源码构建：[Setup notes](README.md#quick-start)（英文）。
 

@@ -52,6 +52,7 @@ node scripts/api-examples.mjs     # re-capture docs/api/examples.json from Illus
 node scripts/compat-snapshot.mjs  # after a release: the released panel + panel transport into test/fixtures/compat (unit test compat, R4)
 node scripts/schema-size.mjs      # size of the tool list agents re-read on every request (budget: unit test)
 node scripts/reply-size.mjs       # reply sizes, configure reply "full" vs "brief" (after npm run build; exit 1 if a brief shape drifts)
+node dist/index.js try [--launch]  # first-run check (P2): a test card in a new document, preview, preflight (leaves it open)
 node dist/index.js run job.json    # a job without an MCP client (F3): batch args / steps / {tool, args}; --dry-run, --key, --launch; exit 0/1/2/3/4/64
 node dist/index.js doctor          # report for bug reports: Node, Illustrator (never launched), panel, PlayerDebugMode, protocol, settings
 node dist/index.js install-skill --dir <p>  # copy the Illustrator skill into an agent's skills folder (Codex by default; --uninstall)

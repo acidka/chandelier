@@ -122,6 +122,9 @@ Plugin und Claude-Desktop-Paket erledigen das selbst.
 Chandelier steht in der offiziellen [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)
 als `io.github.acidka/chandelier`.
 
+**Prüfen, ob es läuft** (Illustrator geöffnet): `npx -y chandelier-mcp try` legt in wenigen Sekunden eine kleine
+Testkarte in einem neuen Dokument an und lässt es offen (`--launch` startet Illustrator vorher).
+
 Dann bitte deinen Agenten um etwas (siehe [was du fragen kannst](#what-you-can-ask)). macOS-Berechtigungen,
 Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup notes](README.md#quick-start) (Englisch).
 

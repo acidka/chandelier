@@ -116,6 +116,9 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
 공식 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)에도
 `io.github.acidka/chandelier`로 등록되어 있습니다.
 
+**작동 확인**(Illustrator 실행 중): `npx -y chandelier-mcp try`가 몇 초 만에 새 문서에 작은 테스트 카드를 만들고
+열어 둡니다(`--launch`는 Illustrator를 먼저 실행).
+
 이제 에이전트에게 요청하세요([요청 예시](#what-you-can-ask) 참고). macOS 권한, Node 버전, 더 작은 도구 목록, 디버그 로그,
 소스에서 빌드: [Setup notes](README.md#quick-start)(영어).
 

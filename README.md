@@ -117,6 +117,9 @@ others; run it again after an upgrade — the server says when a copy is out of 
 Chandelier is also listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)
 as `io.github.acidka/chandelier`, for clients that install servers from it.
 
+**Check that it works** (Illustrator running): `npx -y chandelier-mcp try` makes a small test card in a new document
+in a few seconds and leaves it open (`--launch` starts Illustrator first).
+
 Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 
 <details>

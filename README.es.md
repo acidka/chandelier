@@ -123,6 +123,9 @@ skills con `npx chandelier-mcp install-skill` (Codex se detecta solo; para otros
 Chandelier está en el [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)
 oficial como `io.github.acidka/chandelier`.
 
+**Comprueba que funciona** (con Illustrator abierto): `npx -y chandelier-mcp try` crea en pocos segundos una
+pequeña tarjeta de prueba en un documento nuevo y lo deja abierto (`--launch` abre Illustrator antes).
+
 Después, pídele algo a tu agente (mira [qué puedes pedir](#what-you-can-ask)). Permisos de macOS, versión de Node,
 lista de herramientas reducida, registro de depuración, compilar desde el código: [Setup notes](README.md#quick-start)
 (en inglés).

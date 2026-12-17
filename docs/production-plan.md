@@ -94,7 +94,7 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | P1 | ✅ (2026-12-16, owner: without R6) **Panel out of experimental** | The most visible part still says "not ready" | P0 | — |
-| P2 | **First-run check**: `status {launch}` → sample document → preview, in two minutes, from the README | A new user sees success before reading docs | P1 | S |
+| P2 | ✅ (2026-12-17, `chandelier-mcp try`) **First-run check**: `status {launch}` → sample document → preview, in two minutes, from the README | A new user sees success before reading docs | P1 | S |
 | P3 | **Results gallery**: job → result image → tokens / time / tool calls, from `docs/research/benchmarks.md` | Production users buy measured results, not feature lists | P2 | M |
 
 ## 7. Process

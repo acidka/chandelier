@@ -120,6 +120,9 @@ claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Win
 Chandelier є в офіційному [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)
 як `io.github.acidka/chandelier`.
 
+**Перевірте, що все працює** (Illustrator відкритий): `npx -y chandelier-mcp try` за кілька секунд робить невелику
+тестову картку в новому документі й лишає його відкритим (`--launch` спершу запускає Illustrator).
+
 Далі попросіть агента щось зробити (див. [що можна попросити](#what-you-can-ask)). Дозволи macOS, версія Node,
 менший список інструментів, журнал налагодження, збірка з вихідного коду: [Setup notes](README.md#quick-start)
 (англійською).
