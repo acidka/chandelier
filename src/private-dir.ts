@@ -8,23 +8,35 @@ import { join } from 'node:path';
 
 export const chandelierDir = (home = homedir()): string => join(home, '.chandelier');
 
-/** The icacls arguments that leave only the current user and SYSTEM with access to `dir` and what it holds. */
-export function aclArgs(dir: string, env: Record<string, string | undefined> = process.env): string[] {
-  const user = env.USERDOMAIN && env.USERNAME ? `${env.USERDOMAIN}\\${env.USERNAME}` : env.USERNAME ?? '';
-  return [dir, '/inheritance:r', '/grant:r', `${user}:(OI)(CI)F`, '/grant:r', '*S-1-5-18:(OI)(CI)F'];
+/** The current user's SID from `whoami /user /fo csv /nh` ("pc\\ann","S-1-5-21-…"), or null. */
+export function sidOf(out: string): string | null {
+  const m = /"(S-1-\d+(?:-\d+)+)"\s*$/.exec(String(out).trim());
+  return m ? m[1] : null;
 }
+
+/** Lock ~/.chandelier down to the user and SYSTEM, in an order that can't lock the user out: the user's SID (never a
+ * name that might not resolve) and SYSTEM get explicit full access first; only when that worked does the folder stop
+ * inheriting. Any failure leaves the folder as it was. Returns what happened, for tests and doctor. */
+export function lockDown(dir: string, exec: (cmd: string, args: string[]) => string): 'locked' | 'no-sid' | 'grant-failed' | 'inherit-failed' {
+  let sid: string | null = null;
+  try { sid = sidOf(exec('whoami', ['/user', '/fo', 'csv', '/nh'])); } catch { /* no whoami */ }
+  if (!sid) return 'no-sid';
+  try { exec('icacls', [dir, '/grant:r', `*${sid}:(OI)(CI)F`, '/grant:r', '*S-1-5-18:(OI)(CI)F']); } catch { return 'grant-failed'; }
+  try { exec('icacls', [dir, '/inheritance:r']); } catch { return 'inherit-failed'; }
+  return 'locked';
+}
+
+const run = (c: string, a: string[]): string => execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
 
 let done = false;
 /** Create ~/.chandelier private (once per process); never throws. */
-export function privateDir(o: { dir?: string; platform?: NodeJS.Platform; exec?: (cmd: string, args: string[]) => void; env?: Record<string, string | undefined> } = {}): void {
+export function privateDir(o: { dir?: string; platform?: NodeJS.Platform; exec?: (cmd: string, args: string[]) => string } = {}): void {
   if (done && !o.dir) return;
   done = true;
   const dir = o.dir ?? chandelierDir();
   try {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     if ((o.platform ?? process.platform) !== 'win32') return;
-    const env = o.env ?? process.env;
-    if (!env.USERNAME) return;
-    (o.exec ?? ((c: string, a: string[]) => { execFileSync(c, a, { stdio: 'ignore', windowsHide: true }); }))('icacls', aclArgs(dir, env));
+    lockDown(dir, o.exec ?? run);
   } catch { /* a locked-down or read-only home: the files are still written with their modes */ }
 }

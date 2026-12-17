@@ -66,18 +66,21 @@ function diff(prev, cur) {
 /** S2: a peer address on this machine (IPv4 127.x, IPv6 ::1, IPv4-mapped ::ffff:127.x). */
 function isLoopback(a) { return typeof a === 'string' && /^(127\.|::1$|::ffff:127\.)/.test(a); }
 
-/** S2: on Windows, the 0700/0600 modes mean nothing: give the folder an ACL for the user and SYSTEM only (as the
- * server does, src/private-dir.ts). Once per folder; never throws. */
+/** S2: on Windows, the 0700/0600 modes mean nothing: give the folder an ACL for the user and SYSTEM only, as the
+ * server does (src/private-dir.ts, lockDown): the user's SID and SYSTEM granted first, inheritance removed only when
+ * that worked, so a failure leaves the folder as it was. Once per folder; never throws. */
 const privateDirs = new Set();
-function privateDir(dir, platform, env, exec) {
+function privateDir(dir, platform, exec) {
   if (privateDirs.has(dir)) return;
   privateDirs.add(dir);
-  platform = platform || process.platform; env = env || process.env;
-  if (platform !== 'win32' || !env.USERNAME) return;
-  const user = env.USERDOMAIN ? env.USERDOMAIN + '\\' + env.USERNAME : env.USERNAME;
+  if ((platform || process.platform) !== 'win32') return;
+  exec = exec || ((c, a) => require('child_process').execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }));
   try {
-    (exec || ((c, a) => require('child_process').execFileSync(c, a, { stdio: 'ignore', windowsHide: true })))('icacls', [dir, '/inheritance:r', '/grant:r', user + ':(OI)(CI)F', '/grant:r', '*S-1-5-18:(OI)(CI)F']);
-  } catch (e) { /* the file keeps its mode */ }
+    const m = /"(S-1-\d+(?:-\d+)+)"\s*$/.exec(String(exec('whoami', ['/user', '/fo', 'csv', '/nh'])).trim());
+    if (!m) return;
+    exec('icacls', [dir, '/grant:r', '*' + m[1] + ':(OI)(CI)F', '/grant:r', '*S-1-5-18:(OI)(CI)F']);
+    exec('icacls', [dir, '/inheritance:r']);
+  } catch (e) { /* the folder keeps its permissions */ }
 }
 
 /**
