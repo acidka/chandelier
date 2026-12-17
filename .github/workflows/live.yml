@@ -26,6 +26,8 @@ jobs:
           pgrep -qf "Adobe Illustrator.app/Contents/MacOS" || { echo "::error::Illustrator is not running on the runner Mac: open it and re-run this job"; exit 1; }
       - name: live suite (OS bridge)
         run: npm run test:live
+      - name: typical job budget (tokens and time, O4)
+        run: node scripts/job-budget.mjs --check
       - name: live suite (panel)
         run: |
           if node -e "const p=require(require('os').homedir()+'/.chandelier/panel.json'); process.kill(p.pid,0)" 2>/dev/null; then

@@ -1,0 +1,6 @@
+{
+  "_comment": "O4: limits for scripts/job-budget.mjs --check (the live workflow runs it before a release). Measured 2026-12-17 on Illustrator 29.1, macOS 27.2.1, Apple M1, brief replies: replies ≈869 tokens, input over the job ≈158 755, 0.7–2.4 s in calls. Limits: tokens +15 % (the tool list has its own budget in unit test server), time with room for a cold start. Raise them on purpose, with a CHANGELOG row.",
+  "reply_tokens": 1000,
+  "job_input_tokens": 175000,
+  "illustrator_ms": 8000
+}

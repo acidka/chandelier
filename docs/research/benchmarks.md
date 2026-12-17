@@ -605,6 +605,23 @@ default (same day: descriptions name the default keys) brings it to 56 295 (+505
 schemas + 1 938 of instructions, ≈ 17.5 k tokens per request (`scene` 3 176 chars); lean 15 506 + 2 079, ≈ 5.0 k.
 Unit budget for the full list: 60 000 chars.
 
+## Typical job budget (O4) — 2026-12-17
+
+`node scripts/job-budget.mjs [--check]` (Illustrator running; the live workflow runs `--check` before every release
+against `bench/job-budget.json`). The job: the first-run card (`chandelier-mcp try`: new 85 × 55 mm CMYK document, one
+batch of 2 swatches, a style, 2 shapes, 2 texts), then `get_items`, `find_items`, `document_info`, `modify_items`,
+`preview` (500 px), `preflight`, in a scratch document it closes. Tokens ≈ chars / 3.5, an image ≈ w × h / 750;
+"input over the job" adds the tool list and the replies so far for every request (the cost before prompt caching).
+Illustrator 29.1.0 ru_RU, macOS 27.2.1, Apple M1, Node 22.23.3, 0.10 development build, brief replies:
+
+| Calls | Tool list | Replies | Input over the job | Time in calls |
+|---|---|---|---|---|
+| 8 | ≈17 237 tokens | ≈869 tokens | ≈158 755 tokens | 0.65–0.79 s (2.4 s with a cold first document) |
+
+Per call (tokens): documents 36 · batch 232 · get_items 346 · find_items 55 · document_info 211 · modify_items 26 ·
+preview 244 (the image) · preflight 122. The tool list is 92 % of the input: it is what to keep small
+([tool list size](#tool-list-size)). Limits: replies 1 000, input 175 000, time 8 s.
+
 ## Reply size
 
 Every tool result stays in the conversation and is re-read on each later request. `node scripts/reply-size.mjs`

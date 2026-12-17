@@ -59,7 +59,7 @@ What still reads as a pet project:
 | O1 | ✅ (2026-12-16, `src/doctor.ts`) **`chandelier-mcp doctor`**: Node, Illustrator running and version, panel installed / linked / its version, `PlayerDebugMode` per CSXS, `panel.json` pid alive and `started`, starter present, server↔panel protocol, recorded `bridge-launch.json` entry exists. Prints a report to paste into an issue | Issue #5's user built this themselves; every bug report needs it | P0 | S |
 | O2 | ✅ (2026-12-16, `src/errors.ts`; 23 codes, 24 with `E_LOCKED` in 0.10, `ran` in 0.9.0, `next` in 0.9.1) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
 | O3 | ✅ (2026-12-17, the existing `CHANDELIER_LOG_FILE`, fitted to this) **Opt-in local log**: `CHANDELIER_LOG=<file>` (JSON lines: time, tool, call id, ms, outcome, error code, transport; never arguments or document text) | Lets a user send facts instead of memories | P1 | S |
-| O4 | **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
+| O4 | ✅ (2026-12-17, `scripts/job-budget.mjs --check` in the live workflow; a unit test on the fake Illustrator could not build the card) **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
 
 ## 3. Security and trust
 
