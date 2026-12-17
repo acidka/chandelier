@@ -140,7 +140,7 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
   einem Referenzbild meldet es, wie weit der Inhalt verschoben oder skaliert ist, und listet jeden Unterschied (verschoben
   und um wie viel, fehlend, zusätzlich oder geändert) mit den betroffenen Objekten. Es sieht sich Bilder und PDFs auch
   selbst an (Größe, Zoom mit Koordinatenraster, Farbproben), sodass Agenten keine Python-Bildbibliotheken installieren
-  müssen.
+  müssen. In Clients mit MCP Apps erscheint die Vorschau auch neben dem Chat, mit Preflight- und Export-Knöpfen.
 - **Vom Bild zum Vektor.** `scene` liest ein Bild (oder einen Teil davon), findet Farben und Flächen, passt jede
   gemeinsame Kante einmal an und baut gestapelte, bearbeitbare Formen mit globalen Farbfeldern in einem Rückgängig-Schritt;
   Bearbeitungen (zusammenführen, umfärben, entfernen, Text, Verläufe) und ein `refine`-Durchgang, der das Ergebnis mit dem

@@ -140,7 +140,8 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
 - **Confere o próprio trabalho.** `preview` devolve a imagem de uma prancheta, de objetos ou de uma área. Com uma imagem
   de referência, informa quanto o conteúdo foi deslocado ou escalado e lista cada diferença (movido e quanto, faltando,
   sobrando ou alterado) com os objetos. Também examina imagens e PDFs sozinho (tamanho, zoom com grade de coordenadas,
-  amostras de cor), então os agentes não precisam instalar bibliotecas de imagem em Python.
+  amostras de cor), então os agentes não precisam instalar bibliotecas de imagem em Python. Nos clientes com MCP Apps, a
+  prévia aparece também ao lado do chat, com botões de preflight e exportação.
 - **De imagem para vetor.** `scene` lê uma imagem (ou parte dela), encontra tintas e regiões, ajusta cada borda
   compartilhada uma única vez e monta formas editáveis empilhadas com amostras globais em um só passo de desfazer;
   edições (mesclar, recolorir, remover, texto, degradês) e uma passada `refine` que compara o resultado com a imagem. No

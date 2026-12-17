@@ -17,7 +17,7 @@ What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp
 - [x] ✅ (2026-12-17) **More MCP prompts**: the recipes and guide workflows as `prompts/list` entries (print product, calendar, barcode,
   data merge, preflight + fix, trapping, recreate), slash commands in Claude Desktop, Cursor and VS Code without the plugin;
   a unit test keeps recipes and prompts in step
-- [ ] ⏳ **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not
+- [x] ✅ (2026-12-17, `preview {show: "user"}`; view checked in a simulated host and headless Chrome, not yet in Claude Desktop) **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not
   sent to the model (fewer tokens), with buttons for export / preflight; the image reply stays for other clients
 - [x] ✅ (2026-12-17, `status {capabilities: true}`) **Capabilities**: what this Illustrator version and platform support (panel and `AutoVisible`, PDF presets,
   Missing Glyph Protection, CEP on Windows ARM, …) in `status`, so an agent picks a path without trying it

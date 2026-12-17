@@ -129,7 +129,8 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
   样式指南、色卡、可扫描的 EAN-13 / QR 码）。
 - **会检查自己的结果。** `preview` 返回画板、对象或区域的图像。给出参考图时，它会报告内容偏移或缩放了多少，并逐项
   列出差异（移动了多少、缺失、多余或改变）及相关对象。它还能自己查看图片和 PDF 文件（尺寸、带坐标网格的放大、取色），
-  智能体无需先安装 Python 图像库。
+  智能体无需先安装 Python 图像库。在支持 MCP Apps 的客户端里，预览还会显示在聊天旁边，
+  带有印前检查和导出按钮。
 - **图像转矢量。** `scene` 读取图像（或其一部分），找出色块和区域，每条共享边只拟合一次，并在一个撤销步骤中构建
   带全局色板的可编辑叠放形状；支持编辑（合并、改色、删除、文字、渐变）以及把结果与图像对比的 `refine`。在
   [PerfectVector 的公开描摹基准](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)

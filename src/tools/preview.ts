@@ -29,12 +29,13 @@ export const preview: ToolDef = {
   name: 'preview',
   description: `Render the active document to a PNG. One of: artboard (default active), refs (pad), region [x,y,w,h]; max_px (1024); background; save_to.
 reference: an image of the page → side by side + red difference, rmse, content_box, differences [{rect, kind, items}].
-plate C|M|Y|K|all → separations + ink coverage. more [artboards] → extra renders; preflight, info → those results too.
+plate C|M|Y|K|all → separations + ink coverage. more [artboards] → extra renders; preflight, info → those results too. show:"user" → images only to the user's preview view where the client shows MCP Apps.
 image: a file instead (PNG/JPEG; .pdf/.ai/.eps/.svg page) → px, ppi, content_box; region crops and zooms (up to 6), grid, sample [[x,y]] → colours; profile → edge tracks for create_path fit.`,
   details: `Render the active document to a PNG image. One of: artboard (default active), refs (framed by pad, default 5%), region ([x,y,w,h] from the artboard's top-left; may lie off it); with artboard, rect and differences are from its top-left. max_px = longest side (default 1024) or width in px; background white|transparent; save_to copies the PNG (with reference also <name>.compare.png).
 reference: image (PNG/JPEG) of the page to compare → [reference | preview | red difference] + rmse (0 = same), content_box (shift/scale) and up to 6 differences {rect, kind shifted (shift = preview − reference) | missing | extra | changed, items}; reference_crop [x,y,w,h] px = the page in it. With region/refs the same part of the reference is compared.
 plate C|M|Y|K|all → separations of the artboard (overprint kept; spots as process) + ink coverage.
 more [artboards] → extra renders (500 px); preflight, info (document_info) → those results too.
+show: "user" → in clients that show MCP Apps the images go only to the user's preview view (with preflight, refresh and export buttons), not to you: fewer tokens when you don't need to look; elsewhere ignored.
 image: a file instead (PNG/JPEG…; .pdf/.ai/.eps/.svg page via Illustrator, page) → px, ppi, content_box, background; region (px; pages: session units; a list of up to 6: one zoom each, also with reference) crops and zooms; grid: true|step (also on a render); sample [[x,y]|[x,y,w,h]] (image: anywhere, not only in region; with reference: both, + ΔE) → hex, rgb, cmyk; profile: true|{step,min,rows} → edge tracks {id, tone, above, below, pts} for create_path fit.`,
   shape: {
     artboard: z.number().min(0).optional(),
@@ -49,6 +50,7 @@ image: a file instead (PNG/JPEG…; .pdf/.ai/.eps/.svg page via Illustrator, pag
     reference_crop: z.array(z.number()).length(4).optional(),
     more: z.array(z.number().min(0)).max(12).optional(),
     preflight: z.boolean().optional(),
+    show: z.enum(['model', 'user']).optional(),
     info: z.boolean().optional(),
     image: z.string().optional(),
     page: z.number().min(1).optional(),

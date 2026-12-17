@@ -141,7 +141,8 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 - **Revisa su propio trabajo.** `preview` devuelve una imagen de una mesa de trabajo, de objetos o de una zona. Con una
   imagen de referencia, indica cuánto se ha desplazado o escalado el contenido y lista cada diferencia (movido y cuánto,
   ausente, sobrante o cambiado) con sus objetos. También examina imágenes y PDF por sí mismo (tamaño, zoom con
-  cuadrícula de coordenadas, muestras de color), así que los agentes no tienen que instalar librerías de imagen de Python.
+  cuadrícula de coordenadas, muestras de color), así que los agentes no tienen que instalar librerías de imagen de Python. En los clientes con MCP Apps, la
+  vista previa aparece también junto al chat, con botones de preflight y exportación.
 - **De imagen a vectores.** `scene` lee una imagen (o parte de ella), encuentra sus tintas y regiones, ajusta cada borde
   compartido una sola vez y construye formas editables apiladas con muestras globales en un solo paso de deshacer;
   ediciones (unir, recolorear, eliminar, texto, degradados) y una pasada `refine` que compara el resultado con la imagen.

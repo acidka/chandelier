@@ -22,6 +22,7 @@ import { withCode, argCode } from './errors.js';
 import { Breaker } from './breaker.js';
 import { annotationsOf } from './tools/annotations.js';
 import { registerPrompts } from './prompts.js';
+import { APP_TOOLS, PREVIEW_APP, clientHasApps, forApp, registerApp } from './app.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
 Conventions: coordinates [x, y, w, h] from the top-left of the active artboard, y down, in points (configure: units mm/in/px, origin, artboard). Colours "cmyk(100,85,30,25)", "gray(60)", "#1e2a44", "swatch:Name", "swatch:Name@50", "gradient:Name@45", "none". Refs (one or a list): uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (an earlier batch step). Uuids change when a document is reopened.
@@ -220,6 +221,8 @@ function slimToolList(server: McpServer): void {
     for (const t of res?.tools ?? []) {
       if (t.inputSchema) { delete t.inputSchema.$schema; delete t.inputSchema.additionalProperties; dropNoOps(t.inputSchema); }
       delete t.execution;
+      // MCP Apps: only clients that render apps get the view's address (others would carry it for nothing)
+      if (t._meta?.ui && !clientHasApps(server)) { delete t._meta.ui; if (!Object.keys(t._meta).length) delete t._meta; }
     }
     return res;
   });
@@ -313,13 +316,16 @@ export function createServer(opts: { transport?: Transport; tmp?: string; tools?
   for (const tool of exposed) {
     // passthrough: unknown keys reach callTool, which refuses them with a hint (the SDK would drop them silently, and a
     // guessed name — transform_items {move} — then did nothing and cost a round to notice)
-    server.registerTool(tool.name, { description: tool.description, inputSchema: z.object(tool.shape).passthrough(), annotations: annotationsOf(tool.name) }, (args: unknown) => {
+    const app = APP_TOOLS.has(tool.name);
+    server.registerTool(tool.name, { description: tool.description, inputSchema: z.object(tool.shape).passthrough(), annotations: annotationsOf(tool.name), ...(app ? { _meta: { ui: { resourceUri: PREVIEW_APP } } } : {}) }, async (args: unknown) => {
       if (T instanceof PanelTransport) T.noteAgentCall();
-      return callTool(tool, args ?? {}, ctx);
+      const r = await callTool(tool, args ?? {}, ctx);
+      return app ? forApp(r, (args as { show?: unknown } | undefined)?.show, clientHasApps(server)) : r;
     });
   }
   registerPrompts(server);
   registerSkill(server);
+  registerApp(server);
   slimToolList(server);
   codeSdkErrors(server);
   return { server, ctx };

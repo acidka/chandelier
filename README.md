@@ -171,7 +171,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 - **It looks at its work.** `preview` returns an image of an artboard, items or a region. Given a reference image, it
   reports how far the content is shifted or scaled and lists each difference — moved (by how much), missing, extra or
   changed — with the items there. It also looks at image and PDF files itself (size, zoom with a coordinate grid,
-  colour samples), so agents don't stop to install Python imaging libraries first.
+  colour samples), so agents don't stop to install Python imaging libraries first. In clients that show MCP Apps, the
+  preview also appears next to the chat, with preflight and export buttons.
 - **Images to vectors.** `scene` reads an image (or a part of it), finds its inks and regions, fits each shared edge
   once and builds stacked, editable shapes with global swatches in one undo step; edits (merge, recolour, drop, text,
   gradients) and a `refine` pass that compares the build with the image. Edges sit on sub-pixel positions, and shapes

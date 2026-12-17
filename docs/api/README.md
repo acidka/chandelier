@@ -66,6 +66,14 @@ left out to keep the tool list small. They are hints, not a security boundary: `
 `~/.chandelier/update.json`. When it is newer, `status` adds `update: {latest, current, how}` and `doctor` prints a
 warning line. Offline, it says nothing. `CHANDELIER_UPDATE_CHECK=0` turns it off.
 
+**Preview view (MCP Apps, 0.10).** For clients that announce the MCP Apps extension (`io.modelcontextprotocol/ui`
+with `text/html;profile=mcp-app` in `initialize`), `preview` carries `_meta.ui.resourceUri: "ui://chandelier/preview"`
+and the server serves that view: the preview images with **Refresh** (`preview` again), **Preflight** (error and
+warning counts) and **Export PDF…** (asks the agent in the chat). Other clients get the tool list without the `_meta`.
+`preview {show: "user"}` sends the images only to the view (`structuredContent.images: [{data, mimeType}]`, which
+hosts keep out of the model's context) and the model gets one line instead: fewer tokens when the agent doesn't need
+to look. Without MCP Apps support `show` changes nothing. The view is plain HTML with no network access.
+
 ## Replies
 
 A tool call returns `content`, a list of items:

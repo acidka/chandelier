@@ -140,7 +140,8 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
 - **Il regarde son travail.** `preview` renvoie l'image d'un plan de travail, d'objets ou d'une zone. Avec une image de
   référence, il indique de combien le contenu est décalé ou mis à l'échelle et liste chaque différence (déplacé et de
   combien, manquant, en trop ou modifié) avec les objets concernés. Il examine aussi lui-même images et PDF (taille,
-  zoom avec grille de coordonnées, échantillons de couleur) : pas besoin d'installer des bibliothèques d'image Python.
+  zoom avec grille de coordonnées, échantillons de couleur) : pas besoin d'installer des bibliothèques d'image Python. Dans les clients qui affichent les MCP
+  Apps, l'aperçu apparaît aussi à côté du chat, avec des boutons preflight et export.
 - **De l'image au vecteur.** `scene` lit une image (ou une partie), trouve ses encres et ses zones, ajuste une seule fois
   chaque bord partagé et construit des formes modifiables empilées, avec nuances globales, en une seule étape
   d'annulation ; retouches (fusionner, recolorer, supprimer, texte, dégradés) et une passe `refine` qui compare le

@@ -426,7 +426,8 @@
     "grid": "Draw labelled grid lines (true, or the step).",
     "sample": "Sample colours at [x, y] points or [x, y, w, h] areas → hex, rgb, cmyk.",
     "plate": "Render separations: C, M, Y, K or all, with ink coverage.",
-    "profile": "image: edge tracks from tone profiles (true or {step, min, rows}) for create_path fit."
+    "profile": "image: edge tracks from tone profiles (true or {step, min, rows}) for create_path fit.",
+    "show": "\"model\" (default) or \"user\" (0.10): with \"user\", in clients that show MCP Apps the images go only to the user's preview view (`structuredContent.images`), and the reply's text says so; in other clients it changes nothing."
   },
   "export": {
     "format": "pdf, png, jpg, svg or webp.",
