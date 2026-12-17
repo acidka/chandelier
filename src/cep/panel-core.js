@@ -270,6 +270,7 @@ function createPanel(opts) {
         return;
       }
       let cur;
+      const snapAt = Date.now();
       try { cur = JSON.parse(await evalScript(opts.snapshot)); } catch (e) { cur = { error: 'snapshot: ' + e.message }; }
       // A press can begin while Illustrator is returning a snapshot. Drop that result.
       if (!stopped && opts.mousePressed && await opts.mousePressed()) {
@@ -292,7 +293,8 @@ function createPanel(opts) {
         remember(e);
         broadcast({ event: e });
       }
-      afterAgent = false;
+      // a snapshot taken before an agent call ended has not seen that call's change yet: keep the mark for the next
+      if (snapAt >= lastJobEnd) afterAgent = false;
       if (events.length) changed();
     } finally { polling = false; }
   }

@@ -28,6 +28,7 @@ const fakeEval = (code: string, cb: (r: string) => void) => {
     if (code === SNAP) return cb(JSON.stringify(world));
     scripts.push(code);
     if (code === 'throw') return cb('EvalScript error.');
+    if (code === 'modify') world.saved = false; // the agent's change happens during its call, as in Illustrator
     cb('ran:' + code);
   }, 2);
 };
@@ -188,8 +189,7 @@ describe('panel socket', () => {
     expect(sel.after_agent).toBeUndefined();
     expect(T!.state).toMatchObject({ doc: 'A.ai', count: 1 });
 
-    await T!.js('modify');
-    world.saved = false;
+    await T!.js('modify'); // sets world.saved = false inside the call (changing it after left a race with the poll)
     expect(await until(() => T!.events.since(0, ['edited']).length > 0)).toBe(true);
     expect(T!.events.since(0, ['edited'])[0].after_agent).toBe(true);
 
