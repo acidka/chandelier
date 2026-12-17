@@ -88,7 +88,7 @@ describe('server', () => {
 
   it('status {capabilities} says what this Illustrator and platform offer', async () => {
     const r = await call('status', { capabilities: true });
-    expect(r.json).toMatchObject({ illustrator: { version: expect.any(String) }, export: { formats: expect.arrayContaining(['pdf', 'png']) }, panel: { possible: true }, server: { transport: 'bridge' } });
+    expect(r.json).toMatchObject({ illustrator: { version: expect.any(String) }, export: { formats: expect.arrayContaining(['pdf', 'png']) }, panel: { possible: !(process.platform === 'win32' && process.arch === 'arm64') }, server: { transport: 'bridge' } }); // no CEP on Windows ARM64
   });
 
   it('offers task prompts, one for every recipe', async () => {
