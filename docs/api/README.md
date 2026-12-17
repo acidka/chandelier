@@ -182,9 +182,10 @@ processes) and `saved` (`false` = the active document has unsaved changes after 
 whether that call finished and succeeded: `status` is `ok`, `failed`, `running` or `unknown`, from Illustrator's own
 record of its last 30 calls (kept across server and panel restarts, lost when Illustrator restarts) and, for calls
 with a `key`, from the log.
-The reply has two shapes. A keyed call answers from its log entry: `{id, tool, key, started, status, finished, ms,
-doc, reply?}`. A call without a key is known only to Illustrator: `{call, status, illustrator: {call, cmd, finished, ok,
-ms, error?, doc, created}}`. `status` (`ok`, `failed`, `running` or `unknown`) is in both.
+The reply has one shape (since 0.10): `{call, status, ms?, doc?, error?, created?, illustrator?}`, where `status` is
+`ok`, `failed`, `running` or `unknown` and `illustrator` is Illustrator's own record `{call, cmd, finished, ok, ms, error?,
+doc, created}` while it still has one. A keyed call adds its log entry: `key, tool, started, finished, reply?` (and `id`,
+the old name for `call`, until 1.0). See [the contract](../contract.md#statuscall-one-shape).
 
 Give `run_script` or `batch` a `key` (any string, e.g. a job id) to make the call run once. It is written to
 `~/.chandelier/calls.json` (the last 50 keyed calls on this machine, every server) before it is sent and again when
@@ -297,6 +298,11 @@ The examples were captured on a Russian-language Illustrator, so names Illustrat
 style, the default symbols) appear in Russian; in your Illustrator they are in its language.
 
 ## Keeping it current
+
+What stays the same between releases, and on which systems Chandelier runs, is in
+[docs/contract.md](../contract.md) (support policy and the 1.0 contract). `docs/api/contract.json` is the snapshot of
+tools, parameters with their types, and error codes; unit test `contract` fails when a build breaks it
+(`node scripts/contract.mjs` lists what, `--write` rewrites it after an addition or a planned break).
 
 ```sh
 npm run build

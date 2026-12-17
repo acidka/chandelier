@@ -71,12 +71,21 @@ export async function callStatus(ctx: Ctx, id: string): Promise<CallToolResult> 
   if (!e) {
     // not logged (another machine, or a call of another tool): Illustrator may still know it
     const rec = await illustratorRecord(ctx, id);
-    return rec ? text({ call: id, status: rec.finished ? (rec.ok ? 'ok' : 'failed') : 'running', illustrator: rec })
+    return rec ? text({ call: id, status: rec.finished ? (rec.ok ? 'ok' : 'failed') : 'running', ...core(rec), illustrator: rec })
       : fail(`No call "${id}" in the log (${'~/.chandelier/calls.json'}) or in Illustrator. status {call: "list"} shows the recent ones.`);
   }
   const { status, illustrator } = await settle(ctx, e);
-  const { reply, pid: _p, ...rest } = e;
+  const { reply, pid: _p, id: _id, ...rest } = e;
   let parsed: unknown = reply;
   try { parsed = reply ? JSON.parse(reply) : undefined; } catch { /* clipped: keep the text */ }
-  return text({ ...rest, status, ...(parsed !== undefined ? { reply: parsed } : {}), ...(illustrator ? { illustrator } : {}) });
+  // one shape (D3, promised on issue #5): call, status, ms, doc, error, created at the top in both; `id` is the
+  // keyed reply's old name for `call`, kept until 1.0
+  return text({ call: e.id, ...(illustrator ? core(illustrator) : {}), ...rest, status, id: e.id, ...(parsed !== undefined ? { reply: parsed } : {}), ...(illustrator ? { illustrator } : {}) });
+}
+
+/** The fields both shapes carry at the top, from Illustrator's record of the call. */
+function core(rec: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of ['ms', 'doc', 'error', 'created']) if (rec[k] !== undefined && rec[k] !== null) out[k] = rec[k];
+  return out;
 }

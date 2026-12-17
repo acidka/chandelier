@@ -102,8 +102,8 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | D1 | ✅ (2026-12-16) **`CONTRIBUTING.md`** (from AGENTS.md: build, tests, docs rules, release order), **issue templates** (bug: versions, transport, `doctor` output; feature), **PR template** with the docs checklist | Outside contributors (PR #1, #4) already exist | P0 | S |
-| D2 | **Support policy**: Illustrator versions (29.x, 31.x…), macOS and Windows versions, Node ≥ 22.15, how long each stays supported | Users need to know what they can rely on | P1 | S |
-| D3 | **1.0 contract**: tool names, reply shapes, error codes (O2) and `protocol` frozen; then minor = features, patch = fixes, a breaking change = major with a migration note | 0.8.x patch releases add features and changed a reply field type | P1 | M |
+| D2 | ✅ (2026-12-17, [contract.md](contract.md#support-policy-d2)) **Support policy**: Illustrator versions (29.x, 31.x…), macOS and Windows versions, Node ≥ 22.15, how long each stays supported | Users need to know what they can rely on | P1 | S |
+| D3 | ✅ (2026-12-17, [contract.md](contract.md#the-contract-d3), snapshot `docs/api/contract.json` + unit test `contract`; `status {call}` one shape) **1.0 contract**: tool names, reply shapes, error codes (O2) and `protocol` frozen; then minor = features, patch = fixes, a breaking change = major with a migration note | 0.8.x patch releases add features and changed a reply field type | P1 | M |
 | D4 | ✅ (2026-12-16: rule in the CHANGELOG header and AGENTS.md; 0.8.11 and 0.8.12 rows marked) **Breaking-change marker** in the CHANGELOG release rows until 1.0 (e.g. "⚠ call ids are strings") | Integrators read release notes | P0 | S |
 
 ## Order

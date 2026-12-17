@@ -47,6 +47,7 @@ scripts/windows/run-interactive.ps1  # over SSH: run a command in the VM's deskt
 node test/live-scene.mjs           # scene tool: analyze → build → undo/redo → rebuild with hand work → refine → part crop (own document); REPLY=brief for the default reply mode
 node bench/scene-bench.mjs <image>  # scene timings and payload; bench/scene-headroom.mjs <image> [crop] [roi]: error per pipeline stage
 claude plugin validate plugin     # Claude Code plugin (plugin/: manifest, skill, commands); marketplace in .claude-plugin/
+node scripts/contract.mjs [--write]  # D3: what this build breaks in docs/api/contract.json (tools, params, types, error codes); --write after an addition
 node scripts/api-docs.mjs         # API reference docs/api/*.md from the tool schemas + params.json + examples.json (after npm run build; --check)
 node scripts/api-examples.mjs     # re-capture docs/api/examples.json from Illustrator (own scratch document; PANEL=0 without the panel)
 node scripts/compat-snapshot.mjs  # after a release: the released panel + panel transport into test/fixtures/compat (unit test compat, R4)
@@ -80,7 +81,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 - **The API reference is ALWAYS current.** Any change to a tool — a parameter added, renamed or removed, its type,
   range or default, the description, the reply shape, the errors — updates [docs/api](docs/api/README.md) in the same
   commit: the meaning in `docs/api/params.json`, the examples (`node scripts/api-examples.mjs` re-captures them; add
-  calls for a new tool or option there), then `node scripts/api-docs.mjs`. Changes to the transport, the reply
+  calls for a new tool or option there), then `node scripts/api-docs.mjs`. A new tool, parameter, enum value or error code also rewrites the contract snapshot (`node scripts/contract.mjs --write`, [docs/contract.md](docs/contract.md)); a removal, rename or type change is a break (D4 marker). Changes to the transport, the reply
   envelope, errors or conventions update `docs/api/README.md` by hand. Unit test `api-docs` fails when they drift.
 - **The README is the project's face.** When status, numbers, tools or install steps change, update it too; every
   number in it comes from `docs/research/benchmarks.md`.

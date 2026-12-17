@@ -350,7 +350,8 @@ claude plugin validate plugin   # the Claude Code plugin (plugin/) and its marke
 ```
 
 How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md); every rule, for people and coding agents: [AGENTS.md](AGENTS.md).
-Security: [SECURITY.md](SECURITY.md). CI and the release gates: [docs/ci.md](docs/ci.md).
+Security: [SECURITY.md](SECURITY.md). Supported versions and what stays stable between releases:
+[docs/contract.md](docs/contract.md). CI and the release gates: [docs/ci.md](docs/ci.md).
 
 ## Contributors
 

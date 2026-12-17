@@ -27,8 +27,8 @@ afterEach(() => { for (const s of stop.reverse()) s(); stop = []; });
 
 async function pair(panelSide: 'now' | 'old', serverSide: 'now' | 'old') {
   const home = mkdtempSync(join(tmpdir(), 'aia-compat-'));
-  const world = { doc: 'A.ai', docs: 1, saved: true, count: 0, items: [] as { uuid: string; type: string; name: string }[] };
-  const evalScript = (code: string, cb: (r: string) => void) => setTimeout(() => cb(code === SNAP ? JSON.stringify(world) : 'ran:' + code), 2);
+  const world = { doc: 'A.ai', docs: 1, saved: true, count: 0, items: [] as { uuid: string; type: string; name: string }[], snaps: 0 };
+  const evalScript = (code: string, cb: (r: string) => void) => setTimeout(() => { if (code === SNAP) world.snaps++; cb(code === SNAP ? JSON.stringify(world) : 'ran:' + code); }, 2);
   const panel = sides.panel[panelSide]({ evalScript, snapshot: SNAP, home, pollMs: 20, version: panelSide === 'old' ? OLD : 'now' });
   await panel.start();
   const T = new sides.server[serverSide]({ file: panelFile(home), retryMs: 0, command: process.execPath, args: [FAKE_BRIDGE] });
@@ -46,6 +46,9 @@ describe(`panel protocol 1: this build with ${OLD}`, () => {
       expect(T.spawns).toBe(0); // never fell back to the OS bridge
       expect(T.panelProtocol).toBe(1);
       expect(T.panelVersion).toBe(p === 'old' ? OLD : 'now');
+      // the panel's first snapshot is its baseline: a selection made before it is no change (a race under load)
+      const seen = world.snaps;
+      expect(await until(() => world.snaps >= seen + 2, 10000)).toBe(true);
       world.count = 1; world.items = [{ uuid: '42', type: 'TextFrame', name: 'Headline' }];
       expect(await until(() => T.events.since(0, ['selection']).length > 0)).toBe(true);
       expect(T.events.since(0, ['selection'])[0]).toMatchObject({ count: 1, items: [{ uuid: '42' }] });

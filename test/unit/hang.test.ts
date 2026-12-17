@@ -54,7 +54,7 @@ describe('command receipts', () => {
     expect(r).toMatchObject({ result: 2, call: expect.stringMatching(/^[0-9a-f]{6}-\d+$/) });
     expect(r.saved).toBe(true);
     const s = JSON.parse((await call('status', { call: r.call })).text);
-    expect(s).toMatchObject({ call: r.call, status: 'ok', illustrator: { cmd: 'script', finished: true, ok: true } });
+    expect(s).toMatchObject({ call: r.call, status: 'ok', ms: expect.any(Number), illustrator: { cmd: 'script', finished: true, ok: true } });
     expect((await call('status', { call: 'nope-1' })).isError).toBe(true);
   });
 
@@ -78,7 +78,8 @@ describe('command receipts', () => {
     record({ id: done.call, tool: 'run_script', key: 'lost-1', pid: 2 ** 22 + 4321, started: new Date().toISOString(), status: 'running' });
     const again = JSON.parse((await call('run_script', { code: 'return 8;', key: 'lost-1' })).text);
     expect(again).toMatchObject({ already_done: true, call: done.call, reply: null, note: expect.stringMatching(/never arrived/) });
-    expect(JSON.parse((await call('status', { call: done.call })).text)).toMatchObject({ status: 'ok', key: 'lost-1' });
+    // one shape (D3): call, status and Illustrator's ms at the top, as for a call without a key; id kept until 1.0
+    expect(JSON.parse((await call('status', { call: done.call })).text)).toMatchObject({ call: done.call, id: done.call, status: 'ok', key: 'lost-1', ms: expect.any(Number) });
   });
 
   it('a keyed call nobody can account for is refused, not repeated (here the bridge restart took the fake Illustrator)', async () => {
