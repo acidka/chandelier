@@ -63,6 +63,26 @@ function diff(prev, cur) {
   return ev;
 }
 
+/** S2: a peer address on this machine (IPv4 127.x, IPv6 ::1, IPv4-mapped ::ffff:127.x). */
+function isLoopback(a) { return typeof a === 'string' && /^(127\.|::1$|::ffff:127\.)/.test(a); }
+
+/** S2: on Windows, the 0700/0600 modes mean nothing: give the folder an ACL for the user and SYSTEM only, as the
+ * server does (src/private-dir.ts, lockDown): the user's SID and SYSTEM granted first, inheritance removed only when
+ * that worked, so a failure leaves the folder as it was. Once per folder; never throws. */
+const privateDirs = new Set();
+function privateDir(dir, platform, exec) {
+  if (privateDirs.has(dir)) return;
+  privateDirs.add(dir);
+  if ((platform || process.platform) !== 'win32') return;
+  exec = exec || ((c, a) => require('child_process').execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }));
+  try {
+    const m = /"(S-1-\d+(?:-\d+)+)"\s*$/.exec(String(exec('whoami', ['/user', '/fo', 'csv', '/nh'])).trim());
+    if (!m) return;
+    exec('icacls', [dir, '/grant:r', '*' + m[1] + ':(OI)(CI)F', '/grant:r', '*S-1-5-18:(OI)(CI)F']);
+    exec('icacls', [dir, '/inheritance:r']);
+  } catch (e) { /* the folder keeps its permissions */ }
+}
+
 /**
  * opts: evalScript(code, cb(result: string)) · snapshot (ExtendScript source) · home (for the discovery file) ·
  * pollMs (default 500) · mousePressed() (boolean or promise, independent of Illustrator) · version · agent ·
@@ -250,6 +270,7 @@ function createPanel(opts) {
         return;
       }
       let cur;
+      const snapAt = Date.now();
       try { cur = JSON.parse(await evalScript(opts.snapshot)); } catch (e) { cur = { error: 'snapshot: ' + e.message }; }
       // A press can begin while Illustrator is returning a snapshot. Drop that result.
       if (!stopped && opts.mousePressed && await opts.mousePressed()) {
@@ -272,12 +293,15 @@ function createPanel(opts) {
         remember(e);
         broadcast({ event: e });
       }
-      afterAgent = false;
+      // a snapshot taken before an agent call ended has not seen that call's change yet: keep the mark for the next
+      if (snapAt >= lastJobEnd) afterAgent = false;
       if (events.length) changed();
     } finally { polling = false; }
   }
 
   function onSocket(sock) {
+    // S2: only this machine (the server listens on 127.0.0.1; this holds even if that ever changes)
+    if (!isLoopback(sock.remoteAddress)) { sock.destroy(); return; }
     let buf = '', authed = false;
     sock.setEncoding('utf8');
     sock.setNoDelay(true);
@@ -356,6 +380,7 @@ function createPanel(opts) {
 
   function writeDiscovery() {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    privateDir(path.dirname(file));
     // started: tells a file left by a killed panel from a live one whose pid was reused (issue #5)
     fs.writeFileSync(file, JSON.stringify({ port, token, pid: process.pid, started: new Date().toISOString(), version: opts.version || '', protocol: PROTOCOL }), { mode: 0o600 });
   }
@@ -464,4 +489,4 @@ function createPanel(opts) {
   };
 }
 
-module.exports = { createPanel, diff, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL };
+module.exports = { createPanel, diff, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL, isLoopback, privateDir };
