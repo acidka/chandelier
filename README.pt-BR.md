@@ -168,7 +168,8 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
 - **Ao seu lado** *(desde a 0.5; não mais experimental desde a 0.9)*. O [painel do Chandelier](#chandelier-panel) coloca um chat dentro
   do Illustrator: selecione algo, escreva «deixe isto vermelho» e o agente muda exatamente isso.
 - **Feito para agentes.** Respostas compactas, convenções enviadas uma vez nas instruções do servidor, erros que dizem
-  o que fazer em seguida e dois prompts prontos: `recreate_design` e `print_export`. Os erros trazem um `code` estável, se algo chegou a rodar
+  o que fazer em seguida e dez prompts prontos (comandos de barra nos clientes que os mostram): recriar um design, produtos
+  gráficos, calendários, etiquetas, códigos de barras, mala direta, preflight, trapping, exportação. Os erros trazem um `code` estável, se algo chegou a rodar
   (se repetir é seguro) e a próxima chamada; as ferramentas só de leitura vêm marcadas para o cliente aprová-las sem
   perguntar. Para pipelines: um id em cada script e lote (`status {call}` após um timeout), `key` para rodar uma chamada
   uma única vez, `batch {expect_doc}` para conferir o documento antes.

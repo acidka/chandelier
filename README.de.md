@@ -169,7 +169,8 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
 - **An deiner Seite** *(seit 0.5; seit 0.9 nicht mehr experimentell)*. Das [Chandelier-Panel](#chandelier-panel) bringt einen Chat
   in Illustrator: etwas auswählen, «mach das rot» schreiben, und der Agent ändert genau das.
 - **Agentenfreundlich.** Kompakte Antworten, Konventionen einmal in den Server-Anweisungen, Fehler, die sagen, was als
-  Nächstes zu tun ist, und zwei fertige Prompts: `recreate_design` und `print_export`. Fehler tragen einen festen `code`, ob schon etwas lief
+  Nächstes zu tun ist, und zehn fertige Prompts (Slash-Befehle in Clients, die sie zeigen): Design nachbauen, Druckprodukte,
+  Kalender, Etiketten, Barcodes, Serienbriefe, Preflight, Überfüllung, Export. Fehler tragen einen festen `code`, ob schon etwas lief
   (ob eine Wiederholung sicher ist) und den nächsten Aufruf; lesende Werkzeuge sind markiert, damit ein Client sie ohne
   Nachfrage erlauben kann. Für Pipelines: eine Aufruf-ID für jedes Skript und jeden Batch (`status {call}` nach einem
   Timeout), `key` für genau einen Lauf, `batch {expect_doc}` prüft vorher das Dokument.

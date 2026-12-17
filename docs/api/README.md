@@ -36,7 +36,9 @@ checkout). Any MCP client works: the official SDKs, or plain JSON lines.
 ```
 
 The `instructions` string in the `initialize` result holds the conventions below in short form. Agents read it once
-per session instead of in every tool description. The server also offers MCP **prompts** (`recreate_design`, `print_export`)
+per session instead of in every tool description. The server also offers MCP **prompts** (0.10: `recreate_design`, `print_export`,
+`preflight_fix`, `print_product`, `calendar`, `labels_sheet`, `barcode`, `style_guide`, `data_merge`, `trapping`; one
+for every recipe, unit test `server`)
 and **resources** `chandelier://skill/<name>`, the Illustrator skill that `status {guide}` returns.
 
 ### Environment

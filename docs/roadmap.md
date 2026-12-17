@@ -14,7 +14,7 @@ checklists are in git history (this file held them in full until 2026-11-27, and
 
 What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp.md)); the four cheap ones shipped in 0.9.1.
 
-- [ ] ⏳ **More MCP prompts**: the recipes and guide workflows as `prompts/list` entries (print product, calendar, barcode,
+- [x] ✅ (2026-12-17) **More MCP prompts**: the recipes and guide workflows as `prompts/list` entries (print product, calendar, barcode,
   data merge, preflight + fix, trapping, recreate), slash commands in Claude Desktop, Cursor and VS Code without the plugin;
   a unit test keeps recipes and prompts in step
 - [ ] ⏳ **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not

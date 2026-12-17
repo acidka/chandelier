@@ -200,7 +200,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   chat inside Illustrator: select something, write "make this red", and the agent changes exactly that; it can also
   watch your selection and wait for you.
 - **Agent-friendly.** Compact responses, conventions sent once in the server instructions, errors that say what to do
-  next, and two ready prompts: `recreate_design` and `print_export`. Errors carry a stable `code`, whether anything ran (so
+  next, and ten ready prompts (slash commands in clients that show them): recreate a design, print
+  products, calendars, labels, barcodes, data merge, preflight, traps, export. Errors carry a stable `code`, whether anything ran (so
   a retry is safe or not) and the call to make next; read-only tools are marked so a client can approve them without
   asking. For pipelines: a call id on every script and batch (`status {call}` after a timeout), `key` to run a call
   once, `batch {expect_doc}` to check the document first.

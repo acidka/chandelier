@@ -21,6 +21,7 @@ import { staleSkills } from './install-skill.js';
 import { withCode, argCode } from './errors.js';
 import { Breaker } from './breaker.js';
 import { annotationsOf } from './tools/annotations.js';
+import { registerPrompts } from './prompts.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
 Conventions: coordinates [x, y, w, h] from the top-left of the active artboard, y down, in points (configure: units mm/in/px, origin, artboard). Colours "cmyk(100,85,30,25)", "gray(60)", "#1e2a44", "swatch:Name", "swatch:Name@50", "gradient:Name@45", "none". Refs (one or a list): uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (an earlier batch step). Uuids change when a document is reopened.
@@ -254,32 +255,6 @@ function registerSkill(server: McpServer): void {
 export function staleNote(stale: { path: string; version: string }[]): string {
   if (!stale.length) return '';
   return `\nThe Illustrator skill at ${stale.map((s) => `${s.path} (${s.version})`).join(', ')} is from another Chandelier version than this server (${VERSION}): where it differs, status {guide} is current. Tell the user once: npx chandelier-mcp install-skill updates it.`;
-}
-
-/** Ready-made task prompts (MCP prompts) for the two most common jobs. */
-function registerPrompts(server: McpServer): void {
-  server.registerPrompt('recreate_design', {
-    title: 'Recreate a design from an image',
-    description: 'Rebuild a flat design (poster, calendar, price list…) from a screenshot or photo as an editable, print-ready Illustrator file.',
-    argsSchema: { image: z.string().describe('path of the image'), output: z.string().describe('path of the .ai to save'), notes: z.string().optional() },
-  }, ({ image, output, notes }) => ({ messages: [{ role: 'user', content: { type: 'text', text:
-`Recreate the design in ${image} in Illustrator as an editable CMYK document and save it as ${output}.
-1. Look at the image with preview {image: "${image}", grid: true} (pixel size, content_box = the page's pixel box). Find the page format from its aspect ratio (1.414 A-series, 1.294 US Letter, 1.25 8×10 in, 1.0 square).
-2. List the parts (titles, rules, grids, repeated blocks, photo areas) and the colour and text roles. Copy the structure, not the artwork: leave photos, logos and brand names out (named placeholder boxes instead) and fix obvious mistakes in the reference.
-3. Measure in image pixels (preview {image, region, grid} zooms a part with labelled lines; sample: [[x, y]] gives colours) and convert with one factor (page width in points ÷ page width in pixels). Font size ≈ cap height in px ÷ 0.7 × factor.
-4. documents new; one batch of global swatches (one per colour role) and paragraph styles (one per text role); then build with batches (items[] / grid) or one run_script builder. Every text gets its paragraph style; name layers and groups.
-5. preview {reference: "${image}", reference_crop: the page's pixel box, preflight: true}; fix what content_box and differences show (each: kind shifted/missing/extra/changed, shift, items) and what preflight shows; compare once more.
-6. documents save {path: "${output}"} (leave it open). Report what differs from the reference and why.${notes ? '\nNotes: ' + notes : ''}` } }] }));
-  server.registerPrompt('print_export', {
-    title: 'Print check and export',
-    description: 'Preflight the active document, fix what blocks printing, and export a PDF/X-4 with bleed.',
-    argsSchema: { output: z.string().describe('path of the PDF'), bleed: z.string().optional().describe('e.g. "3 mm" or "0.125 in"; default: the document bleed') },
-  }, ({ output, bleed }) => ({ messages: [{ role: 'user', content: { type: 'text', text:
-`Get the active Illustrator document ready for print and export it to ${output}.
-1. document_info {fields: ["artboards"]}: note the colour space, artboards and bleed.
-2. preflight. Fix every error (missing fonts, RGB images, overset text, white overprint) or explain why it can't be fixed; mention warnings worth a look (low-res images, hairlines, art at the edge without bleed).
-3. export {format: "pdf", artboards: "all", path: "${output}"${bleed ? ', bleed: <' + bleed + ' in session units>' : ''}}: PDF/X-4, trim and bleed boxes set.
-4. Report the file, its pages and boxes (from the export result) and what preflight found.` } }] }));
 }
 
 const LEAN_NOTE = `

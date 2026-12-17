@@ -171,7 +171,8 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
 - **À vos côtés** *(depuis la 0.5 ; plus expérimental depuis la 0.9)*. Le [panneau Chandelier](#chandelier-panel) met un chat dans
   Illustrator : sélectionnez quelque chose, écrivez « mets ça en rouge », et l'agent change exactement cela.
 - **Pensé pour les agents.** Réponses compactes, conventions envoyées une fois dans les instructions du serveur, erreurs
-  qui disent quoi faire ensuite et deux prompts prêts : `recreate_design` et `print_export`. Les erreurs portent un `code` stable, ce qui a déjà
+  qui disent quoi faire ensuite et dix prompts prêts (commandes slash dans les clients qui les affichent) : refaire un design, produits
+  imprimés, calendriers, étiquettes, codes-barres, fusion de données, preflight, grossi-maigri, export. Les erreurs portent un `code` stable, ce qui a déjà
   tourné (une nouvelle tentative est-elle sûre ?) et l’appel suivant ; les outils en lecture seule sont marqués pour que
   le client les autorise sans demander. Pour les pipelines : un id d’appel pour chaque script et batch (`status {call}`
   après un timeout), `key` pour n’exécuter un appel qu’une fois, `batch {expect_doc}` pour vérifier d’abord le document.

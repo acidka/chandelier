@@ -4,6 +4,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../src/server.js';
+import { PROMPTS } from '../../src/prompts.js';
+import { recipeList } from '../../src/tools/run_script.js';
 import { Transport } from '../../src/transport/transport.js';
 
 const FAKE = fileURLToPath(new URL('./fake-illustrator.mjs', import.meta.url));
@@ -84,9 +86,14 @@ describe('server', () => {
     expect((r.contents[0] as any).text).toBe((await call('status', { guide: 'recreate' })).texts[0]);
   });
 
-  it('offers the two task prompts', async () => {
+  it('offers task prompts, one for every recipe', async () => {
     const names = (await client.listPrompts()).prompts.map((p) => p.name);
-    expect(names).toEqual(['recreate_design', 'print_export']);
+    expect(names).toEqual(PROMPTS.map((p) => p.name));
+    expect(names).toEqual(expect.arrayContaining(['recreate_design', 'print_export', 'print_product', 'calendar', 'data_merge', 'trapping', 'preflight_fix', 'barcode']));
+    const all = PROMPTS.map((p) => p.text({ product: 'x', year: '2027', type: 'qr', data: 'd', kind: 'labels', colors: 'a' }) + p.text({})).join('\n');
+    for (const r of recipeList()) expect(all, `recipe ${r.name} has no prompt`).toContain(`recipe: "${r.name}"`);
+    const c = await client.getPrompt({ name: 'calendar', arguments: { year: '2027' } });
+    expect((c.messages[0].content as any).text).toMatch(/recipe: "calendar-month", args: \[\{year: 2027/);
     const p = await client.getPrompt({ name: 'recreate_design', arguments: { image: 'a.jpg', output: 'a.ai' } });
     expect((p.messages[0].content as any).text).toMatch(/preview \{reference: "a.jpg"/);
   });

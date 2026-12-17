@@ -169,7 +169,8 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 - **A tu lado** *(desde la 0.5; ya no experimental desde la 0.9)*. El [panel de Chandelier](#chandelier-panel) pone un chat dentro de
   Illustrator: selecciona algo, escribe «ponlo en rojo» y el agente cambia exactamente eso.
 - **Pensado para agentes.** Respuestas compactas, convenciones enviadas una vez en las instrucciones del servidor,
-  errores que dicen qué hacer después y dos prompts listos: `recreate_design` y `print_export`. Los errores traen un `code` estable, si algo llegó a
+  errores que dicen qué hacer después y diez prompts listos (comandos de barra en los clientes que los muestran): recrear un diseño, productos
+  de imprenta, calendarios, etiquetas, códigos de barras, combinación de datos, preflight, reventados, exportación. Los errores traen un `code` estable, si algo llegó a
   ejecutarse (si repetir es seguro) y la siguiente llamada; las herramientas de solo lectura están marcadas para que el
   cliente las apruebe sin preguntar. Para pipelines: un id por cada script y lote (`status {call}` tras un timeout),
   `key` para ejecutar una llamada una sola vez, `batch {expect_doc}` para comprobar antes el documento.
