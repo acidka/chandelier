@@ -69,6 +69,7 @@ try {
   client = await connect();
   await ex('status', 'Illustrator and server state', {});
   await ex('status', 'A section of the Illustrator skill (no Illustrator needed)', { guide: 'print' });
+  await ex('status', 'What this Illustrator and platform offer', { capabilities: true });
   await ex('configure', 'Session settings', { units: 'pt', reply: 'brief' });
 
   await ex('documents', 'A new document with two artboards and a bleed', { action: 'new', title: DOC, width: 400, height: 300, units: 'pt', artboards: 2, spacing: 40, bleed: 9, artboard_names: ['Front', 'Back'] });

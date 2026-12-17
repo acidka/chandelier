@@ -86,6 +86,11 @@ describe('server', () => {
     expect((r.contents[0] as any).text).toBe((await call('status', { guide: 'recreate' })).texts[0]);
   });
 
+  it('status {capabilities} says what this Illustrator and platform offer', async () => {
+    const r = await call('status', { capabilities: true });
+    expect(r.json).toMatchObject({ illustrator: { version: expect.any(String) }, export: { formats: expect.arrayContaining(['pdf', 'png']) }, panel: { possible: true }, server: { transport: 'bridge' } });
+  });
+
   it('offers task prompts, one for every recipe', async () => {
     const names = (await client.listPrompts()).prompts.map((p) => p.name);
     expect(names).toEqual(PROMPTS.map((p) => p.name));

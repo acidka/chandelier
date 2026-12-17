@@ -9,13 +9,16 @@ import { guideNames, guideText } from '../skill.js';
 import { PanelTransport } from '../transport/panel.js';
 import { callStatus } from './receipt.js';
 import { cachedNotice, refreshInBackground } from '../update.js';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { extensionsDir, isArm, PANEL_ID } from '../install-panel.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const status: ToolDef = {
   name: 'status',
-  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.',
-  shape: { launch: z.boolean().optional(), restart: z.boolean().optional(), guide: z.string().optional(), call: z.string().optional() },
+  description: 'Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). capabilities:true: what this Illustrator and platform offer (PDF/X presets by their local names, export formats, image trace, the panel). Not needed before other tools.',
+  shape: { launch: z.boolean().optional(), restart: z.boolean().optional(), guide: z.string().optional(), call: z.string().optional(), capabilities: z.boolean().optional() },
   async run(a, ctx) {
     const { T, rt, settings, created } = ctx;
     if (a.guide !== undefined) {
@@ -34,6 +37,7 @@ export const status: ToolDef = {
       const err = await launchAndWait(ctx);
       if (err) return fail(err);
     }
+    if (a.capabilities) return capabilities(ctx);
     const t = performance.now();
     const env = await rt.cmd('status');
     if (!env.ok) return fail(env.error ?? 'status failed');
@@ -47,6 +51,28 @@ export const status: ToolDef = {
     return text({ running: true, ...v, settings: { ...rest, timeout }, latency_ms: latency, runtime: RUNTIME_VERSION, runtime_loads: rt.loads, bridge_spawns: T.spawns, server: VERSION, ...transportInfo(T), session, ...(update ? { update } : {}) });
   },
 };
+
+/** status {capabilities} (0.10): the runtime's facts plus the server's (platform, the panel), and what follows from
+ * them, so an agent picks a path without trying it. */
+async function capabilities(ctx: Ctx) {
+  const env = await ctx.rt.cmd<Record<string, unknown> & { major: number; locale: string; pdf_x4: string | null }>('capabilities');
+  if (!env.ok || !env.data) return fail(env.error ?? 'capabilities failed');
+  const c = env.data;
+  const win = process.platform === 'win32';
+  const panelPossible = !(win && isArm());
+  const notes: string[] = [];
+  if (!c.pdf_x4) notes.push('No PDF/X-4 preset installed: export {format: "pdf"} falls back to Illustrator\'s default PDF settings (not PDF/X).');
+  else if (c.pdf_x4 !== '[PDF/X-4:2008]') notes.push(`PDF/X-4 preset is named "${c.pdf_x4}" here; export picks it by itself.`);
+  if (!panelPossible) notes.push('Windows on ARM: Illustrator loads only Adobe\'s own panels, so the Chandelier panel (events, chat) is not available; the OS bridge works.');
+  return text({
+    illustrator: { version: c.version, major: c.major, locale: c.locale, os: c.os },
+    export: { formats: c.formats, pdf_x4: c.pdf_x4, pdf_x1a: c.pdf_x1a, pdf_presets: c.pdf_presets },
+    fonts: c.fonts, image_trace: c.image_trace,
+    panel: { possible: panelPossible, installed: existsSync(join(extensionsDir(), PANEL_ID)), ...transportInfo(ctx.T).panel },
+    server: { version: VERSION, platform: process.platform, arch: process.arch, node: process.versions.node, ...transportInfo(ctx.T), tools: process.env.CHANDELIER_TOOLS === 'lean' ? 'lean' : 'full' },
+    notes: notes.length ? notes : undefined,
+  });
+}
 
 /** Which way calls go (issue #5): "panel" while the panel is connected, else "bridge" (the OS bridge); in panel mode
  * also the panel's version and protocol. */

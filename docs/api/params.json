@@ -63,7 +63,8 @@
     "launch": "Start Illustrator if it is not running and wait until it answers (up to 2 min).",
     "restart": "Quit Illustrator, relaunch it and reopen the open documents. Refused while any document is unsaved.",
     "guide": "Return a section of the Illustrator skill instead of the state: \"main\", \"recreate\", \"print\", … (no Illustrator needed).",
-    "call": "A call id from a run_script or batch reply: did it finish, and did it succeed (from the log and from Illustrator's record of its last 30 calls)? \"list\": the last 20 logged calls (those with a key)."
+    "call": "A call id from a run_script or batch reply: did it finish, and did it succeed (from the log and from Illustrator's record of its last 30 calls)? \"list\": the last 20 logged calls (those with a key).",
+    "capabilities": "What this Illustrator and platform offer, instead of the state (0.10): `illustrator` (version, major, locale, os), `export` (formats, the PDF/X-4 and X-1a presets by their local names, preset count), `fonts` (count), `image_trace`, `panel` (possible on this platform, installed, connected), `server` (version, platform, arch, node, transport, tool profile) and `notes` (what follows: a renamed or missing PDF/X-4 preset, no panel on Windows ARM)."
   },
   "configure": {
     "units": "Unit for positions and sizes in every tool (type sizes and stroke widths stay pt).",

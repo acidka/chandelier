@@ -7,7 +7,7 @@
 What an agent reads in `tools/list`:
 
 ```text
-Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.
+Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). capabilities:true: what this Illustrator and platform offer (PDF/X presets by their local names, export formats, image trace, the panel). Not needed before other tools.
 ```
 
 MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
@@ -20,6 +20,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `restart` | boolean |  | Quit Illustrator, relaunch it and reopen the open documents. Refused while any document is unsaved. |
 | `guide` | string |  | Return a section of the Illustrator skill instead of the state: "main", "recreate", "print", … (no Illustrator needed). |
 | `call` | string |  | A call id from a run_script or batch reply: did it finish, and did it succeed (from the log and from Illustrator's record of its last 30 calls)? "list": the last 20 logged calls (those with a key). |
+| `capabilities` | boolean |  | What this Illustrator and platform offer, instead of the state (0.10): `illustrator` (version, major, locale, os), `export` (formats, the PDF/X-4 and X-1a presets by their local names, preset count), `fonts` (count), `image_trace`, `panel` (possible on this platform, installed, connected), `server` (version, platform, arch, node, transport, tool profile) and `notes` (what follows: a renamed or missing PDF/X-4 preset, no panel on Windows ARM). |
 
 Not available as a `batch` step.
 
@@ -120,6 +121,52 @@ Build the design on Artwork: backgrounds to the bleed line, text and logos insid
   for large areas `cmyk(60,40,40,100)`; small text… [12578 more chars]
 ```
 
+### What this Illustrator and platform offer
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "status",
+  "arguments": {
+    "capabilities": true
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "illustrator": {
+    "version": "29.1.0",
+    "major": 29,
+    "locale": "ru_RU",
+    "os": "Macintosh OS 27.2.1/64"
+  },
+  "export": {
+    "formats": ["pdf", "png", "jpg", "svg", "webp"],
+    "pdf_x4": "[PDF/X-4:2008]",
+    "pdf_x1a": "[PDF/X-1a:2001]",
+    "pdf_presets": 8
+  },
+  "fonts": 1185,
+  "image_trace": true,
+  "panel": {
+    "possible": true,
+    "installed": true
+  },
+  "server": {
+    "version": "0.9.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "22.23.3",
+    "transport": "bridge",
+    "tools": "full"
+  }
+}
+```
+
 ### Did a call finish? (its id from a reply)
 
 Request (`tools/call` params):
@@ -173,6 +220,9 @@ Response:
     },
     "call": {
       "type": "string"
+    },
+    "capabilities": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false

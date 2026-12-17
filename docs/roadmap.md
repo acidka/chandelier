@@ -19,7 +19,7 @@ What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp
   a unit test keeps recipes and prompts in step
 - [ ] ⏳ **Preview as an MCP App** (`ui://` resource) in clients that support MCP Apps: artboards shown to the user, not
   sent to the model (fewer tokens), with buttons for export / preflight; the image reply stays for other clients
-- [ ] ⏳ **Capabilities**: what this Illustrator version and platform support (panel and `AutoVisible`, PDF presets,
+- [x] ✅ (2026-12-17, `status {capabilities: true}`) **Capabilities**: what this Illustrator version and platform support (panel and `AutoVisible`, PDF presets,
   Missing Glyph Protection, CEP on Windows ARM, …) in `status`, so an agent picks a path without trying it
 - [ ] ⏳ **Install a missing font** from a file the user names (user font folder on macOS / Windows, opt-in), next to
   `preflight missing_font`

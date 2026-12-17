@@ -696,6 +696,25 @@ $.global.AIA = (function () {
     if (x.saved !== undefined && !(st && st.saved === x.saved)) bad.push('saved ' + (st ? st.saved : null) + ' (expected ' + x.saved + ')');
     if (bad.length) throw { message: 'expect_doc: no step ran. The active document has ' + bad.join(', ') + '.' };
   };
+  // status {capabilities} (0.10): what this Illustrator offers, so an agent picks a path without trying it
+  A.cmd.capabilities = function () {
+    var presets = [], x4 = null, x1a = null, i, l;
+    try { l = app.PDFPresetsList; for (i = 0; i < l.length; i++) presets.push(String(l[i])); } catch (e) {}
+    for (i = 0; i < presets.length; i++) {
+      if (x4 === null && /X-4/i.test(presets[i])) x4 = presets[i];
+      if (x1a === null && /X-1a/i.test(presets[i])) x1a = presets[i];
+    }
+    var has = function (f) { try { return !!f(); } catch (e) { return false; } };
+    var formats = ['pdf', 'png', 'jpg', 'svg'];
+    if (has(function () { return ExportForScreensType.SE_WEBP; })) formats.push('webp');
+    var fonts = null;
+    try { fonts = app.textFonts.length; } catch (e) {}
+    return {
+      version: app.version, major: parseInt(app.version, 10), locale: app.locale, os: $.os,
+      pdf_x4: x4, pdf_x1a: x1a, pdf_presets: presets.length, formats: formats, fonts: fonts,
+      image_trace: has(function () { return TracingModeType.TRACINGMODECOLOR; })
+    };
+  };
   A.cmd.status = function () {
     return { version: app.version, locale: app.locale, documents: A.docList(), mrap: { retried: A.mrapRetries, failed: A.mrapFailed }, last_call: A.last || null };
   };
