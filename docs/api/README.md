@@ -103,7 +103,7 @@ validation) get one too.
 | `E_UNSAVED_GUARD` | Refused: the document has unsaved changes this session did not make (unsaved_ok after the user agrees), or a save/close/restart would lose them |
 | `E_STYLE_READ` | Refused: the code reads a style's attributes, which crashes Illustrator |
 | `E_ES3` | Refused: the code is not ES3, Illustrator's script language; nothing ran |
-| `E_SCRIPT` | The run_script code threw an error in Illustrator (`line` says where) |
+| `E_SCRIPT` | The run_script code threw an error in Illustrator (`line` says where), or a run_script batch step returned {ok: false} |
 | `E_RETRY_LIMIT` | Refused: the same call failed several times in a row (CHANDELIER_RETRY_LIMIT) |
 | `E_KEY` | A keyed call is still running or its outcome is unknown: check status {call}, retry with a new key |
 | `E_CALL_UNKNOWN` | status {call}: no such call id |
@@ -149,6 +149,9 @@ processes) and `saved` (`false` = the active document has unsaved changes after 
 whether that call finished and succeeded: `status` is `ok`, `failed`, `running` or `unknown`, from Illustrator's own
 record of its last 30 calls (kept across server and panel restarts, lost when Illustrator restarts) and, for calls
 with a `key`, from the log.
+The reply has two shapes. A keyed call answers from its log entry: `{id, tool, key, started, status, finished, ms,
+doc, reply?}`. A call without a key is known only to Illustrator: `{call, status, illustrator: {call, cmd, finished, ok,
+ms, error?, doc, created}}`. `status` (`ok`, `failed`, `running` or `unknown`) is in both.
 
 Give `run_script` or `batch` a `key` (any string, e.g. a job id) to make the call run once. It is written to
 `~/.chandelier/calls.json` (the last 50 keyed calls on this machine, every server) before it is sent and again when
@@ -165,7 +168,8 @@ Calls without a key write no file. `status {call: "list"}` shows the last 20 log
 
 **Failed batch steps.** A step fails when it throws. A `run_script` step also fails when it returns an object with
 `ok: false`, so a guard script as step 1 stops the batch (`stop_on_error`, default true) either way:
-`return {ok: false, error: "expected Poster.ai"}` gives `failed_step: 0` with that error and the object in `data`.
+`return {ok: false, error: "expected Poster.ai"}` gives `failed_step: 0` with that error and the object in `data`
+(code `E_SCRIPT`).
 For the common guard, `batch {expect_doc: {name?, path?, saved?}}` checks the active document before step 0: if it
 differs, no step runs and the call fails naming what it found. `timings: true` adds each step's `ms`.
 

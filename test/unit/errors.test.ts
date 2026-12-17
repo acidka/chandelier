@@ -10,6 +10,7 @@ const SAMPLES: [string, string][] = [
   ['image not found: /tmp/x.png', 'E_NOT_FOUND'],
   ['PDF preset "[X4]" is not installed; nothing exported. Installed: "A"', 'E_NOT_FOUND'],
   ['No items for "name:Logo*"', 'E_REF_NOT_FOUND'],
+  ['Unknown reference "__nope__". Use a uuid, "selection", "name:X", "layer:X", "artboard:N" or "@n".', 'E_ARGS'],
   ['No item named "Nothing*".', 'E_REF_NOT_FOUND'],
   ['artboard 7 does not exist (document has 2)', 'E_REF_NOT_FOUND'],
   ['No document is open. Create one with documents {action: "new"}.', 'E_NO_DOCUMENT'],
@@ -64,6 +65,8 @@ describe('error codes', () => {
     expect(withCode(withCode('{"error":"x","code":"E_TIMEOUT"}'))).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe"}'); // idempotent
     // a failed batch: the code of the step that failed
     expect(JSON.parse(withCode('{"completed":1,"failed_step":1,"results":[{"ok":true},{"ok":false,"error":"No items for \\"name:X\\""}]}')).code).toBe('E_REF_NOT_FOUND');
+    // a run_script step that returned {ok:false}: E_SCRIPT, whatever its text (issue #5)
+    expect(JSON.parse(withCode('{"completed":1,"failed_step":0,"results":[{"ok":false,"error":"probe_fail","code":"E_SCRIPT","data":{}}]}'))).toMatchObject({ code: 'E_SCRIPT', ran: 'yes' });
   });
 
   it('ran: no for refusals, maybe when the call may still run, yes once the runtime started', () => {

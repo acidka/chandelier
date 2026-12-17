@@ -13,7 +13,7 @@ export const ERROR_CODES = {
   E_UNSAVED_GUARD: 'Refused: the document has unsaved changes this session did not make (unsaved_ok after the user agrees), or a save/close/restart would lose them',
   E_STYLE_READ: 'Refused: the code reads a style\'s attributes, which crashes Illustrator',
   E_ES3: 'Refused: the code is not ES3, Illustrator\'s script language; nothing ran',
-  E_SCRIPT: 'The run_script code threw an error in Illustrator (`line` says where)',
+  E_SCRIPT: 'The run_script code threw an error in Illustrator (`line` says where), or a run_script batch step returned {ok: false}',
   E_RETRY_LIMIT: 'Refused: the same call failed several times in a row (CHANDELIER_RETRY_LIMIT)',
   E_KEY: 'A keyed call is still running or its outcome is unknown: check status {call}, retry with a new key',
   E_CALL_UNKNOWN: 'status {call}: no such call id',
@@ -85,7 +85,7 @@ const RULES: [RegExp, ErrorCode][] = [
   [/^No items? (for|to|with uuid|named)|^No (layer|artboard|swatch|symbol|gradient|paragraph style|character style|graphic style) (named|called)|matched no item|^(artboard|layer|swatch|style|paragraph style|character style|symbol|gradient) .*(does not exist|not found)|Unknown (swatch|layer|artboard|style)/i, 'E_REF_NOT_FOUND'],
   [/does not exist \(document has/, 'E_REF_NOT_FOUND'],
   [/(File|image|data file|reference|scene\.json|steps_file) not found|not found: |No recipe "|unknown guide|preset .* is not installed|nothing matched/i, 'E_NOT_FOUND'],
-  [/^unknown argument|^unknown tool|^step \d+: (unknown tool|.*cannot be a batch step|artboard must)|Invalid arguments|Input validation|\bneeds? \w|^give |\bgo(es)? with|unknown field|works alone|not both|must (be|hold)|at most \d|\bExpected |Unknown colour|^mode |is the folder of/i, 'E_ARGS'],
+  [/^unknown argument|^unknown tool|^step \d+: (unknown tool|.*cannot be a batch step|artboard must)|Invalid arguments|Input validation|\bneeds? \w|^give |\bgo(es)? with|unknown field|^Unknown reference |works alone|not both|must (be|hold)|at most \d|\bExpected |Unknown colour|^mode |is the folder of/i, 'E_ARGS'],
   [/^Could not load the runtime|Unexpected reply from Illustrator|unknown bridge error|The runtime did not load/, 'E_BRIDGE'],
 ];
 
@@ -118,7 +118,10 @@ export function withCode(textIn: string): string {
     const r = o as Record<string, unknown>;
     if (typeof r.code === 'string' && typeof r.ran === 'string') return textIn;
     const first = JSON.stringify(r).match(/"error":"((?:[^"\\]|\\.)*)"/)?.[1] ?? '';
-    const code = (typeof r.code === 'string' ? r.code : classify(JSON.parse(`"${first}"`))) as ErrorCode;
+    // a step may carry its own code (a run_script step that returned {ok:false} is E_SCRIPT)
+    const step = Array.isArray(r.results) && typeof r.failed_step === 'number' ? (r.results[r.failed_step] as { code?: unknown } | undefined) : undefined;
+    const own = typeof r.code === 'string' ? r.code : (typeof step?.code === 'string' && step.code in ERROR_CODES ? step.code : undefined);
+    const code = (own ?? classify(JSON.parse(`"${first}"`))) as ErrorCode;
     const { code: _c, ran: _r, ...rest } = r;
     return JSON.stringify({ code, ran: ranOf(code, r), ...rest });
   }

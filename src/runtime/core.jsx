@@ -897,7 +897,7 @@ $.global.AIA = (function () {
         A.steps.push(full && d && d.count === full.length && d.more ? { items: full } : d);
         // a script step that returns {ok:false} failed, as if it threw (issue #5: guard scripts as step 1)
         if (s.cmd === 'script' && d && typeof d === 'object' && d.ok === false) {
-          out.push({ ok: false, error: (typeof d.error === 'string' && d.error) ? d.error : 'The script returned ok:false.', data: d });
+          out.push({ ok: false, error: (typeof d.error === 'string' && d.error) ? d.error : 'The script returned ok:false.', code: 'E_SCRIPT', data: d });
           if (failed < 0) failed = i;
         } else out.push({ ok: true, data: d });
         // timings: true adds each step's ms (opt-in: a token or two per step that most callers never read)
