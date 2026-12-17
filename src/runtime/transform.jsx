@@ -90,9 +90,66 @@
     var d = to ? it.duplicate(to, ElementPlacement.PLACEATBEGINNING) : it.duplicate();
     return A.track(d);
   }
+  // Copy into another open document (B11, issue #5): same position relative to the artboard (the item's artboard, or
+  // from_artboard -> the target's active artboard, or each of to_artboards there), into the target's layer `layer`
+  // (created if missing) or its active layer. Illustrator brings the swatches and styles the copies use.
+  function toDocument(a, items, doc) {
+    var t = A.docByName(a.to_document);
+    if (t === doc) throw new Error('to_document is the document the items are in: leave it out to copy within it.');
+    // a document in the background reports 1 artboard (Illustrator 29.1, quirk C44): work with it in front, then back
+    var fr0 = [], i;
+    for (i = 0; i < items.length; i++) {
+      var f = a.from_artboard !== undefined ? a.from_artboard : A.abOf(items[i], doc);
+      if (f === null) f = doc.artboards.getActiveArtboardIndex();
+      if (f >= doc.artboards.length) throw new Error('Artboard ' + f + ' does not exist.');
+      var r0 = doc.artboards[f].artboardRect, g0 = A.gb(items[i]);
+      fr0.push([g0[0] - r0[0], r0[1] - g0[1]]); // the item's offset from its artboard's top-left, measured here
+    }
+    app.activeDocument = t;
+    try { return copyInto(a, items, doc, t, fr0); } finally { app.activeDocument = doc; }
+  }
+  function copyInto(a, items, doc, t, fr0) {
+    var made = [], i, k;
+    if (a.parent !== undefined) throw new Error('parent is a group of this document: with to_document give layer (a layer of "' + t.name + '").');
+    var L = null;
+    if (a.layer && a.layer !== '@active') {
+      L = A.findLayer(a.layer, t);
+      if (!L) { L = t.layers.add(); L.name = a.layer; }
+    } else L = t.activeLayer;
+    if (L.locked || !L.visible) throw new Error('Layer "' + L.name + '" of "' + t.name + '" is ' + (L.locked ? 'locked' : 'hidden') + ': unlock or show it, or give another layer.');
+    var targets = a.to_artboards === 'all' ? null : a.to_artboards, n = t.artboards.length;
+    if (targets === null) { targets = []; for (k = 0; k < n; k++) targets.push(k); }
+    if (targets === undefined) targets = [t.artboards.getActiveArtboardIndex()];
+    for (k = 0; k < targets.length; k++) if (targets[k] < 0 || targets[k] >= n) throw new Error('Artboard ' + targets[k] + ' does not exist in "' + t.name + '" (it has ' + n + ').');
+    for (i = 0; i < items.length; i++) {
+      for (k = 0; k < targets.length; k++) {
+        var tr = t.artboards[targets[k]].artboardRect;
+        var d = items[i].duplicate(L, ElementPlacement.PLACEATBEGINNING), g = A.gb(d);
+        // place by the copy's own bounds: Illustrator maps coordinates between documents its own way
+        d.translate(tr[0] + fr0[i][0] - g[0], tr[1] - fr0[i][1] - g[1]);
+        if (a.name_suffix) d.name = (items[i].name || '') + String(a.name_suffix).replace('{artboard}', targets[k]);
+        made.push({ it: d, ab: targets[k] });
+      }
+    }
+    var out = [];
+    for (i = 0; i < made.length && i < 100; i++) {
+      var o = { uuid: made[i].it.uuid }, b = A.vb(made[i].it), r = t.artboards[made[i].ab].artboardRect;
+      if (made[i].it.name) o.name = made[i].it.name;
+      o.type = A.kindOf(made[i].it.typename);
+      o.artboard = made[i].ab;
+      o.box = [A.toU(b[0] - r[0]), A.toU(r[1] - b[1]), A.toU(b[2] - b[0]), A.toU(b[1] - b[3])];
+      out.push(o);
+    }
+    var res = { document: t.name, layer: L.name, count: made.length, items: out };
+    if (made.length > 100) res.more = (made.length - 100) + ' more not listed';
+    res.note = 'The copies are in "' + t.name + '"; this session still works in "' + doc.name + '" (documents activate to switch). Their uuids are refs only there.';
+    return res;
+  }
   A.cmd.duplicate_items = function (a) {
-    var items = A.refs(a.refs), doc = A.doc(), to = dest(a), made = [], i, j, k, d;
+    var items = A.refs(a.refs), doc = A.doc(), made = [], i, j, k, d;
     if (!items.length) throw new Error('No items for ' + A.json(a.refs) + '.');
+    if (a.to_document !== undefined) return toDocument(a, items, doc);
+    var to = dest(a);
     if (a.to_artboards !== undefined) {
       var targets = [];
       if (a.to_artboards === 'all') { for (k = 0; k < doc.artboards.length; k++) targets.push(k); } else targets = a.to_artboards;

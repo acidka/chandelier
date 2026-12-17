@@ -11,6 +11,7 @@ Copy items. One of:
 - to_artboards: [indices] | "all" → one copy per artboard at the SAME position relative to the artboard (source artboard = where the item is, or from_artboard); name_suffix e.g. "-{artboard}".
 - rows, cols (grid; step = the items' size + gap_x/gap_y, or step_x/step_y) — the original is cell [0,0].
 - count (default 1) copies offset by dx, dy each.
+- to_document: name of another open document → copies at the same position relative to the artboard (the item's artboard or from_artboard → the target's active artboard, or to_artboards there), into its layer (or its active layer); its swatches/styles come along.
 Copies go into the same container, or layer / parent. Returns the copies.
 ```
 
@@ -24,6 +25,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `to_artboards` | number ≥ 0[] or `"all"` |  | Copy to these artboard indices (or "all") at the same position relative to each artboard. |
 | `from_artboard` | number ≥ 0 |  | Source artboard for to_artboards (default: where the item is). |
 | `name_suffix` | string |  | Suffix for the copies' names, e.g. "-{artboard}". |
+| `to_document` | string (length 1–∞) |  | Name of another open document to copy into (0.10): same position relative to the artboard (the item's artboard, or from_artboard, onto the target's active artboard, or each of to_artboards there), into the target's layer `layer` (created if missing) or its active layer. Swatches and styles the copies use come along. The session stays in the source document; the reply lists the copies with their artboard and box in the target. |
 | `rows` | number 1–500 |  | Grid rows (the original is cell [0, 0]). |
 | `cols` | number 1–500 |  | Grid columns. |
 | `gap_x` | number |  | Grid: horizontal gap between copies. |
@@ -114,6 +116,10 @@ units: pt
     },
     "name_suffix": {
       "type": "string"
+    },
+    "to_document": {
+      "type": "string",
+      "minLength": 1
     },
     "rows": {
       "type": "number",

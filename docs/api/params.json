@@ -232,6 +232,7 @@
   },
   "duplicate_items": {
     "to_artboards": "Copy to these artboard indices (or \"all\") at the same position relative to each artboard.",
+    "to_document": "Name of another open document to copy into (0.10): same position relative to the artboard (the item's artboard, or from_artboard, onto the target's active artboard, or each of to_artboards there), into the target's layer `layer` (created if missing) or its active layer. Swatches and styles the copies use come along. The session stays in the source document; the reply lists the copies with their artboard and box in the target.",
     "from_artboard": "Source artboard for to_artboards (default: where the item is).",
     "name_suffix": "Suffix for the copies' names, e.g. \"-{artboard}\".",
     "rows": "Grid rows (the original is cell [0, 0]).",
@@ -351,6 +352,7 @@
     "path": "The file: an image (linked), .pdf/.ai/.eps (linked) or .svg (editable).",
     "svg": "SVG markup to import as editable artwork (instead of path).",
     "embed": "Embed the image instead of linking it.",
+    "max_ppi": "72–2400 (0.10): an RGB PNG or JPEG with more pixels than this ppi needs at its placed size is resampled down first (area average, in the server; colour profile kept) and embedded; the reply's `resampled` says from and to which pixel size. CMYK, grey and other formats, and images already at or below it, are placed as they are, with a warning.",
     "editable": "PDF/AI/EPS: import the artwork as editable paths.",
     "page": "PDF page to place (1-based).",
     "x": "Left (default: centred on the artboard).",

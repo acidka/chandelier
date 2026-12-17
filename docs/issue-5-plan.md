@@ -280,7 +280,7 @@ minor observations, answered on the issue the same day:
 | 3 | `status {call}` has two reply shapes | Not by tool: a keyed call answers from the log, an unkeyed one from Illustrator's record. Documented in the [API overview](api/README.md); one shape in the 1.0 contract (D3) |
 | 4 | `get_tree` has no `has_more` / `has_note`; `preview` writes no file without `save_to` | No change: neither ever did (the booleans were the reporter's own) |
 
-Left open: B11 `duplicate_items {to_document}` and B10 resampling to a target ppi (by demand, [roadmap](roadmap.md)).
+Left open then, done in 0.10 (2026-12-17): B11 `duplicate_items {to_document}` and B10 resampling to a target ppi, `place {max_ppi}` (RGB PNG/JPEG only, colour profile kept; quirk C44). Live: `test/live-010.mjs`.
 
 ## Status (2026-12-16)
 

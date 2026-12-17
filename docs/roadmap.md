@@ -66,7 +66,7 @@ P0 items shipped in 0.9.0 (row in [Done](#done)).
 
 ### From the issue #5 field reports
 
-- [ ] 🧊 B11 `duplicate_items {to_document}`, B10 resampling to a target ppi (by demand; [issue-5-plan.md](issue-5-plan.md))
+- [x] B11 `duplicate_items {to_document}`, B10 resampling to a target ppi (`place {max_ppi}`) (2026-12-17; [issue-5-plan.md](issue-5-plan.md))
 
 ### Constraints
 

@@ -32,12 +32,14 @@ export const duplicate_items: ToolDef = {
 - to_artboards: [indices] | "all" → one copy per artboard at the SAME position relative to the artboard (source artboard = where the item is, or from_artboard); name_suffix e.g. "-{artboard}".
 - rows, cols (grid; step = the items' size + gap_x/gap_y, or step_x/step_y) — the original is cell [0,0].
 - count (default 1) copies offset by dx, dy each.
+- to_document: name of another open document → copies at the same position relative to the artboard (the item's artboard or from_artboard → the target's active artboard, or to_artboards there), into its layer (or its active layer); its swatches/styles come along.
 Copies go into the same container, or layer / parent. Returns the copies.`,
   shape: {
     refs: refSchema,
     to_artboards: z.union([z.array(z.number().min(0)), z.literal('all')]).optional(),
     from_artboard: z.number().min(0).optional(),
     name_suffix: z.string().optional(),
+    to_document: z.string().min(1).optional(),
     rows: z.number().min(1).max(500).optional(), cols: z.number().min(1).max(500).optional(),
     gap_x: z.number().optional(), gap_y: z.number().optional(), step_x: z.number().optional(), step_y: z.number().optional(),
     count: z.number().min(1).max(1000).optional(), dx: z.number().optional(), dy: z.number().optional(),

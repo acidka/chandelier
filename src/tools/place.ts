@@ -5,6 +5,7 @@ import type { ToolDef } from './types.js';
 import { ArgError } from './types.js';
 import { refSchema, placeShape } from './common.js';
 import { longPathProblem } from '../platform.js';
+import { resampleFile, PT, type Units } from '../resample.js';
 
 let n = 0;
 export const place: ToolDef = {
@@ -13,17 +14,19 @@ export const place: ToolDef = {
 path: .png/.jpg/.tif/.psd/… (linked; embed:true embeds) · .pdf/.ai/.eps (linked; page for PDFs; editable:true imports the artwork as editable paths) · .svg (editable by default).
 svg: SVG markup string instead of a file → editable artwork.
 Position: x, y (top-left; default: centred on the artboard), w and/or h (fit "contain" default, keep_ratio default true; "cover" fills w × h and clips). layer / parent, name.
-Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?}.`,
+max_ppi (RGB PNG/JPEG): resample down to this ppi at the placed size first (embedded; colour profile kept).
+Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?, resampled?}.`,
   shape: {
     path: z.string().optional(), svg: z.string().optional(),
     embed: z.boolean().optional(), editable: z.boolean().optional(),
     page: z.number().min(1).optional(),
     x: z.number().optional(), y: z.number().optional(), w: z.number().positive().optional(), h: z.number().positive().optional(),
     keep_ratio: z.boolean().optional(), fit: z.enum(['contain', 'cover']).optional(),
+    max_ppi: z.number().min(72).max(2400).optional(),
     name: z.string().optional(),
     ...placeShape,
   },
-  step(a, { tmp }) {
+  step(a, { tmp, settings }) {
     const args: Record<string, unknown> = { ...a };
     if (a.svg !== undefined) {
       if (!/<svg[\s>]/i.test(a.svg)) throw new ArgError('svg must be SVG markup (<svg …>…</svg>).');
@@ -35,6 +38,17 @@ Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x
       if (!existsSync(args.path as string)) throw new ArgError('File not found: ' + args.path);
       const long = longPathProblem(args.path as string);
       if (long) throw new ArgError(long);
+      if (a.max_ppi !== undefined && !a.editable) {
+        const units = settings.units as Units, r = resampleFile(args.path as string, tmp, a.max_ppi, a, units);
+        delete args.max_ppi;
+        if (typeof r === 'string') args.resample_note = r;
+        else {
+          args.path = r.path; args.embed = true; // the temp file goes away with the server: embed it
+          // without w/h the new file would place at its own (smaller) size: keep the size the original had
+          if (a.w === undefined && a.h === undefined) { args.w = r.size_pt[0] / PT[units]; args.h = r.size_pt[1] / PT[units]; args.keep_ratio = false; }
+          args.resampled = { from: r.from, to: r.to, ppi_before: r.ppi_before, ppi: r.ppi, ...(r.note ? { note: r.note } : {}) };
+        }
+      }
     } else throw new ArgError('Give path or svg.');
     return { cmd: 'place', args };
   },

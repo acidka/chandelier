@@ -22,7 +22,8 @@ Build the design on Artwork: backgrounds to the bleed line, text and logos insid
 - **Colour:** CMYK document; global process swatches; spot colours only when the job is printed with them. Rich black
   for large areas `cmyk(60,40,40,100)`; small text and thin lines 100 K only. Total ink ≤ 300 % (uncoated ≤ 260 %).
 - **Images:** the ppi in the tables at final size (preflight's low-res check); CMYK or let the PDF/X output intent
-  convert; no RGB in a CMYK job unless the printer accepts it.
+  convert; no RGB in a CMYK job unless the printer accepts it. A far larger RGB photo: `place {max_ppi: 450}` resamples
+  it down at its placed size first (keeps the profile, embeds), so the document and PDF stay small.
 - **Type and lines:** fonts embedded (PDF/X does it) or outlined; no text under 6 pt; lines at least 0.25 pt
   (0.1 mm); white must not overprint (preflight checks). `preview {plate: "all"}` shows the four process plates
   (overprint kept) to see where each ink goes; `plate: "K"` one plate larger.

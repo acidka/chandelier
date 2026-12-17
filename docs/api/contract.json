@@ -235,7 +235,8 @@
       "rows": "number",
       "step_x": "number",
       "step_y": "number",
-      "to_artboards": "array<number> | const(\"all\")"
+      "to_artboards": "array<number> | const(\"all\")",
+      "to_document": "string"
     },
     "edit_text": {
       "align": "enum(center|justify|justify_all|left|right)",
@@ -418,6 +419,7 @@
       "h": "number",
       "keep_ratio": "boolean",
       "layer": "string",
+      "max_ppi": "number",
       "name": "string",
       "page": "number",
       "parent": "any",

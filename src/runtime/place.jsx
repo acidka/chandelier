@@ -158,6 +158,8 @@
     var res = holder ? A.out(holder) : (it ? A.out(it) : { note: 'embedded' });
     res.how = how;
     if (holder) res.clipped = true;
+    if (a.resampled) res.resampled = a.resampled; // B10: done in Node before placing (src/resample.ts)
+    if (a.resample_note) A.warn(a.resample_note);
     // effective ppi of a raster (not of vector files); below 300 in a CMYK document: the preflight low_res rule
     if (it && !vector && how !== 'editable') {
       var ppi = A.ppiOf(it);

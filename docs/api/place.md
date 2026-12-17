@@ -11,7 +11,8 @@ Bring a file or SVG markup into the active document.
 path: .png/.jpg/.tif/.psd/… (linked; embed:true embeds) · .pdf/.ai/.eps (linked; page for PDFs; editable:true imports the artwork as editable paths) · .svg (editable by default).
 svg: SVG markup string instead of a file → editable artwork.
 Position: x, y (top-left; default: centred on the artboard), w and/or h (fit "contain" default, keep_ratio default true; "cover" fills w × h and clips). layer / parent, name.
-Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?}.
+max_ppi (RGB PNG/JPEG): resample down to this ppi at the placed size first (embedded; colour profile kept).
+Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?, resampled?}.
 ```
 
 MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
@@ -31,6 +32,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `h` | number ≥ 0 |  | Fit to this height. |
 | `keep_ratio` | boolean |  | Keep the aspect ratio when fitting (default true). |
 | `fit` | `"contain"` \| `"cover"` |  | "contain" (default): fit inside w × h, keeping the ratio unless keep_ratio:false. "cover": fill w × h (needs both), centred, clipped by a rectangle in a group named after the image; the reply has clipped:true. |
+| `max_ppi` | number 72–2400 |  | 72–2400 (0.10): an RGB PNG or JPEG with more pixels than this ppi needs at its placed size is resampled down first (area average, in the server; colour profile kept) and embedded; the reply's `resampled` says from and to which pixel size. CMYK, grey and other formats, and images already at or below it, are placed as they are, with a warning. |
 | `name` | string |  | Item name (shown in the Layers panel; findable with "name:…" refs). |
 | `layer` | string |  | Layer for new items: a name (created if missing; it does not become active) or "@active". |
 | `parent` | string or number |  | Container for new items: a group ref or "layer:Name" (instead of layer). |
@@ -114,6 +116,11 @@ units: pt
     "fit": {
       "type": "string",
       "enum": ["contain", "cover"]
+    },
+    "max_ppi": {
+      "type": "number",
+      "minimum": 72,
+      "maximum": 2400
     },
     "name": {
       "type": "string"
