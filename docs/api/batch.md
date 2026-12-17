@@ -8,7 +8,7 @@ What an agent reads in `tools/list`:
 
 ```text
 Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n wherever a ref is accepted.
-stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file.
+stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file; dry_run (no files): check refs, swatches, styles, fonts, artboards, change nothing.
 files: the steps on each file (paths, folders, globs): open → steps → save (copy into out_dir | in_place | none) → export → close; dry_run.
 ```
 
@@ -19,6 +19,7 @@ Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
 stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. check_doc:true adds doc_delta: the change in item counts by kind. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
+dry_run:true without files: check the steps against the active document and change nothing → {ok, problems [{step, tool, what, warning?}], fonts {asked: picked}, notes}: refs match items, swatches / gradients / paragraph and character styles exist, fonts resolve, artboard indexes exist; names an earlier step creates count; after documents new/open/activate/close the rest isn't checked; after a run_script step a missing name is a warning.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.
 ```
 
@@ -38,7 +39,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `out_dir` | string |  | files: folder for the saved copies. |
 | `save` | `"copy"` \| `"in_place"` \| `"none"` |  | files: "copy" (default, into out_dir), "in_place" or "none". |
 | `export` | object[] (≤ 10) |  | files: exports per file; {name} in a path = the file's stem. |
-| `dry_run` | boolean |  | files: list what would be processed; change nothing. |
+| `dry_run` | boolean |  | With files: report what would happen to each file, open and change nothing. Without files (0.10): check the steps against the active document and change nothing → `{dry_run, doc, steps, checked, ok, problems: [{step, tool, what, warning?}], fonts: {asked: picked}, notes, changed: "nothing"}`: refs match items ("@n" only to earlier steps), swatches and gradients in colours, paragraph and character styles exist, fonts resolve, artboard indexes exist, `expect_doc` name. Names an earlier step creates (swatches add, styles create, layers, item names) count as present; after `documents` new/open/activate/close the rest is not checked; after a `run_script` step a missing name is a warning (the script may create it). |
 | `expect_doc` | {name, path, saved} |  | {name?, path?, saved?}: check the active document first; if it differs, no step runs and the call fails with what was found (path: the file; saved: false = has unsaved changes). Not with files. |
 | `timings` | boolean |  | true adds each step's ms to its result (off by default: a few tokens per step). |
 | `check_doc` | boolean |  | true: the reply gets doc_delta, the change in the active document's item counts (items, paths, groups, text, rasters, placed, symbols, artboards, layers; only the ones that changed, {} when none), or {document_changed: true} when the call switched documents. |

@@ -696,6 +696,23 @@ $.global.AIA = (function () {
     if (x.saved !== undefined && !(st && st.saved === x.saved)) bad.push('saved ' + (st ? st.saved : null) + ' (expected ' + x.saved + ')');
     if (bad.length) throw { message: 'expect_doc: no step ran. The active document has ' + bad.join(', ') + '.' };
   };
+  // batch {dry_run} without files (F2): look names up in the active document, change nothing. a: {refs, swatches,
+  // gradients, pstyles, cstyles, fonts} (lists of strings). Returns what is missing, refs' item counts, fonts' picks.
+  A.cmd.check_names = function (a) {
+    var doc = A.doc(), out = { doc: doc.name, artboards: doc.artboards.length, refs: {}, missing: { swatches: [], gradients: [], pstyles: [], cstyles: [] }, fonts: {} }, i, n;
+    var has = function (coll, name) { try { coll.getByName(name); return true; } catch (e) { return false; } };
+    for (i = 0; i < (a.refs || []).length; i++) {
+      try { n = A.refs(a.refs[i]).length; out.refs[a.refs[i]] = n; } catch (e) { out.refs[a.refs[i]] = String(e.message || e); }
+    }
+    for (i = 0; i < (a.swatches || []).length; i++) if (!has(doc.swatches, a.swatches[i])) out.missing.swatches.push(a.swatches[i]);
+    for (i = 0; i < (a.gradients || []).length; i++) if (!has(doc.gradients, a.gradients[i])) out.missing.gradients.push(a.gradients[i]);
+    for (i = 0; i < (a.pstyles || []).length; i++) if (!has(doc.paragraphStyles, a.pstyles[i])) out.missing.pstyles.push(a.pstyles[i]);
+    for (i = 0; i < (a.cstyles || []).length; i++) if (!has(doc.characterStyles, a.cstyles[i])) out.missing.cstyles.push(a.cstyles[i]);
+    for (i = 0; i < (a.fonts || []).length; i++) {
+      try { out.fonts[a.fonts[i]] = { name: String(A.font(a.fonts[i]).name) }; } catch (e) { out.fonts[a.fonts[i]] = { error: String(e.message || e) }; }
+    }
+    return out;
+  };
   // status {capabilities} (0.10): what this Illustrator offers, so an agent picks a path without trying it
   A.cmd.capabilities = function () {
     var presets = [], x4 = null, x1a = null, i, l;

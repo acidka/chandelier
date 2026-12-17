@@ -77,6 +77,8 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
   dry_run: true}` — fix what `missing_in_data` shows — and run it: `mode: "artboards"` (one per row, `name: "{Name}"`),
   `"grid"` (n-up sheets: `grid {cols, rows, dx, dy}`), or `"files"` (`export {format: "pdf", path: "out/{Name}.pdf"}`).
   `remove_template: true` leaves only the filled artboards. Hundreds of rows: `offset`/`limit` per document, or files.
+- **A long job in one batch:** `batch {steps, dry_run: true}` first: it checks every step's refs, swatches, styles,
+  fonts and artboards against the document and changes nothing; fix the `problems`, then run it.
 - **Many files:** `batch {files: ["jobs/*.ai"], steps, out_dir, export: [{format: "pdf", path: "pdf/{name}.pdf"}]}`.
   Run it with `dry_run: true` first. Copies go to `out_dir`; overwrite originals only when the user asks
   (`save: "in_place"`). Files open in Illustrator are skipped.

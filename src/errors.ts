@@ -58,7 +58,7 @@ export const NEXT: Partial<Record<ErrorCode, string>> = {
   E_NO_DOCUMENT: 'documents {action: "list"}',
   E_FONT: 'fonts {query: "<name>"}',
   E_EXPECT_DOC: 'documents {action: "list"}, then documents {action: "activate"}',
-  E_UNSAVED_GUARD: 'ask the user, then repeat with unsaved_ok: true (or save the document first)',
+  E_UNSAVED_GUARD: 'ask the user, then repeat as the error says (unsaved_ok: true; to close: save: true or discard: true)',
   E_ES3: 'rewrite as ES3 (var, for loops), as the hint says',
   E_RETRY_LIMIT: 'change the call: the same arguments failed every time',
   E_LOCKED: 'wait until the other job is done, then retry (or work in another document)',

@@ -10,6 +10,7 @@ import { documents } from './documents.js';
 import { export_tool } from './export.js';
 import { fillPattern } from '../data.js';
 import { withReceipt } from './receipt.js';
+import { dryRun } from './dryrun.js';
 import { scriptPath } from '../platform.js';
 
 interface StepResult { ok: boolean; data?: unknown; error?: string; line?: number; where?: string }
@@ -19,12 +20,13 @@ interface BatchData { completed: number; total: number; failed_step?: number; ro
 export const batch: ToolDef = {
   name: 'batch',
   description: `Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n wherever a ref is accepted.
-stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file.
+stop_on_error (default true; a run_script step returning {ok:false} fails); expect_doc {name?, path?, saved?}; rollback; results: "errors"; timings; check_doc:true → doc_delta (item counts); steps_file; dry_run (no files): check refs, swatches, styles, fonts, artboards, change nothing.
 files: the steps on each file (paths, folders, globs): open → steps → save (copy into out_dir | in_place | none) → export → close; dry_run.`,
   details: `Run many tool steps in ONE call. steps: [{tool, args, artboard?}] (artboard: the step's coordinates start at its top-left); any tool except status, configure, preview, export, batch.
 "@n" = the items of step n (0-based) wherever a ref is accepted, e.g. {tool:"selection", args:{action:"set", refs:"@0"}}.
 stop_on_error (default true; a run_script step that returns {ok:false} fails). expect_doc {name?, path?, saved?}: run nothing unless the active document matches. timings:true adds each step's ms. check_doc:true adds doc_delta: the change in item counts by kind. rollback: on a failure delete what the batch created (not raw run_script API items) and close an empty new document.
 results: "all" (default) | "errors" (failures, read steps' data + counts). steps_file: a JSON file with the steps instead.
+dry_run:true without files: check the steps against the active document and change nothing → {ok, problems [{step, tool, what, warning?}], fonts {asked: picked}, notes}: refs match items, swatches / gradients / paragraph and character styles exist, fonts resolve, artboard indexes exist; names an earlier step creates count; after documents new/open/activate/close the rest isn't checked; after a run_script step a missing name is a warning.
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.`,
   shape: {
     steps: z.array(z.object({ tool: z.string(), args: z.record(z.string(), z.any()).optional(), artboard: z.number().min(0).optional() })).min(1).max(1000).optional(),
@@ -79,7 +81,9 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
         return { res, outcome: res.isError ? 'failed' : 'ok' };
       });
     }
-    if (a.out_dir || a.save || a.export || a.dry_run) return fail('out_dir, save, export and dry_run go with files');
+    if (a.out_dir || a.save || a.export) return fail('out_dir, save and export go with files');
+    // F2: dry_run without files checks the steps against the active document and changes nothing
+    if (a.dry_run) return dryRun(a.steps, ctx, a.expect_doc);
     const expect = a.expect_doc ? { ...a.expect_doc, ...(a.expect_doc.path !== undefined ? { path: scriptPath(resolve(a.expect_doc.path)) } : {}) } : undefined;
     return withReceipt(ctx, 'batch', a.key, async (call) => {
     if (steps.some((s) => s.activate)) await T.call('activate');

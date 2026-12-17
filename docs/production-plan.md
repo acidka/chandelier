@@ -84,7 +84,7 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | F1 | ✅ (2026-12-17, `src/doclock.ts`, `E_LOCKED`) **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
-| F2 | **`batch {dry_run}` without `files`**: check every step against the current document (refs exist, fonts installed, artboards exist) and change nothing | Catch a bad job before it half-runs | P1 | M |
+| F2 | ✅ (2026-12-17, `src/tools/dryrun.ts`) **`batch {dry_run}` without `files`**: check every step against the current document (refs exist, fonts installed, artboards exist) and change nothing | Catch a bad job before it half-runs | P1 | M |
 | F3 | **Headless CLI**: `chandelier-mcp run job.json` runs a batch (with `key`, `expect_doc`) without an MCP client | Print shops and CI jobs want a command, not an agent | P1 | M |
 | F4 | **Pipeline mode**: one setting that turns on what a pipeline needs (receipts with keys, no auto-retry of writes, the lock, error codes) | One switch instead of five conventions | P2 | S |
 | F5 | **Events out**: export finished, preflight failed, call finished, as a webhook or a JSON-lines file | Pipelines can react instead of polling | P2 | M |
