@@ -165,8 +165,7 @@ The tool list is 62.3 of 62.5 KB (unit test). Every new parameter or description
   `ppi: [x, y]` (pixel size ÷ placed size); `place` warns below 300 ppi in a CMYK document (the `low_res` rule).
 - **`fit: "contain" | "cover"`** with `w` and `h` (after T1): contain = today's `keep_ratio`; cover = fill the box
   and clip with a rectangle (clip group, named after the image).
-- **Pre-resize to a target ppi:** deferred: needs resampling of PNG/JPEG in Node into a temp file; only if a user
-  asks again. Size **S** + **S**.
+- **Pre-resize to a target ppi:** ✅ 0.10 (2026-12-17): `place {max_ppi}`, RGB PNG/JPEG resampled in Node (`src/resample.ts`), colour profile kept, embedded.
 
 ### B11 Cross-document copy and safer `data_merge`
 
