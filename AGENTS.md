@@ -49,6 +49,7 @@ node bench/scene-bench.mjs <image>  # scene timings and payload; bench/scene-hea
 claude plugin validate plugin     # Claude Code plugin (plugin/: manifest, skill, commands); marketplace in .claude-plugin/
 node scripts/api-docs.mjs         # API reference docs/api/*.md from the tool schemas + params.json + examples.json (after npm run build; --check)
 node scripts/api-examples.mjs     # re-capture docs/api/examples.json from Illustrator (own scratch document; PANEL=0 without the panel)
+node scripts/compat-snapshot.mjs  # after a release: the released panel + panel transport into test/fixtures/compat (unit test compat, R4)
 node scripts/schema-size.mjs      # size of the tool list agents re-read on every request (budget: unit test)
 node scripts/reply-size.mjs       # reply sizes, configure reply "full" vs "brief" (after npm run build; exit 1 if a brief shape drifts)
 node dist/index.js doctor          # report for bug reports: Node, Illustrator (never launched), panel, PlayerDebugMode, protocol, settings
@@ -70,7 +71,8 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
  tests, publishes to npm (trusted publishing, no token), creates the GitHub release with the `.mcpb` (notes:
  `scripts/release-notes.mjs`, the CHANGELOG row), publishes GitHub Packages and the MCP Registry, and only then
  fast-forwards `main` to the tag — npm has the version **before** `main` does, since the plugin on `main` starts that
- exact version. By hand (fallback): the owner publishes to npm, then push `main`, tag, GitHub release with the `.mcpb`
+ exact version. After the release, `node scripts/compat-snapshot.mjs` (commit on `develop`): the unit test `compat` then runs
+ this build against that release's panel and server. By hand (fallback): the owner publishes to npm, then push `main`, tag, GitHub release with the `.mcpb`
  (that runs `github-packages.yml`), `mcp-publisher publish`.
 - **The API reference is ALWAYS current.** Any change to a tool — a parameter added, renamed or removed, its type,
   range or default, the description, the reply shape, the errors — updates [docs/api](docs/api/README.md) in the same
