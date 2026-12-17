@@ -193,6 +193,7 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   colours, optional parts) into one artboard per row, n-up sheets, or one PDF/PNG per row. `batch {files}` runs the
   same steps over a folder and saves copies. `swatches {recolor}` snaps every colour to a brand palette, also from an
   `.ase` library. Exports per layer set (with and without the dieline) and screen assets at 1x/2x/3x.
+  Without an agent: `npx chandelier-mcp run job.json` runs a saved job from a script or CI, with exit codes.
 - **Effects and more.** Live, editable effects (drop shadow, glows, round corners, feather, blur, offset, roughen,
   zigzag, transform copies…), symbols, image trace.
 - **Safe by design.** Never launches Illustrator unless asked, never touches documents it didn't create or wasn't

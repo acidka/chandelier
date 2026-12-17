@@ -164,6 +164,7 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
   texte, photos et couleurs remplacées, parties facultatives) : un plan de travail par ligne, des planches en
   imposition ou un PDF/PNG par ligne. `batch {files}` applique les mêmes étapes à tout un dossier.
   `swatches {recolor}` aligne chaque couleur sur la palette de la marque, y compris depuis une bibliothèque `.ase`.
+  Sans agent : `npx chandelier-mcp run job.json` lance un travail enregistré depuis un script ou la CI, avec des codes de sortie.
 - **Effets et plus.** Effets dynamiques modifiables (ombre portée, lueur, angles arrondis, flou…), symboles,
   vectorisation d'image.
 - **Sûr par conception.** Ne lance jamais Illustrator sans qu'on le demande, ne touche jamais à un document qu'il n'a pas

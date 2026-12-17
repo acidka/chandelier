@@ -144,7 +144,7 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
   不打印的参考线（安全区、折线、书脊、线圈装订区、扣眼、隐藏底座）以及 `CutContour` 模切线，也可沿图稿轮廓生成。
 - **批量生产。** `data_merge` 用 CSV 或 JSON 填充模板（任意文本中的 `{{name}}`、替换照片、颜色、可选部分）：每行一个
   画板、拼版或每行一个 PDF/PNG。`batch {files}` 对整个文件夹执行相同步骤。`swatches {recolor}` 把每种颜色对齐到品牌
-  色板，也可来自 `.ase` 库。
+  色板，也可来自 `.ase` 库。不用智能体时，`npx chandelier-mcp run job.json` 可从脚本或 CI 运行保存好的任务，并返回退出码。
 - **效果及更多。** 实时可编辑的效果（投影、发光、圆角、羽化、模糊…）、符号、图像描摹。
 - **安全设计。** 除非要求，绝不启动 Illustrator；绝不碰它没创建或没被要求修改的文档；清理失败调用创建的内容；
   重试 Illustrator 的临时错误；用平实的话解释崩溃和超时。

@@ -67,6 +67,13 @@ left out to keep the tool list small. They are hints, not a security boundary: `
 `~/.chandelier/update.json`. When it is newer, `status` adds `update: {latest, current, how}` and `doctor` prints a
 warning line. Offline, it says nothing. `CHANDELIER_UPDATE_CHECK=0` turns it off.
 
+**Headless runs (0.10).** `npx chandelier-mcp run job.json [--dry-run] [--key <key>] [--launch] [--quiet]` runs a
+job without an MCP client: the file holds batch arguments (`{steps, expect_doc?, key?, files?, out_dir?, export?}`), a
+bare array of steps, or one tool call `{tool, args}`. It goes through the same server code (codes, `ran`, receipts,
+the write lock), prints the reply as JSON and exits with **0** ok, **1** failed and nothing ran, **2** failed part-way,
+**3** outcome unknown (`status {call}` before running it again), **4** `--dry-run` found problems, **64** usage.
+Illustrator is not started unless `--launch` is given.
+
 **Preview view (MCP Apps, 0.10).** For clients that announce the MCP Apps extension (`io.modelcontextprotocol/ui`
 with `text/html;profile=mcp-app` in `initialize`), `preview` carries `_meta.ui.resourceUri: "ui://chandelier/preview"`
 and the server serves that view: the preview images with **Refresh** (`preview` again), **Preflight** (error and

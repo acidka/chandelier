@@ -160,7 +160,8 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
 - **Serienproduktion.** `data_merge` füllt eine Vorlage aus CSV oder JSON (`{{name}}` in jedem Text, getauschte Fotos,
   Farben, optionale Teile): eine Zeichenfläche pro Zeile, Nutzenbögen oder ein PDF/PNG pro Zeile. `batch {files}` wendet
   dieselben Schritte auf einen Ordner an. `swatches {recolor}` richtet jede Farbe an der Markenpalette aus, auch aus einer
-  `.ase`-Bibliothek.
+  `.ase`-Bibliothek. Ohne Agent: `npx chandelier-mcp run job.json` führt einen gespeicherten Job aus einem Skript
+  oder CI aus, mit Exit-Codes.
 - **Effekte und mehr.** Live bearbeitbare Effekte (Schlagschatten, Schein, abgerundete Ecken, Weichzeichnen…), Symbole,
   Bildnachzeichner.
 - **Sicher gebaut.** Startet Illustrator nie ungefragt, fasst keine Dokumente an, die es nicht erstellt hat oder ändern

@@ -161,7 +161,8 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
 - **Producción en serie.** `data_merge` rellena una plantilla desde CSV o JSON (`{{name}}` en cualquier texto, fotos y
   colores intercambiados, partes opcionales): una mesa de trabajo por fila, pliegos con varias copias o un PDF/PNG por
   fila. `batch {files}` aplica los mismos pasos a una carpeta. `swatches {recolor}` ajusta cada color a la paleta de
-  marca, también desde una biblioteca `.ase`.
+  marca, también desde una biblioteca `.ase`. Sin agente: `npx chandelier-mcp run job.json` ejecuta un trabajo
+  guardado desde un script o CI, con códigos de salida.
 - **Efectos y más.** Efectos vivos y editables (sombra, resplandor, esquinas redondeadas, desenfoque…), símbolos,
   calco de imagen.
 - **Seguro por diseño.** Nunca abre Illustrator si no se le pide, nunca toca documentos que no creó o que no se le

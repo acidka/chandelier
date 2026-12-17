@@ -17,6 +17,10 @@ else if (process.argv[2] === 'doctor') {
     process.exitCode = (await import('./doctor.js')).runDoctor();
   }
   else { console.log(`FAIL Node ${process.versions.node}: Chandelier needs ${MIN.join('.')} or newer`); process.exitCode = 1; }
+} else if (process.argv[2] === 'run') {
+  // `npx chandelier-mcp run job.json`: run a job without an MCP client (F3); the exit code says what happened
+  if (supported) process.exitCode = await (await import('./run-cli.js')).runJob(process.argv.slice(3));
+  else { console.error(`chandelier-mcp run requires Node ${MIN.join('.')} or newer.`); process.exitCode = 64; }
 } else if (process.argv[2] === 'codex-bridge') {
   if (supported) process.exitCode = (await import('./codex-bridge.js')).runCodexBridge(process.argv.slice(3));
   else {

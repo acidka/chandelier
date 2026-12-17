@@ -160,7 +160,8 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
 - **Produção em série.** `data_merge` preenche um modelo a partir de CSV ou JSON (`{{name}}` em qualquer texto, fotos e
   cores trocadas, partes opcionais): uma prancheta por linha, folhas com várias cópias ou um PDF/PNG por linha.
   `batch {files}` aplica os mesmos passos a uma pasta. `swatches {recolor}` ajusta cada cor à paleta da marca, também a
-  partir de uma biblioteca `.ase`.
+  partir de uma biblioteca `.ase`. Sem agente: `npx chandelier-mcp run job.json` roda um trabalho salvo a partir
+  de um script ou CI, com códigos de saída.
 - **Efeitos e mais.** Efeitos vivos e editáveis (sombra, brilho, cantos arredondados, desfoque…), símbolos, traçado de
   imagem.
 - **Seguro por padrão.** Nunca abre o Illustrator sem ser pedido, nunca mexe em documentos que não criou ou que não pediram
