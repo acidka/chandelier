@@ -13,7 +13,7 @@ Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** �
 - CI is green and gates releases: unit tests on every push to `develop` (macOS on the self-hosted Mac, Windows hosted),
   and the live suite on the self-hosted Mac before a tag publishes. 555 unit tests; 24 live suites on macOS.
 - `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
-- Every error is JSON with a stable `code` (23), `ran` and, for most codes, `next`; `doctor` prints a bug-report
+- Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
   summary; the opt-in call log (O3) since 2026-12-17.
 - The panel is out of experimental; still unsigned (`PlayerDebugMode`) and not run on x64 Windows (V3, R6 skipped).
 - Tool list 57.6 of 62.5 KB after T1 and the 0.9.1 annotations.
@@ -57,7 +57,7 @@ What still reads as a pet project:
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
 | O1 | ✅ (2026-12-16, `src/doctor.ts`) **`chandelier-mcp doctor`**: Node, Illustrator running and version, panel installed / linked / its version, `PlayerDebugMode` per CSXS, `panel.json` pid alive and `started`, starter present, server↔panel protocol, recorded `bridge-launch.json` entry exists. Prints a report to paste into an issue | Issue #5's user built this themselves; every bug report needs it | P0 | S |
-| O2 | ✅ (2026-12-16, `src/errors.ts`; 23 codes, `ran` in 0.9.0, `next` in 0.9.1) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
+| O2 | ✅ (2026-12-16, `src/errors.ts`; 23 codes, 24 with `E_LOCKED` in 0.10, `ran` in 0.9.0, `next` in 0.9.1) **Stable error codes**: every error gets `code` (`E_TIMEOUT`, `E_BRIDGE`, `E_UNSAVED_GUARD`, `E_STYLE_READ`, `E_EXPECT_DOC`, `E_REF_NOT_FOUND`, `E_ARGS`, `E_KEY`…) next to its text; listed in `docs/api/README.md` | Pipelines match on wording today; codes are the base of a stable API | P0 | M |
 | O3 | ✅ (2026-12-17, the existing `CHANDELIER_LOG_FILE`, fitted to this) **Opt-in local log**: `CHANDELIER_LOG=<file>` (JSON lines: time, tool, call id, ms, outcome, error code, transport; never arguments or document text) | Lets a user send facts instead of memories | P1 | S |
 | O4 | **Per-job token and time numbers in CI**: a "typical job" budget next to the schema budget, so a regression fails the build | Token cost is a product feature for agent users | P1 | M |
 
@@ -83,7 +83,7 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| F1 | **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
+| F1 | ✅ (2026-12-17, `src/doclock.ts`, `E_LOCKED`) **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
 | F2 | **`batch {dry_run}` without `files`**: check every step against the current document (refs exist, fonts installed, artboards exist) and change nothing | Catch a bad job before it half-runs | P1 | M |
 | F3 | **Headless CLI**: `chandelier-mcp run job.json` runs a batch (with `key`, `expect_doc`) without an MCP client | Print shops and CI jobs want a command, not an agent | P1 | M |
 | F4 | **Pipeline mode**: one setting that turns on what a pipeline needs (receipts with keys, no auto-retry of writes, the lock, error codes) | One switch instead of five conventions | P2 | S |

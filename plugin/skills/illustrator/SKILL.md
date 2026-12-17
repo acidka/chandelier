@@ -120,6 +120,7 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
 | "Timed out …" | The error says whether Illustrator answers again. Call `status {call: "<id>"}` (id in the error): whether it finished and what it created. Don't repeat non-idempotent work before that |
 | "Chandelier needs Node.js 22.15 or later" | The user's default `node` is too old: show them the fix from the message (install Node 22+, make it the default, restart Claude Code) |
 | "Illustrator is not running" | Ask the user to start it (or `status {launch: true}` if they agree) |
+| `E_LOCKED` | Another Chandelier server (an agent or a pipeline) is writing to this document: don't loop; tell the user, wait for it, or use another document |
 | "quit or crashed" | Ask the user to restart Illustrator; the runtime reloads itself |
 | MRAP | Transient; tools already retry. If it repeats, save, then `status {restart: true}` (reopens the documents) |
 | `run_script`: "… has unsaved changes and was not made in this session" | A crash would lose the user's edits: ask them to save (or save it if they agree), or `unsaved_ok: true` once they accept the risk |

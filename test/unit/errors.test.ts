@@ -20,6 +20,7 @@ const SAMPLES: [string, string][] = [
   ["Refused before running: reading a style's attributes crashes Illustrator (quirk B1) and loses unsaved work: st.characterAttributes.size", 'E_STYLE_READ'],
   ["not run: the code is not ES3 (Illustrator's script language): let at 1:1.", 'E_ES3'],
   ['not run: this exact run_script call failed 3 times in a row (last error: x).', 'E_RETRY_LIMIT'],
+  ['Another Chandelier server is writing to "Poster" (pid 5, last call batch, its lease ends in 20 s); waited 10 s. Nothing ran.', 'E_LOCKED'],
   ['key "job-1": call ab-3 is still running. Wait, then status {call: "ab-3"}.', 'E_KEY'],
   ['No call "zz-9" in the log or in Illustrator\'s record of its last 30 calls.', 'E_CALL_UNKNOWN'],
   ['Illustrator internal error MRAP. Usually transient: retry once.', 'E_MRAP'],

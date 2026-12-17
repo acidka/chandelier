@@ -51,6 +51,7 @@ and **resources** `chandelier://skill/<name>`, the Illustrator skill that `statu
 | `CHANDELIER_REPLY=full` | Every reply in full (default `brief`; also `configure {reply}`) |
 | `CHANDELIER_LOG_FILE=<path>`, `CHANDELIER_LOG=debug` | One JSON line per tool call: `t`, `v`, `pid`, `tool`, `action`, `call`, `ms`, `ok`, `code`, `ran`, `transport`, `chars`, `images`, `reply` (file `0600`; never arguments or document text). `debug`: to stderr, plus `error` (its first 300 characters) |
 | `CHANDELIER_RETRY_LIMIT` | Refuse a call that failed this many times in a row with the same arguments (default 3; `0` = off) |
+| `CHANDELIER_LOCK`, `CHANDELIER_LOCK_LEASE`, `CHANDELIER_LOCK_WAIT` | The write lock per document across Chandelier servers (0.10): `0` = off; lease after a write (default 30 s) and how long another server's write waits (default 10 s) |
 | `CHANDELIER_UPDATE_CHECK=0` | No daily check for a newer version (below) |
 | `CHANDELIER_BRIDGE_START_MS` | How long to wait for the OS bridge to start (default 15 000; slow or emulated machines) |
 
@@ -129,6 +130,7 @@ validation) get one too.
 | `E_ES3` | Refused: the code is not ES3, Illustrator's script language; nothing ran |
 | `E_SCRIPT` | The run_script code threw an error in Illustrator (`line` says where), or a run_script batch step returned {ok: false} |
 | `E_RETRY_LIMIT` | Refused: the same call failed several times in a row (CHANDELIER_RETRY_LIMIT) |
+| `E_LOCKED` | Refused: another Chandelier server is writing to this document (its lease did not end within CHANDELIER_LOCK_WAIT); nothing ran |
 | `E_KEY` | A keyed call is still running or its outcome is unknown: check status {call}, retry with a new key |
 | `E_CALL_UNKNOWN` | status {call}: no such call id |
 | `E_MRAP` | Illustrator's transient internal error (MRAP): retry once; if it repeats, save and status {restart} |
@@ -198,8 +200,13 @@ For the common guard, `batch {expect_doc: {name?, path?, saved?}}` checks the ac
 differs, no step runs and the call fails naming what it found. `timings: true` adds each step's `ms`.
 
 **Several clients.** Each server runs its own calls one at a time, and the panel runs scripts one at a time for every
-server connected to it, but nothing orders the calls of two servers against each other. Let one client write to a
-document; other MCP servers that only read Illustrator can run alongside. A tested pairing (issue #5, Illustrator
+server connected to it. Since 0.10 two Chandelier servers on one machine don't interleave writes in one document
+(F1, advisory): after a call that writes, a server holds a lease on its working document (`~/.chandelier/locks/`,
+30 s after its last write); another server's write to that document waits up to 10 s, then is refused with
+`E_LOCKED` (`ran: "no"`, `holder: {pid, tool, since}`). Reads never wait; a lease of a process that is gone is free;
+a call refused before it ran takes none. `CHANDELIER_LOCK=0` turns it off, `CHANDELIER_LOCK_LEASE` and
+`CHANDELIER_LOCK_WAIT` (seconds) tune it. Other programs are not covered: let one client write to a document;
+other MCP servers that only read Illustrator can run alongside. A tested pairing (issue #5, Illustrator
 31): Chandelier as the only writer and Adobe's own Illustrator MCP as a read-only plane. The panel's socket doesn't
 compete with Adobe's MCP for its session; a second stdio MCP client connected to Adobe's MCP does (its session is
 taken over and it backs off), so connect one client to Adobe's MCP. Scripts and batches report a warning when the

@@ -22,6 +22,8 @@ import { withCode, argCode } from './errors.js';
 import { Breaker } from './breaker.js';
 import { annotationsOf } from './tools/annotations.js';
 import { registerPrompts } from './prompts.js';
+import { NO_LOCK, docName, lockFromEnv, type DocLock } from './doclock.js';
+export type { DocLock };
 import { APP_TOOLS, PREVIEW_APP, clientHasApps, forApp, registerApp } from './app.js';
 
 export const INSTRUCTIONS = `chandelier drives Adobe Illustrator on this Mac (~5 ms per call).
@@ -44,7 +46,16 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   const t = performance.now();
   const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
   if (refused) return addCode(fail(refused));
+  // F1: wait for another server's lease on the working document before a write, then hold one
+  const lock = NO_LOCK.has(tool.name) ? null : ctx.lock ?? null;
+  const key = ctx.rt.doc;
+  if (lock && key) {
+    const h = await lock.acquire(key);
+    if (h) return addCode(fail(J({ error: `Another Chandelier server is writing to "${docName(key)}" (pid ${h.pid}, last call ${h.tool}, its lease ends in ${Math.ceil((h.until - Date.now()) / 1000)} s); waited ${Math.round(lock.wait / 1000)} s. Nothing ran.`, code: 'E_LOCKED', holder: { pid: h.pid, tool: h.tool, since: new Date(h.since).toISOString() } })));
+  }
   const r = addCode(await callToolInner(tool, args, ctx));
+  // a call refused before anything ran (ran: no) changed nothing: no lease for it
+  if (lock && ctx.rt.doc && !(r.isError && firstText(r).includes('"ran":"no"'))) lock.hold(ctx.rt.doc, tool.name);
   // T1: after an argument error that stopped the call, point to the part of the description kept out of tools/list
   // (not for a bad value met while running: a batch step or a script got that far)
   if (r.isError && tool.details && /"code":"E_ARGS","ran":"no"/.test((r.content[0] as { text?: string })?.text ?? '')) r.content.push({ type: 'text', text: `${tool.name}'s full reference: status {guide: "${tool.name}"}` });
@@ -300,11 +311,12 @@ function selectionText(state: unknown): { doc?: string; selection: string; selec
   };
 }
 
-export function createServer(opts: { transport?: Transport; tmp?: string; tools?: string; channel?: boolean } = {}) {
+export function createServer(opts: { transport?: Transport; tmp?: string; tools?: string; channel?: boolean; lock?: DocLock | null } = {}) {
   const T = opts.transport ?? makeTransport();
   const settings = defaultSettings();
   if (process.env.CHANDELIER_REPLY === 'full' || process.env.CHANDELIER_REPLY === 'brief') settings.reply = process.env.CHANDELIER_REPLY;
-  const ctx: Ctx = { T, rt: new Runtime(T, settings), tmp: opts.tmp ?? mkdtempSync(join(tmpdir(), 'aia-')), created: new Set(), settings, tools: new Map(TOOLS.map((t) => [t.name, t])) };
+  const rt = new Runtime(T, settings);
+  const ctx: Ctx = { T, rt, tmp: opts.tmp ?? mkdtempSync(join(tmpdir(), 'aia-')), created: new Set(), settings, tools: new Map(TOOLS.map((t) => [t.name, t])), lock: opts.lock !== undefined ? opts.lock : lockFromEnv(process.env, rt.prefix) };
   // tool profile (0.3): CHANDELIER_TOOLS=lean or a list of names; the rest behind the "tools" tool
   const shown = profile(opts.tools ?? process.env.CHANDELIER_TOOLS, TOOLS.map((t) => t.name));
   let exposed = TOOLS;

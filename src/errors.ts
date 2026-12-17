@@ -15,6 +15,7 @@ export const ERROR_CODES = {
   E_ES3: 'Refused: the code is not ES3, Illustrator\'s script language; nothing ran',
   E_SCRIPT: 'The run_script code threw an error in Illustrator (`line` says where), or a run_script batch step returned {ok: false}',
   E_RETRY_LIMIT: 'Refused: the same call failed several times in a row (CHANDELIER_RETRY_LIMIT)',
+  E_LOCKED: 'Refused: another Chandelier server is writing to this document (its lease did not end within CHANDELIER_LOCK_WAIT); nothing ran',
   E_KEY: 'A keyed call is still running or its outcome is unknown: check status {call}, retry with a new key',
   E_CALL_UNKNOWN: 'status {call}: no such call id',
   E_MRAP: 'Illustrator\'s transient internal error (MRAP): retry once; if it repeats, save and status {restart}',
@@ -34,7 +35,7 @@ export type ErrorCode = keyof typeof ERROR_CODES;
  *  "maybe" = the call may still have run (reconcile with status {call}); "yes" = the script started and failed,
  *  partial changes possible (history undo). */
 export type Ran = 'no' | 'maybe' | 'yes';
-const RAN_NO = new Set<ErrorCode>(['E_ARGS', 'E_EXPECT_DOC', 'E_UNSAVED_GUARD', 'E_STYLE_READ', 'E_ES3', 'E_RETRY_LIMIT', 'E_KEY', 'E_CALL_UNKNOWN', 'E_NOT_RUNNING', 'E_PERMISSION', 'E_NO_DOCUMENT']);
+const RAN_NO = new Set<ErrorCode>(['E_ARGS', 'E_LOCKED', 'E_EXPECT_DOC', 'E_UNSAVED_GUARD', 'E_STYLE_READ', 'E_ES3', 'E_RETRY_LIMIT', 'E_KEY', 'E_CALL_UNKNOWN', 'E_NOT_RUNNING', 'E_PERMISSION', 'E_NO_DOCUMENT']);
 const RAN_MAYBE = new Set<ErrorCode>(['E_TIMEOUT', 'E_CRASHED', 'E_BUSY', 'E_BRIDGE', 'E_PANEL']);
 
 /** `ran` of an error: from its code, else from where it came from (a reply of the runtime carries doc/line/where;
@@ -60,6 +61,7 @@ export const NEXT: Partial<Record<ErrorCode, string>> = {
   E_UNSAVED_GUARD: 'ask the user, then repeat with unsaved_ok: true (or save the document first)',
   E_ES3: 'rewrite as ES3 (var, for loops), as the hint says',
   E_RETRY_LIMIT: 'change the call: the same arguments failed every time',
+  E_LOCKED: 'wait until the other job is done, then retry (or work in another document)',
   E_KEY: 'status {call: "<call>"}',
   E_CALL_UNKNOWN: 'status {call: "list"}',
   E_MRAP: 'retry once; if it repeats, save, then status {restart: true}',
@@ -99,6 +101,7 @@ const RULES: [RegExp, ErrorCode][] = [
   [/not run: the code is not ES3/, 'E_ES3'],
   [/reading a style's attributes crashes Illustrator/, 'E_STYLE_READ'],
   [/^not run: this exact .* call failed/, 'E_RETRY_LIMIT'],
+  [/^Another Chandelier server is writing to /, 'E_LOCKED'],
   [/has unsaved changes and was not made in this session|unsaved changes or (was|were) never saved|unsaved changes: pass save:true or discard:true/, 'E_UNSAVED_GUARD'],
   [/^key ".*": call \S+ (is still running|may or may not have run)/, 'E_KEY'],
   [/^No call /, 'E_CALL_UNKNOWN'],

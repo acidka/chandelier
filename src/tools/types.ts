@@ -16,6 +16,8 @@ export interface Ctx {
   tools: Map<string, ToolDef>;
   /** a tool calling another and parsing its JSON reply (scene build → batch): no response budget, the text stays JSON */
   unclipped?: boolean;
+  /** F1: the advisory write lock per document (null: CHANDELIER_LOCK=0) */
+  lock?: import('../doclock.js').DocLock | null;
 }
 
 /** A tool step as the runtime runs it (alone, or inside batch). */
