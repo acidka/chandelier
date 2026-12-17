@@ -7,7 +7,7 @@
 What an agent reads in `tools/list`:
 
 ```text
-Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); families_only:true lists family names. resolve:"Montserrat SemiBold" shows which font fuzzy matching picks.
+Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); families_only:true lists family names. resolve:"Montserrat SemiBold" shows which font fuzzy matching picks. install: a font file (or list) the user named → copied into the user's font folder; says whether Illustrator sees it.
 ```
 
 MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
@@ -21,6 +21,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `families_only` | boolean |  | List family names only. |
 | `resolve` | string |  | Show which installed font a fuzzy name picks. |
 | `limit` | number 1–2000 |  | Most fonts to list (default 50). |
+| `install` | string or string[] |  | A font file (.otf, .ttf, .ttc, .otc) or a list of them that the user named (0.10): each is copied into the user's own font folder (macOS ~/Library/Fonts; Windows %LOCALAPPDATA%\Microsoft\Windows\Fonts plus the per-user registry entry), never system-wide and never downloaded; an existing file of the same name and size counts as `already`, a different one is not replaced. The reply lists the PostScript names, `illustrator_sees` and `not_seen_yet`: Illustrator reads its font list at start (quirk C43), so a new font needs `status {restart}`. Not a batch step. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "fonts", "args": {…}}`.
 
@@ -113,6 +114,19 @@ Response:
       "type": "number",
       "minimum": 1,
       "maximum": 2000
+    },
+    "install": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "additionalProperties": false

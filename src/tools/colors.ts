@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { resolve } from 'node:path';
 import type { ToolDef } from './types.js';
-import { ArgError } from './types.js';
+import { ArgError, text, fail, J } from './types.js';
+import { respond, runStep } from './respond.js';
+import { installFont, type Installed } from '../fontinstall.js';
 import { refSchema } from './common.js';
 import { readAse } from '../ase.js';
 
@@ -44,11 +46,37 @@ Use as colours: "swatch:Name", "swatch:Name@50" (tint), "gradient:Name@45" (angl
 
 export const fonts: ToolDef = {
   name: 'fonts',
-  description: 'Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); families_only:true lists family names. resolve:"Montserrat SemiBold" shows which font fuzzy matching picks.',
+  description: 'Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); families_only:true lists family names. resolve:"Montserrat SemiBold" shows which font fuzzy matching picks. install: a font file (or list) the user named → copied into the user\'s font folder; says whether Illustrator sees it.',
   shape: {
     query: z.string().optional(), family: z.string().optional(),
     families_only: z.boolean().optional(), resolve: z.string().optional(),
     limit: z.number().min(1).max(2000).optional(),
+    install: z.union([z.string(), z.array(z.string())]).optional(),
   },
-  step: (a) => ({ cmd: 'fonts', args: a }),
+  step: (a) => {
+    if (a.install !== undefined) throw new ArgError('fonts {install} is not a batch step: call fonts on its own');
+    return { cmd: 'fonts', args: a };
+  },
+  async run(a, ctx) {
+    if (a.install === undefined) return respond(await runStep(fonts, a, ctx));
+    const files = Array.isArray(a.install) ? a.install : [a.install];
+    const installed: Installed[] = [], failed: { file: string; error: string }[] = [];
+    for (const f of files) {
+      try { installed.push(installFont(f)); } catch (e) { failed.push({ file: f, error: (e as Error).message }); }
+    }
+    const ps = installed.flatMap((i) => i.ps);
+    let seen: string[] | null = null, unseen: string[] = [];
+    if (ps.length) {
+      const env = await ctx.rt.cmd<{ seen: string[]; unseen: string[] }>('fonts', { check: ps });
+      if (env.ok && env.data) ({ seen, unseen } = env.data);
+    }
+    const out = {
+      installed: installed.map((i) => ({ file: i.file, to: i.to, family: i.family, fonts: i.ps, already: i.already || undefined })),
+      failed: failed.length ? failed : undefined,
+      illustrator_sees: seen ?? undefined,
+      not_seen_yet: unseen.length ? unseen : undefined,
+      hint: unseen.length ? 'Illustrator has not picked these up yet: save the documents, then status {restart} (it reopens them), and check with fonts {query}.' : undefined,
+    };
+    return installed.length ? text(out) : fail(J({ error: 'no font installed', code: 'E_ARGS', ran: 'no', ...out }));
+  },
 };

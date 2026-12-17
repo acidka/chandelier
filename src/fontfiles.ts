@@ -112,6 +112,15 @@ function walk(dir: string, out: string[], depth = 0): void {
 const indexPath = (home = homedir()) => join(home, '.chandelier', 'font-index.json');
 
 /** PostScript name → face, from the installed font files; the cache is reused for files that didn't change. */
+/** The faces of one font file (PostScript names and family), or [] when it isn't an OpenType / TrueType font. */
+export function fontFileFaces(file: string): { ps: string[]; family: string }[] {
+  let r: Reader | null = null;
+  try {
+    r = new Reader(file);
+    return faceOffsets(r).map((off) => faceNames(r!, off)).filter((f): f is { ps: string[]; family: string } => !!f && f.ps.length > 0);
+  } catch { return []; } finally { r?.close(); }
+}
+
 export function fontIndex(o: { dirs?: string[]; cache?: string | null } = {}): Map<string, Face> {
   const cachePath = o.cache === undefined ? indexPath() : o.cache;
   let old: Index = { version: INDEX_VERSION, files: {} };

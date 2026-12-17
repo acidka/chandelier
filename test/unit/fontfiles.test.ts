@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fontIndex, missingIn, NO_GLYPH } from '../../src/fontfiles.js';
+import { fontIndex, missingIn, NO_GLYPH, fontFileFaces } from '../../src/fontfiles.js';
+import { installFont, userFontDir } from '../../src/fontinstall.js';
 import { glyphCheck } from '../../src/tools/preflight.js';
 
 const u16 = (v: number) => { const b = Buffer.alloc(2); b.writeUInt16BE(v); return b; };
@@ -17,7 +18,7 @@ function nameTable(ps: string, family: string): Buffer {
   return Buffer.concat([u16(0), u16(strs.length), u16(6 + 12 * strs.length), ...recs, ...strs.map(([, b]) => b)]);
 }
 /** format 4: one segment per [start, end] (delta maps to glyph 1…), plus the 0xFFFF terminator */
-function cmap4(ranges: [number, number][]): Buffer {
+export function cmap4(ranges: [number, number][]): Buffer {
   const segs = [...ranges, [0xffff, 0xffff] as [number, number]], n = segs.length;
   const sub = Buffer.concat([u16(4), u16(16 + 8 * n), u16(0), u16(2 * n), u16(0), u16(0), u16(0),
     ...segs.map(([, e]) => u16(e)), u16(0), ...segs.map(([s]) => u16(s)), ...segs.map(([s], i) => u16(i === n - 1 ? 1 : (1 - s + 0x10000) & 0xffff)), ...segs.map(() => u16(0))]);
@@ -27,7 +28,7 @@ function cmap12(ranges: [number, number][]): Buffer {
   const sub = Buffer.concat([u16(12), u16(0), u32(16 + 12 * ranges.length), u32(0), u32(ranges.length), ...ranges.flatMap(([s, e]) => [u32(s), u32(e), u32(1)])]);
   return Buffer.concat([u16(0), u16(1), u16(3), u16(10), u32(12), sub]);
 }
-function font(ps: string, cmap: Buffer): Buffer {
+export function font(ps: string, cmap: Buffer): Buffer {
   const tabs = [['cmap', cmap], ['name', nameTable(ps, ps.split('-')[0])]] as const;
   let off = 12 + 16 * tabs.length;
   const dir = tabs.map(([tag, b]) => { const r = Buffer.concat([Buffer.from(tag, 'latin1'), u32(0), u32(off), u32(b.length)]); off += b.length; return r; });
@@ -88,5 +89,31 @@ describe('preflight missing_glyph', () => {
     const d = report([{ uuid: '1', fonts: ['Latin-Regular'], chars: '中', at: { '中': 'Latin-Regular' } }]);
     glyphCheck(d, ['missing_glyph'], () => index);
     expect(d.checks.missing_glyph).toBeUndefined();
+  });
+});
+
+describe('fonts {install}', () => {
+  const src = join(dir, 'Brand-Bold.otf');
+  writeFileSync(src, font('Brand-Bold', cmap4([[0x20, 0x7e]])));
+  it('reads the file\'s PostScript names, copies it once, refuses a different file of the same name', () => {
+    expect(fontFileFaces(src)).toEqual([{ ps: ['Brand-Bold'], family: 'Brand' }]);
+    const to = join(dir, 'user-fonts');
+    const r = installFont(src, { platform: 'darwin', dir: to });
+    expect(r).toMatchObject({ to: join(to, 'Brand-Bold.otf'), ps: ['Brand-Bold'], family: 'Brand' });
+    expect(r.already).toBeUndefined();
+    expect(installFont(src, { platform: 'darwin', dir: to }).already).toBe(true);
+    writeFileSync(join(to, 'Other.otf'), 'x');
+    writeFileSync(join(dir, 'Other.otf'), font('Other-Regular', cmap4([[0x20, 0x7e]])));
+    expect(() => installFont(join(dir, 'Other.otf'), { platform: 'darwin', dir: to })).toThrow(/different file: not replacing/);
+  });
+  it('refuses what is not a font, and registers the font for the user on Windows', () => {
+    expect(() => installFont(join(dir, 'Fonts', 'notes.txt'))).toThrow(/\.otf, \.ttf/);
+    writeFileSync(join(dir, 'fake.ttf'), 'not a font');
+    expect(() => installFont(join(dir, 'fake.ttf'), { dir: join(dir, 'x') })).toThrow(/not an OpenType or TrueType/);
+    const calls: string[][] = [];
+    installFont(src, { platform: 'win32', dir: join(dir, 'win-fonts'), exec: (c, a) => calls.push([c, ...a]) });
+    expect(calls[0]).toEqual(['reg', 'add', 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts', '/v', 'Brand (OpenType)', '/t', 'REG_SZ', '/d', join(dir, 'win-fonts', 'Brand-Bold.otf'), '/f']);
+    expect(userFontDir('win32', 'C:/Users/u', { LOCALAPPDATA: 'C:/L' })).toBe(join('C:/L', 'Microsoft', 'Windows', 'Fonts'));
+    expect(userFontDir('darwin', '/Users/u', {})).toBe(join('/Users/u', 'Library', 'Fonts'));
   });
 });

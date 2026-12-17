@@ -340,6 +340,17 @@
 
   // -- fonts ----------------------------------------------------------------------------
   A.cmd.fonts = function (a) {
+    if (a.check) {
+      // fonts {install}: forget the cached list and look the new PostScript names up again
+      A.fontCacheList = null;
+      var seen = [], unseen = [];
+      for (var c = 0; c < a.check.length; c++) {
+        var ok = false;
+        try { ok = String(app.textFonts.getByName(a.check[c]).name) === a.check[c]; } catch (e) {}
+        (ok ? seen : unseen).push(a.check[c]);
+      }
+      return { seen: seen, unseen: unseen };
+    }
     if (a.resolve !== undefined) {
       var f = A.font(a.resolve);
       return { asked: a.resolve, name: f.name, family: f.family, style: f.style };
