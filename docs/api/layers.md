@@ -12,6 +12,8 @@ action: "list" (tree with items, visible, locked, printable, color, sublayers) Â
 Props: visible, locked, printable (false = non-printing), template, dim_images, color (layer highlight, "#rrggbb"), opacity. position: "top" | "bottom" | "above:Name" | "below:Name".
 ```
 
+MCP annotations: may change or remove content, local only (closed world) â€” `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

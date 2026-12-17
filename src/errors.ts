@@ -50,6 +50,35 @@ export function ranOf(code: ErrorCode, reply?: Record<string, unknown>): Ran {
   return code === 'E_SCRIPT' || code === 'E_MRAP' || code === 'E_ILLUSTRATOR' ? 'yes' : 'no';
 }
 
+/** 0.9.x (from photoshop-mcp): the call to make next, per code — a tool and its arguments an agent can copy. Codes
+ *  without one (E_ARGS: the reply already points to the tool's reference; E_SCRIPT: fix the code) get none. */
+export const NEXT: Partial<Record<ErrorCode, string>> = {
+  E_REF_NOT_FOUND: 'find_items or get_tree: see what exists',
+  E_NO_DOCUMENT: 'documents {action: "list"}',
+  E_FONT: 'fonts {query: "<name>"}',
+  E_EXPECT_DOC: 'documents {action: "list"}, then documents {action: "activate"}',
+  E_UNSAVED_GUARD: 'ask the user, then repeat with unsaved_ok: true (or save the document first)',
+  E_ES3: 'rewrite as ES3 (var, for loops), as the hint says',
+  E_RETRY_LIMIT: 'change the call: the same arguments failed every time',
+  E_KEY: 'status {call: "<call>"}',
+  E_CALL_UNKNOWN: 'status {call: "list"}',
+  E_MRAP: 'retry once; if it repeats, save, then status {restart: true}',
+  E_NOT_RUNNING: 'status {launch: true}, once the user agrees',
+  E_CRASHED: 'status (the runtime reloads by itself), then check the document',
+  E_TIMEOUT: 'status {call: "<call>"} before repeating a write',
+  E_BUSY: 'ask the user to close the dialog in Illustrator, then retry',
+  E_PANEL: 'ask the user to open Window > Extensions > Chandelier',
+  E_PERMISSION: 'ask the user to allow it in System Settings > Privacy & Security > Automation',
+};
+
+/** `next` of an error: its code's entry, with the call id filled in when the reply has one. */
+export function nextOf(code: ErrorCode, reply?: Record<string, unknown>, message = ''): string | undefined {
+  const n = NEXT[code];
+  if (!n) return undefined;
+  const call = typeof reply?.call === 'string' ? reply.call : /\bcall #?([0-9a-z]+-\d+)\b/.exec(message)?.[1];
+  return call ? n.replace('<call>', call) : n;
+}
+
 /** Code of a bridge error number (Apple event errno or Windows HRESULT). */
 export function codeOfErrno(errno: number | null | undefined): ErrorCode {
   if (errno == null) return 'E_BRIDGE';
@@ -109,9 +138,10 @@ export function withCode(textIn: string): string {
   try { o = JSON.parse(textIn); } catch { o = undefined; }
   if (o && typeof o === 'object' && !Array.isArray(o) && typeof (o as { error?: unknown }).error === 'string') {
     const r = o as Record<string, unknown>;
-    const { error, code: had, ran: hadRan, ...rest } = r;
+    const { error, code: had, ran: hadRan, next: hadNext, ...rest } = r;
     const code = (typeof had === 'string' && had in ERROR_CODES ? had : classify(error as string, r)) as ErrorCode;
-    return JSON.stringify({ error, code, ran: typeof hadRan === 'string' ? hadRan : ranOf(code, r), ...rest });
+    const next = typeof hadNext === 'string' ? hadNext : nextOf(code, r, error as string);
+    return JSON.stringify({ error, code, ran: typeof hadRan === 'string' ? hadRan : ranOf(code, r), ...(next ? { next } : {}), ...rest });
   }
   if (o && typeof o === 'object' && !Array.isArray(o)) {
     // a structured failure without an error string (batch results): code from the first step error
@@ -123,8 +153,10 @@ export function withCode(textIn: string): string {
     const own = typeof r.code === 'string' ? r.code : (typeof step?.code === 'string' && step.code in ERROR_CODES ? step.code : undefined);
     const code = (own ?? classify(JSON.parse(`"${first}"`))) as ErrorCode;
     const { code: _c, ran: _r, ...rest } = r;
-    return JSON.stringify({ code, ran: ranOf(code, r), ...rest });
+    const next = nextOf(code, r);
+    return JSON.stringify({ code, ran: ranOf(code, r), ...(next ? { next } : {}), ...rest });
   }
   const code = classify(textIn);
-  return JSON.stringify({ error: textIn, code, ran: ranOf(code) });
+  const next = nextOf(code, undefined, textIn);
+  return JSON.stringify({ error: textIn, code, ran: ranOf(code), ...(next ? { next } : {}) });
 }

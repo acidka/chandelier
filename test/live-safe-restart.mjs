@@ -6,10 +6,11 @@
 import { mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { connect, assert, txt } from './live-lib.mjs';
+import { connect, assert } from './live-lib.mjs';
 
 const { call, client, done } = await connect('aia-safe-restart');
-const s0 = JSON.parse(txt(await call('status', {}, { check: (v) => assert(v.running, 'Illustrator must be running') })));
+// the first text item: a long session adds a hint item after the JSON
+const s0 = JSON.parse((await call('status', {}, { check: (v) => assert(v.running, 'Illustrator must be running') })).content[0].text);
 if (s0.documents?.length) { console.log('Refusing: documents are open', s0.documents.map((d) => d.name)); process.exit(2); }
 
 const dir = mkdtempSync(join(tmpdir(), 'aia-restart-'));

@@ -38,6 +38,8 @@ Helpers (global AIA, always loaded; positions/sizes in session units, origin per
 Type sizes and stroke widths are pt. "gray(60)" = K60 in CMYK documents.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

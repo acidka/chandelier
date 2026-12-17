@@ -15,6 +15,8 @@ Structure and stacking. action:
 Returns the resulting items.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

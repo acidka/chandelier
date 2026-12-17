@@ -22,6 +22,8 @@ results: "all" (default) | "errors" (failures, read steps' data + counts). steps
 files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → steps → save → export → close; save "copy" (default, into out_dir) | "in_place" | "none"; export [{format, path with {name}, …}]; open files are skipped; dry_run:true → report only.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

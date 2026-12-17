@@ -353,16 +353,16 @@ From pet project to production tool, released as **0.9.0** (owner): the plan wit
 
 ### From photoshop-mcp (2026-12-16; owner: add to the roadmap)
 
-What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp.md)). Cheap ones first, for 0.9.x:
+What another Adobe MCP server does that we don't ([notes](research/photoshop-mcp.md)). Cheap ones first, for 0.9.x (all four done on `develop` 2026-12-17; the Cursor plugin installs locally until it is listed in the Cursor Marketplace):
 
-- [ ] ⏳ **Tool annotations** (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on every tool, so
+- [x] ✅ **Tool annotations** (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on every tool, so
   clients can auto-approve the read-only ones (`find_items`, `get_items`, `preview`, `document_info`, …); measure the
   tool-list cost first (budget)
-- [ ] ⏳ **Next step in errors**: `next` next to `code` (`E_REF_NOT_FOUND` → `find_items`, `E_NO_DOCUMENT` →
+- [x] ✅ **Next step in errors**: `next` next to `code` (`E_REF_NOT_FOUND` → `find_items`, `E_NO_DOCUMENT` →
   `documents {action: "list"}`, `E_TIMEOUT` → `status {call}`, `E_FONT` → `fonts`, `E_MRAP` → retry once, then `status {restart}`)
-- [ ] ⏳ **Update notice**: once a day, when npm has a newer `chandelier-mcp`, say so in `status` and `doctor` (an `npx` install
+- [x] ✅ **Update notice**: once a day, when npm has a newer `chandelier-mcp`, say so in `status` and `doctor` (an `npx` install
   or the `.mcpb` never learns otherwise); off with an env variable
-- [ ] ⏳ **One-click install** for Cursor and VS Code (deeplink badges in the README and translations) and a Cursor plugin
+- [x] ✅ **One-click install** for Cursor and VS Code (deeplink badges in the README and translations) and a Cursor plugin
   manifest (icon in Cursor's MCP list, the skill)
 
 Then, for 0.10:
@@ -379,7 +379,7 @@ Then, for 0.10:
 
 ### Constraints
 
-- **Tool-list budget:** 54.8 of 62.5 KB since T1 (2026-12-16): a tool whose description grows long gets a short one in the
+- **Tool-list budget:** 57.6 of 62.5 KB with the tool annotations (2026-12-17; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
   list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 

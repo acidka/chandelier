@@ -14,6 +14,8 @@ history: true returns the selected panel conversation. Set chat_key to the messa
 If a message has an image, call events {image: messageId, chat_key: chatKey} to see the attached image before acting on its annotations.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

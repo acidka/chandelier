@@ -22,6 +22,8 @@ info: spot_color (real spots only), overprint, transparency, live_text, empty_gr
 Also inks (plates, spots) and the bleed. ignore: categories; max_items per category (20); artboard or refs: only those items.
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

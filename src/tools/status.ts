@@ -8,6 +8,7 @@ import { VERSION } from '../version.js';
 import { guideNames, guideText } from '../skill.js';
 import { PanelTransport } from '../transport/panel.js';
 import { callStatus } from './receipt.js';
+import { cachedNotice, refreshInBackground } from '../update.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,7 +30,7 @@ export const status: ToolDef = {
     let run = await T.call('running');
     if (!run.ok) return fail(run.error ?? 'bridge error');
     if (run.result !== 'yes') {
-      if (!a.launch) return text({ running: false, hint: 'Start Adobe Illustrator, or call status with launch:true.' });
+      if (!a.launch) { const update = cachedNotice(); return text({ running: false, hint: 'Start Adobe Illustrator, or call status with launch:true.', ...(update ? { update } : {}) }); }
       const err = await launchAndWait(ctx);
       if (err) return fail(err);
     }
@@ -41,7 +42,9 @@ export const status: ToolDef = {
     for (const d of v.documents as any[]) if (created.has(d.name)) d.created_here = true;
     const { timeout, ...rest } = settings;
     const session = rt.session ? { hours: Math.round(rt.session.min / 6) / 10, calls: rt.session.calls } : undefined;
-    return text({ running: true, ...v, settings: { ...rest, timeout }, latency_ms: latency, runtime: RUNTIME_VERSION, runtime_loads: rt.loads, bridge_spawns: T.spawns, server: VERSION, ...transportInfo(T), session });
+    refreshInBackground(); // once a day; the next status shows what it found
+    const update = cachedNotice();
+    return text({ running: true, ...v, settings: { ...rest, timeout }, latency_ms: latency, runtime: RUNTIME_VERSION, runtime_loads: rt.loads, bridge_spawns: T.spawns, server: VERSION, ...transportInfo(T), session, ...(update ? { update } : {}) });
   },
 };
 

@@ -12,6 +12,8 @@ type (one or an array), name (glob: * and ?), text (substring of text contents, 
 Returns {total, by_type, items:[…fields], more?}. fields default ["uuid","type","name","box"]; also: layer, parent, text, font, size, fill, stroke, sw, opacity, hidden, locked, selected, artboard. limit default 50, offset for paging, count_only for just the counts.
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -94,6 +94,13 @@ En Claude Code anterior a 2.1.275: `/plugin marketplace add acidka/chandelier` y
 y ábrelo (o **Settings → Extensions → Install extension**). Trae sus dependencias y funciona con el Node integrado de
 Claude Desktop.
 
+**Cursor y VS Code — con un clic:** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+Los botones añaden el servidor (`npx -y chandelier-mcp`). Para tener en Cursor también la skill de Illustrator, los
+comandos y el icono, añade el plugin Chandelier: copia la carpeta `plugin/` del repositorio en
+`~/.cursor/plugins/local/chandelier` (una copia, no un enlace) y luego **Developer: Reload Window**. En Windows, si el
+servidor no arranca, usa la configuración con `cmd /c` de abajo.
+
 **Cualquier cliente MCP — solo el servidor:**
 
 ```sh

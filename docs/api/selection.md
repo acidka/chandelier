@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Read or change the selection in the active document. action: "get" (default) | "set" (refs) | "add" (refs) | "remove" (refs) | "clear" | "all" (top-level items; or only those on layer / artboard). Locked and hidden items are skipped (with a warning). Returns {count, items:[…fields]} (fields as in find_items, default uuid/type/name/box; limit default 50).
 ```
 
+MCP annotations: additive (not destructive), idempotent, local only (closed world) — `{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

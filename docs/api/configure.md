@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Session settings used by every tool (and by AIA.* helpers in run_script). units: "pt" (default) | "mm" | "in" | "px" for positions and sizes (type sizes and stroke width stay pt). origin: "artboard" (default: top-left of the reference artboard, y grows down) | "document" (y up). artboard: index of the reference artboard (null = the active one). timeout: seconds per call (default 300). activate: front Illustrator before save/export (default false). reply: "brief" (default: short replies, fields widens) | "full" (every key). Returns the settings.
 ```
 
+MCP annotations: additive (not destructive), idempotent, local only (closed world) — `{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

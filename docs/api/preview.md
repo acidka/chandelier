@@ -23,6 +23,8 @@ more [artboards] → extra renders (500 px); preflight, info (document_info) →
 image: a file instead (PNG/JPEG…; .pdf/.ai/.eps/.svg page via Illustrator, page) → px, ppi, content_box, background; region (px; pages: session units; a list of up to 6: one zoom each, also with reference) crops and zooms; grid: true|step (also on a render); sample [[x,y]|[x,y,w,h]] (image: anywhere, not only in region; with reference: both, + ΔE) → hex, rgb, cmyk; profile: true|{step,min,rows} → edge tracks {id, tone, above, below, pts} for create_path fit.
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -22,6 +22,8 @@ action: "list" (kind, group) · "add" (name, color — updates an existing one, 
 Use as colours: "swatch:Name", "swatch:Name@50" (tint), "gradient:Name@45" (angle).
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

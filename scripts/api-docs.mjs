@@ -68,7 +68,16 @@ export function missingMeanings(tools, params, toJSONSchema) {
   return out;
 }
 
-function page(t, schema, params, examples, meta) {
+/** MCP annotations as one line: the hints a client reads (src/tools/annotations.ts). */
+function hintsLine(a) {
+  if (!a) return [];
+  const h = [a.readOnlyHint ? 'read-only' : (a.destructiveHint === false ? 'additive (not destructive)' : 'may change or remove content')];
+  if (a.idempotentHint) h.push('idempotent');
+  if (a.openWorldHint === false) h.push('local only (closed world)');
+  return ['', `MCP annotations: ${h.join(', ')} — \`${JSON.stringify(a)}\`.`];
+}
+
+function page(t, schema, params, examples, meta, annotations) {
   const req = new Set(schema.required ?? []);
   const rows = Object.entries(schema.properties ?? {}).map(([k, p]) =>
     `| \`${k}\` | ${cell(typeOf(p))} | ${req.has(k) ? 'yes' : ''} | ${cell(meaning(params, t.name, k, p.description) ?? '')} |`);
@@ -86,6 +95,7 @@ function page(t, schema, params, examples, meta) {
     t.description,
     '```',
     ...(t.details ? ['', 'Its full description, sent by `status {guide: "' + t.name + '"}` (and `tools {name}` in the lean profile):', '', '```text', t.details, '```'] : []),
+    ...hintsLine(annotations?.(t.name)),
     '',
     '## Parameters',
     '',
@@ -118,9 +128,9 @@ function index(tools, params) {
 }
 
 /** Every generated file: Map(path → content). readme = the current README.md text. */
-export function render({ tools, toJSONSchema, params, examples, meta, readme }) {
+export function render({ tools, toJSONSchema, params, examples, meta, readme, annotationsOf }) {
   const files = new Map();
-  for (const t of tools) files.set(join(API_DIR, `${t.name}.md`), page(t, toJSONSchema(t), params, examples, meta));
+  for (const t of tools) files.set(join(API_DIR, `${t.name}.md`), page(t, toJSONSchema(t), params, examples, meta, annotationsOf));
   const i = readme.indexOf(START), j = readme.indexOf(END);
   if (i < 0 || j < i) throw new Error(`docs/api/README.md lacks the ${START} … ${END} markers`);
   files.set(join(API_DIR, 'README.md'), readme.slice(0, i) + index(tools, params) + readme.slice(j + END.length));
@@ -138,12 +148,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { z } = await import('zod');
   const { TOOLS } = await import(pathToFileURL(join(ROOT, 'dist/tools/index.js')).href);
   const { events } = await import(pathToFileURL(join(ROOT, 'dist/tools/events.js')).href);
+  const { annotationsOf } = await import(pathToFileURL(join(ROOT, 'dist/tools/annotations.js')).href);
   const tools = [...TOOLS, events];
   const toJSONSchema = (t) => z.toJSONSchema(z.object(t.shape), { unrepresentable: 'any' });
   const data = load();
   const missing = missingMeanings(tools, data.params, toJSONSchema);
   if (missing.length) { console.error('No meaning in docs/api/params.json for: ' + missing.join(', ')); process.exit(1); }
-  const files = render({ tools, toJSONSchema, ...data });
+  const files = render({ tools, toJSONSchema, ...data, annotationsOf });
   const check = process.argv.includes('--check');
   let stale = 0;
   for (const [p, c] of files) {

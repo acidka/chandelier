@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); families_only:true lists family names. resolve:"Montserrat SemiBold" shows which font fuzzy matching picks.
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

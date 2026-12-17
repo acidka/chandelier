@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Compact summary of a document (default: active): colour space, bleed (session units, source xmp|file|unknown), artboards (rect [x,y,w,h] in session coordinates), layers (item counts, hidden/non-printing/locked), counts by type, global swatches with their colours, spot colours, paragraph/character styles, fonts used (text frames per font), selection count, and issues (RGB in CMYK, empty text, empty groups, unnamed text outside named groups, overset area text, unstyled text = frames on the default paragraph style; issueItems: 3 of each). checks:false skips the slow checks. Default reply: name, colorSpace, units, bleed, artboardCount, counts, issues; add sections with fields (artboards, layers, swatches, styles, fonts, issues).
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

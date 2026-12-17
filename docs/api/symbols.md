@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Symbols. action: "list" → [{name, instances}] · "create" (refs, name; the items become one instance, keep:true leaves them) · "place" (name, x, y, w?, h?, layer?) · "replace" (refs = instances, name) · "expand" (refs: instances → editable art) · "remove" (name; force:true also deletes its instances).
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

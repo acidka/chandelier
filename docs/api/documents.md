@@ -17,6 +17,8 @@ action:
   "close" (name? default active; unsaved changes need save:true or discard:true) → also lists the documents still open
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -14,6 +14,8 @@ Placement: layer or parent. Many at once: items:[{text, x, y, …}] with shared 
 Returns {count, items:[{uuid, name, type, box}], overset?}.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

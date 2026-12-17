@@ -14,6 +14,8 @@ Position: x, y (top-left; default: centred on the artboard), w and/or h (fit "co
 Returns {uuid, name, type, box, how: "linked" | "embedded" | "editable", ppi: [x, y] of a raster (warns < 300 in CMYK), clipped?}.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

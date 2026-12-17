@@ -14,6 +14,8 @@ action: "list" · "add" (rect; or w, h → placed right of the last artboard wit
 index defaults to the active artboard.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

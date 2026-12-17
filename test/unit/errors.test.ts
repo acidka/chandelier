@@ -59,10 +59,14 @@ describe('error codes', () => {
   });
 
   it('reply shape: plain text → {error, code}; JSON gets code after error; an existing code stays', () => {
-    expect(JSON.parse(withCode('Illustrator is not running.'))).toEqual({ error: 'Illustrator is not running.', code: 'E_NOT_RUNNING', ran: 'no' });
+    expect(JSON.parse(withCode('Illustrator is not running.'))).toEqual({ error: 'Illustrator is not running.', code: 'E_NOT_RUNNING', ran: 'no', next: 'status {launch: true}, once the user agrees' });
     expect(withCode('{"error":"boom","line":3,"doc":"a"}')).toBe('{"error":"boom","code":"E_SCRIPT","ran":"yes","line":3,"doc":"a"}');
-    expect(withCode('{"error":"x","code":"E_TIMEOUT"}')).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe"}');
-    expect(withCode(withCode('{"error":"x","code":"E_TIMEOUT"}'))).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe"}'); // idempotent
+    expect(withCode('{"error":"x","code":"E_TIMEOUT"}')).toBe('{"error":"x","code":"E_TIMEOUT","ran":"maybe","next":"status {call: \\"<call>\\"} before repeating a write"}');
+    expect(withCode(withCode('{"error":"x","code":"E_TIMEOUT"}'))).toBe(withCode('{"error":"x","code":"E_TIMEOUT"}')); // idempotent
+    // next: the call to make, with the call id filled in from the reply or the message
+    expect(JSON.parse(withCode('no answer from the Chandelier panel after 60 s (call #3b3c11-1)')).next).toBe('status {call: "3b3c11-1"} before repeating a write');
+    expect(JSON.parse(withCode('{"error":"No items for \\"name:X\\"","doc":"a"}')).next).toBe('find_items or get_tree: see what exists');
+    expect(JSON.parse(withCode('unknown argument "move"')).next).toBeUndefined();
     // a failed batch: the code of the step that failed
     expect(JSON.parse(withCode('{"completed":1,"failed_step":1,"results":[{"ok":true},{"ok":false,"error":"No items for \\"name:X\\""}]}')).code).toBe('E_REF_NOT_FOUND');
     // a run_script step that returned {ok:false}: E_SCRIPT, whatever its text (issue #5)

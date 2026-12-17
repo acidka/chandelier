@@ -13,6 +13,8 @@ On groups, fill/stroke go to every path and text inside. Locked items need locke
 Returns {count, items:[{uuid, name, type, box}]}.
 ```
 
+MCP annotations: may change or remove content, idempotent, local only (closed world) — `{"idempotentHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -580,6 +580,8 @@ The tool list (names, descriptions, input schemas) is re-read on every agent req
 
 | Version | Profile | Tools | Schemas | Instructions | ≈ tokens per request |
 |---------|---------|-------|---------|--------------|----------------------|
+| 0.9.1-dev (2026-12-17, tool annotations) | `full` (default) | 36 | 57 554 chars | 2 146 chars | 17.1 k |
+| 0.9.1-dev (2026-12-17) | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 14 356 chars | 2 287 chars | 4.8 k |
 | 0.9 (2026-12-16, short descriptions, T1) | `full` (default) | 36 | 54 840 chars | 2 146 chars | 16.3 k |
 | 0.9 (2026-12-16) | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 13 527 chars | 2 287 chars | 4.5 k |
 | 0.8.12 (2026-12-16, before T1) | `full` | 36 | 62 455 chars | 2 064 chars | 18.4 k |

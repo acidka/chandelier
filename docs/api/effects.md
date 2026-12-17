@@ -12,6 +12,8 @@ drop_shadow {x, y, blur, color, opacity, blend} · outer_glow / inner_glow {blur
 clear:true first removes all effects (paths/groups keep their fill and stroke). Effects can't be read back; path_ops expand bakes them. Returns {count, items (box incl. effects)}.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

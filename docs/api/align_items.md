@@ -13,6 +13,8 @@ distribute: "horizontal" | "vertical" — equal gaps between items (within their
 bounds: "geometric" (default) | "visible" (incl. stroke).
 ```
 
+MCP annotations: may change or remove content, idempotent, local only (closed world) — `{"idempotentHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

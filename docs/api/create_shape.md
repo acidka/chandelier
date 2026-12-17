@@ -14,6 +14,8 @@ Placement: layer (created if missing) or parent (group ref / "layer:Name"). Many
 Returns {count, items:[{uuid, name, type, box}]}.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

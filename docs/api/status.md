@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transport (panel | bridge) and panel {connected, version, protocol} in panel mode. launch:true starts Illustrator (waits ≤2 min). restart:true quits, relaunches and reopens the documents (refused while any is unsaved) — for repeated MRAP errors. guide:"main"|"recreate"|… returns the Illustrator skill, guide:<tool name> its full description (no Illustrator needed). call: the call id of a run_script/batch reply → did it finish, ok? ("list": logged calls with a key). Not needed before other tools.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

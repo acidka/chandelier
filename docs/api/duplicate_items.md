@@ -14,6 +14,8 @@ Copy items. One of:
 Copies go into the same container, or layer / parent. Returns the copies.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

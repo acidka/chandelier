@@ -87,6 +87,12 @@ Claude Code 早于 2.1.275 时：先 `/plugin marketplace add acidka/chandelier`
 **Claude Desktop：** 从 [releases](https://github.com/acidka/chandelier/releases) 下载 `chandelier-<version>.mcpb`
 并打开（或 **Settings → Extensions → Install extension**）。它自带依赖，运行在 Claude Desktop 内置的 Node 上。
 
+**Cursor 和 VS Code — 一键安装：** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+按钮会添加服务器（`npx -y chandelier-mcp`）。如需在 Cursor 中获得 Illustrator 技能、命令和图标，请添加 Chandelier
+插件：把仓库的 `plugin/` 文件夹复制到 `~/.cursor/plugins/local/chandelier`（复制，不要用链接），然后执行
+**Developer: Reload Window**。在 Windows 上如果服务器无法启动，请使用下方带 `cmd /c` 的配置。
+
 **任意 MCP 客户端 — 仅服务器：**
 
 ```sh

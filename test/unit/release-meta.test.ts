@@ -14,6 +14,8 @@ describe('release metadata', () => {
     expect(server.packages[0].version).toBe(pkg.version);
     expect(json('plugin/.claude-plugin/plugin.json').version).toBe(pkg.version);
     expect(json('.claude-plugin/marketplace.json').plugins[0].version).toBe(pkg.version);
+    expect(json('plugin/.cursor-plugin/plugin.json').version).toBe(pkg.version);
+    expect(json('plugin/mcp.json').mcpServers.chandelier.args).toContain(`chandelier-mcp@${pkg.version}`); // Cursor plugin: pinned like the launcher
   });
   it('the plugin launcher pins this exact npm version (Claude directory: no ranges)', () => {
     const launcher = readFileSync(new URL('../../plugin/launch.mjs', import.meta.url), 'utf8');

@@ -13,6 +13,8 @@ Paragraph props: font, size, fill/color, leading, tracking, caps, … + align, s
 Graphic styles: list and apply only.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

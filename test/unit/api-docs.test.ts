@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { z } from 'zod';
 import { TOOLS } from '../../src/tools/index.js';
 import { events } from '../../src/tools/events.js';
+import { annotationsOf } from '../../src/tools/annotations.js';
 // @ts-expect-error: plain ESM script without types
 import { render, load, missingMeanings } from '../../scripts/api-docs.mjs';
 
@@ -42,7 +43,7 @@ describe('API reference (docs/api)', () => {
   });
   it('pages match the code (run node scripts/api-docs.mjs after npm run build)', () => {
     const stale: string[] = [];
-    for (const [path, content] of render({ tools, toJSONSchema, ...data }) as Map<string, string>) {
+    for (const [path, content] of render({ tools, toJSONSchema, ...data, annotationsOf }) as Map<string, string>) {
       if (!existsSync(path) || readFileSync(path, 'utf8') !== content) stale.push(path.replace(/.*docs\//, 'docs/'));
     }
     expect(stale).toEqual([]);

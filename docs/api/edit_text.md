@@ -13,6 +13,8 @@ max_width (session units): point text wider than it shrinks, horizontal scale fi
 Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

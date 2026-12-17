@@ -12,7 +12,10 @@ if (process.argv[2] === 'install-panel') process.exitCode = (await import('./ins
 else if (process.argv[2] === 'install-skill') process.exitCode = (await import('./install-skill.js')).installSkill({ args: process.argv.slice(3) });
 // `npx chandelier-mcp doctor`: a report of Node, Illustrator, the panel and versions for bug reports
 else if (process.argv[2] === 'doctor') {
-  if (supported) process.exitCode = (await import('./doctor.js')).runDoctor();
+  if (supported) {
+    await (await import('./update.js')).refreshUpdate(); // the daily npm check, so the report says whether a newer version is out
+    process.exitCode = (await import('./doctor.js')).runDoctor();
+  }
   else { console.log(`FAIL Node ${process.versions.node}: Chandelier needs ${MIN.join('.')} or newer`); process.exitCode = 1; }
 } else if (process.argv[2] === 'codex-bridge') {
   if (supported) process.exitCode = (await import('./codex-bridge.js')).runCodexBridge(process.argv.slice(3));

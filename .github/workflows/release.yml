@@ -46,6 +46,8 @@ jobs:
           grep -q "VERSION = '$v'" src/version.ts
           grep -q "chandelier-mcp@$v'" plugin/launch.mjs
           test "$(node -p "require('./server.json').version")" = "$v"
+          test "$(node -p "require('./plugin/.cursor-plugin/plugin.json').version")" = "$v"
+          grep -q "chandelier-mcp@$v\"" plugin/mcp.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build

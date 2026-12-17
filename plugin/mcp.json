@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chandelier": {
+      "command": "npx",
+      "args": ["-y", "chandelier-mcp@0.9.0"]
+    }
+  }
+}

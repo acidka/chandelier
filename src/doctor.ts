@@ -3,6 +3,7 @@
 // PlayerDebugMode per CSXS, the starter, bridge-launch.json, panel.json and whether its process is alive, protocol),
 // and the CHANDELIER_* settings. No document contents, no tokens. Exit code 1 when a check fails.
 import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs';
+import { updateFile, updateOff, readCache, notice } from './update.js';
 import { execFileSync } from 'node:child_process';
 import { homedir, release, arch as osArch } from 'node:os';
 import { join } from 'node:path';
@@ -118,6 +119,14 @@ export function doctor(e: DoctorEnv = realEnv()): Check[] {
         add(p.protocol === PANEL_PROTOCOL ? 'ok' : 'fail', `panel protocol ${p.protocol ?? '?'}, server ${PANEL_PROTOCOL}${p.protocol === PANEL_PROTOCOL ? '' : ': update the older one'}`);
       }
     } catch { add('warn', `${pf} unreadable`); }
+  }
+
+  // update notice: what npm had at the last daily check (runDoctor's caller refreshes it first)
+  if (!updateOff(e.env)) {
+    const cache = readCache(e.read(updateFile(e.home)));
+    const n = notice(cache);
+    if (n) add('warn', `chandelier-mcp ${n.latest} is out (this is ${VERSION}): ${n.how}`);
+    else if (cache) add('ok', `up to date (npm latest ${cache.latest}, checked ${new Date(cache.checked).toISOString().slice(0, 10)})`);
   }
 
   // settings (names and values; none of them is a secret)

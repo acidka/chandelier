@@ -25,6 +25,8 @@ Image → editable vector scene (pixel work here; image px until build).
 dir: where scene.json is kept (default a temp folder; id may be its path).
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

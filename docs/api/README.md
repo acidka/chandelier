@@ -49,7 +49,20 @@ and **resources** `chandelier://skill/<name>`, the Illustrator skill that `statu
 | `CHANDELIER_REPLY=full` | Every reply in full (default `brief`; also `configure {reply}`) |
 | `CHANDELIER_LOG=debug`, `CHANDELIER_LOG_FILE=<path>` | One JSON line per tool call, to stderr or to that file |
 | `CHANDELIER_RETRY_LIMIT` | Refuse a call that failed this many times in a row with the same arguments (default 3; `0` = off) |
+| `CHANDELIER_UPDATE_CHECK=0` | No daily check for a newer version (below) |
 | `CHANDELIER_BRIDGE_START_MS` | How long to wait for the OS bridge to start (default 15 000; slow or emulated machines) |
+
+**Tool annotations** (0.9.1). Every tool carries MCP `annotations`, so a client can auto-approve the read-only ones:
+`readOnlyHint: true` on `document_info`, `find_items`, `get_items`, `get_tree`, `fonts`, `preview`, `preflight` (and
+`tools` in the lean profile); `destructiveHint: false` on the tools that only add (`create_*`, `duplicate_items`, `place`,
+`selection`, `configure`, `status`, `events`); `idempotentHint: true` on `selection`, `configure`, `modify_items`,
+`align_items`; `openWorldHint: false` on all (local Illustrator and files only). Hints equal to the MCP defaults are
+left out to keep the tool list small. They are hints, not a security boundary: `run_script` can do anything.
+
+**Update notice** (0.9.1). Once a day the server asks npm for the latest `chandelier-mcp` (one GET of
+`registry.npmjs.org/chandelier-mcp/latest`; nothing about you or your documents is sent) and keeps the answer in
+`~/.chandelier/update.json`. When it is newer, `status` adds `update: {latest, current, how}` and `doctor` prints a
+warning line. Offline, it says nothing. `CHANDELIER_UPDATE_CHECK=0` turns it off.
 
 ## Replies
 
@@ -84,6 +97,7 @@ A failed call is a normal result with `isError: true`. Its text is JSON (since 0
 | `error` | always: what went wrong and, where possible, what to do |
 | `code` | always (0.9.0): a stable error code, below. Branch on it, not on the wording |
 | `ran` | always (0.9.0): did Illustrator run anything? `"no"`: nothing changed, fix and repeat · `"maybe"`: the call may still have run (`E_TIMEOUT`, `E_CRASHED`, `E_BUSY`, `E_BRIDGE`, `E_PANEL`): check `status {call}` before repeating a write · `"yes"`: the runtime started and failed, partial changes possible (`history undo`) |
+| `next` | some codes (0.9.1): the call to make next, e.g. `E_REF_NOT_FOUND` → `"find_items or get_tree: see what exists"`, `E_TIMEOUT` → `"status {call: \"3b3c11-1\"} before repeating a write"` (the call id filled in). Advice for an agent; the wording may change, so don't branch on it |
 | `line`, `where` | an ExtendScript error: the line in your `run_script` code (or in the runtime module) |
 | `doc` | the document the call ran against |
 | `warnings` | anything noticed before the failure |

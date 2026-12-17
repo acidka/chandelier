@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Delete items by refs (a group and its children listed together are deleted once). Locked items are skipped unless force:true (items on locked layers are always skipped). A layer:/name:/uuid ref that finds nothing deletes nothing (not_found). Returns {deleted, skipped_locked?, not_found?}.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

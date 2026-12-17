@@ -36,6 +36,15 @@ describe('doctor', () => {
     expect(out[0]).not.toContain(HOME); // home shown as ~
   });
 
+  it('update notice from the daily npm check (none when off or never checked)', () => {
+    const f = join(HOME, '.chandelier', 'update.json');
+    const what = (files: Record<string, string>, env: Record<string, string> = {}) => doctor(fakeEnv({ files, env })).find((c) => /npm latest|is out/.test(c.what));
+    expect(what({ [f]: JSON.stringify({ checked: 0, latest: '99.0.0' }) })).toMatchObject({ level: 'warn', what: expect.stringContaining(`chandelier-mcp 99.0.0 is out (this is ${VERSION})`) });
+    expect(what({ [f]: JSON.stringify({ checked: 0, latest: VERSION }) })?.level).toBe('ok');
+    expect(what({ [f]: JSON.stringify({ checked: 0, latest: '99.0.0' }) }, { CHANDELIER_UPDATE_CHECK: '0' })).toBeUndefined();
+    expect(what({})).toBeUndefined();
+  });
+
   it('old Node fails', () => {
     expect(runDoctor(() => {}, fakeEnv({ node: '20.11.0' }))).toBe(1);
   });

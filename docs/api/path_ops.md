@@ -23,6 +23,8 @@ Pathfinder on 2+ items (or one group): "unite" | "minus_front" | "minus_back" | 
 name: names the result when there is one. Returns {count, items}.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

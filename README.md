@@ -88,6 +88,12 @@ On Claude Code older than 2.1.275: `/plugin marketplace add acidka/chandelier`, 
 and open it (or **Settings → Extensions → Install extension**). It brings its own dependencies and runs on Claude
 Desktop's built-in Node.
 
+**Cursor and VS Code — one click:** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+The buttons add the server (`npx -y chandelier-mcp`). For the Illustrator skill, the commands and the icon in Cursor,
+add the Chandelier plugin: copy the repository's `plugin/` folder to `~/.cursor/plugins/local/chandelier` (a copy, not
+a link), then **Developer: Reload Window**. On Windows, if the server doesn't start, use the `cmd /c` config below.
+
 **Any MCP client — server only:**
 
 ```sh
@@ -114,7 +120,7 @@ as `io.github.acidka/chandelier`, for clients that install servers from it.
 Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 
 <details>
-<summary><b>Setup notes</b>: permissions, Node version, smaller tool list, debug log, doctor, from source</summary>
+<summary><b>Setup notes</b>: permissions, Node version, smaller tool list, debug log, doctor, update notice, from source</summary>
 
 - **macOS:** on the first call macOS asks whether your terminal (or app) may control Illustrator. Allow it, or later in
   **System Settings → Privacy & Security → Automation**.
@@ -126,8 +132,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   current Node and make it the default (`nvm install 22 && nvm alias default 22`, or `brew install node`), or give the
   full path of a newer `node` as the command, then restart your MCP client.
 - **Smaller tool list:** clients that load every tool schema up front can set `CHANDELIER_TOOLS=lean`: the eight tools
-  a build uses plus a `tools` tool that lists, explains and calls the rest — about 4.5 k tokens per request instead of
-  16.3 k ([benchmarks](docs/research/benchmarks.md#tool-list-size)). A design-from-image run with it scored 10 of 10
+  a build uses plus a `tools` tool that lists, explains and calls the rest — about 4.8 k tokens per request instead of
+  17.1 k ([benchmarks](docs/research/benchmarks.md#tool-list-size)). A design-from-image run with it scored 10 of 10
   with no extra tool calls ([run](docs/research/benchmarks.md#m2-with-the-lean-tool-profile--2026-11-24-arm-c2-1-run-040)).
   A comma-separated list of tool names works too.
 - **Short replies:** every tool result is re-read on each later request, so replies are brief by default. A create
@@ -141,6 +147,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
 - **Something not working?** `npx -y chandelier-mcp doctor` checks Node, Illustrator (running, version; never
   launched), the panel (installed, version, `PlayerDebugMode`, open, protocol) and your `CHANDELIER_*` settings, and
   prints a report to paste into a [bug report](https://github.com/acidka/chandelier/issues/new?template=bug.yml).
+- **Update notice:** once a day the server asks npm whether a newer `chandelier-mcp` is out (nothing about you is sent);
+  `status` and `doctor` say so when it is. `CHANDELIER_UPDATE_CHECK=0` turns it off.
 - **From source:**
 
   ```sh

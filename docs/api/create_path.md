@@ -13,6 +13,8 @@ Appearance: fill, stroke (colour or "none"), stroke_width (pt), dash (pt; [] = s
 Placement: layer or parent. Many at once: items:[{…}]. Returns {count, items:[{uuid, name, type, box}]}.
 ```
 
+MCP annotations: additive (not destructive), local only (closed world) — `{"destructiveHint":false,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

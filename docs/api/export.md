@@ -25,6 +25,8 @@ Raster: scale (default 1) | dpi | width px; background white|transparent (png, w
 Returns {files:[{path, artboards, bytes, pages?, pdfx?, output_intent?, trapped?, boxes?}]} (trapped: a "Traps" layer → /Trapped True).
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -14,6 +14,8 @@ copies: n → step-and-repeat: makes n copies, each one transformed from the pre
 scale_strokes: scale stroke widths too.
 ```
 
+MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -88,6 +88,12 @@ Claude Code 2.1.275 이전 버전: `/plugin marketplace add acidka/chandelier` �
 **Claude Desktop:** [릴리스](https://github.com/acidka/chandelier/releases)에서 `chandelier-<version>.mcpb`를 내려받아
 여세요(또는 **Settings → Extensions → Install extension**). 의존성을 모두 포함하며 Claude Desktop 내장 Node에서 실행됩니다.
 
+**Cursor와 VS Code — 클릭 한 번:** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+버튼은 서버(`npx -y chandelier-mcp`)를 추가합니다. Cursor에서 Illustrator 스킬, 명령, 아이콘까지 쓰려면 Chandelier
+플러그인을 추가하세요: 저장소의 `plugin/` 폴더를 `~/.cursor/plugins/local/chandelier`에 복사(링크 말고 복사)한 뒤
+**Developer: Reload Window**를 실행합니다. Windows에서 서버가 시작되지 않으면 아래의 `cmd /c` 설정을 쓰세요.
+
 **모든 MCP 클라이언트 — 서버만:**
 
 ```sh

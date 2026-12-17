@@ -10,6 +10,8 @@ What an agent reads in `tools/list`:
 Full detail of items by refs: box (visible) and geo (geometric) [x,y,w,h], layer, parent, opacity, blend, hidden/locked; paths: closed, points count, area, fill, stroke, sw, dash, cap, join, clipping (+ "path": points with in/out handles if points:true; compound: "subpaths"); text: kind (point/area/path), contents, anchor (baseline start of point text), lines, align, paragraph_style, runs [{text, font, size, fill, leading, tracking}] (runs:false to skip); groups: items, clipped; placed and rasters: file (missing_link), ppi [x, y]; symbols: symbol. limit default 100. Default reply: uuid, type, name, box, geo (+ path with points, runs with runs:true); fields: exactly these keys.
 ```
 
+MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,"openWorldHint":false}`.
+
 ## Parameters
 
 | Name | Type | Required | Meaning |

@@ -92,6 +92,12 @@ Cursor та інші MCP-клієнти) працюють в **Adobe Illustrator
 і відкрийте його (або **Settings → Extensions → Install extension**). Він має всі залежності й працює на вбудованому
 Node у Claude Desktop.
 
+**Cursor і VS Code — одним кліком:** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+Кнопки додають сервер (`npx -y chandelier-mcp`). Щоб мати в Cursor ще й навичку Illustrator, команди та іконку,
+додайте плагін Chandelier: скопіюйте теку `plugin/` репозиторію в `~/.cursor/plugins/local/chandelier` (копію, не
+посилання), потім **Developer: Reload Window**. Якщо на Windows сервер не запускається, візьміть конфіг із `cmd /c` нижче.
+
 **Будь-який MCP-клієнт — лише сервер:**
 
 ```sh

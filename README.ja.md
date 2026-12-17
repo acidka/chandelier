@@ -90,6 +90,13 @@ Claude Code 2.1.275 より古い場合：`/plugin marketplace add acidka/chandel
 ダウンロードして開きます（または **Settings → Extensions → Install extension**）。依存関係は同梱され、Claude Desktop
 内蔵の Node で動きます。
 
+**Cursor と VS Code — ワンクリック：** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
+
+ボタンはサーバー（`npx -y chandelier-mcp`）を追加します。Cursor で Illustrator スキル、コマンド、アイコンも使うには
+Chandelier プラグインを追加します：リポジトリの `plugin/` フォルダーを `~/.cursor/plugins/local/chandelier` にコピー
+（リンクではなくコピー）し、**Developer: Reload Window** を実行します。Windows でサーバーが起動しない場合は、下の
+`cmd /c` の設定を使ってください。
+
 **任意の MCP クライアント — サーバーのみ：**
 
 ```sh

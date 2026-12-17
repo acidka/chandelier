@@ -64,7 +64,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
   in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status; a release that
   changes something callers depend on ends its row with "⚠ Breaking: …" (until 1.0; D4).
 - **Release order.** Bump every manifest (package.json, `src/version.ts`, plugin.json, marketplace.json, server.json,
-  the panel manifest) and the exact version in `plugin/launch.mjs` (unit test `release-meta`), push `develop`, then
+  the panel manifest, the Cursor plugin's `plugin/.cursor-plugin/plugin.json` and `plugin/mcp.json`) and the exact version in `plugin/launch.mjs` (unit test `release-meta`), push `develop`, then
  push the tag `vX.Y.Z` on the release commit: `.github/workflows/release.yml` waits for `ci` to pass on that commit
  and for the live suite on the self-hosted Mac (open Illustrator there first; [docs/ci.md](docs/ci.md)), checks the tag against the manifests,
  tests, publishes to npm (trusted publishing, no token), creates the GitHub release with the `.mcpb` (notes:
