@@ -3,7 +3,9 @@ import { rmSync } from 'node:fs';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createServer } from './server.js';
 import { refreshInBackground } from './update.js';
+import { privateDir } from './private-dir.js';
 
+privateDir(); // S2: ~/.chandelier for the user only, also on Windows
 const { server, ctx } = createServer();
 const shutdown = () => { ctx.T.stop(); rmSync(ctx.tmp, { recursive: true, force: true }); process.exit(0); };
 process.stdin.on('end', shutdown);

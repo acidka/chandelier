@@ -63,6 +63,23 @@ function diff(prev, cur) {
   return ev;
 }
 
+/** S2: a peer address on this machine (IPv4 127.x, IPv6 ::1, IPv4-mapped ::ffff:127.x). */
+function isLoopback(a) { return typeof a === 'string' && /^(127\.|::1$|::ffff:127\.)/.test(a); }
+
+/** S2: on Windows, the 0700/0600 modes mean nothing: give the folder an ACL for the user and SYSTEM only (as the
+ * server does, src/private-dir.ts). Once per folder; never throws. */
+const privateDirs = new Set();
+function privateDir(dir, platform, env, exec) {
+  if (privateDirs.has(dir)) return;
+  privateDirs.add(dir);
+  platform = platform || process.platform; env = env || process.env;
+  if (platform !== 'win32' || !env.USERNAME) return;
+  const user = env.USERDOMAIN ? env.USERDOMAIN + '\\' + env.USERNAME : env.USERNAME;
+  try {
+    (exec || ((c, a) => require('child_process').execFileSync(c, a, { stdio: 'ignore', windowsHide: true })))('icacls', [dir, '/inheritance:r', '/grant:r', user + ':(OI)(CI)F', '/grant:r', '*S-1-5-18:(OI)(CI)F']);
+  } catch (e) { /* the file keeps its mode */ }
+}
+
 /**
  * opts: evalScript(code, cb(result: string)) · snapshot (ExtendScript source) · home (for the discovery file) ·
  * pollMs (default 500) · mousePressed() (boolean or promise, independent of Illustrator) · version · agent ·
@@ -278,6 +295,8 @@ function createPanel(opts) {
   }
 
   function onSocket(sock) {
+    // S2: only this machine (the server listens on 127.0.0.1; this holds even if that ever changes)
+    if (!isLoopback(sock.remoteAddress)) { sock.destroy(); return; }
     let buf = '', authed = false;
     sock.setEncoding('utf8');
     sock.setNoDelay(true);
@@ -356,6 +375,7 @@ function createPanel(opts) {
 
   function writeDiscovery() {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    privateDir(path.dirname(file));
     // started: tells a file left by a killed panel from a live one whose pid was reused (issue #5)
     fs.writeFileSync(file, JSON.stringify({ port, token, pid: process.pid, started: new Date().toISOString(), version: opts.version || '', protocol: PROTOCOL }), { mode: 0o600 });
   }
@@ -464,4 +484,4 @@ function createPanel(opts) {
   };
 }
 
-module.exports = { createPanel, diff, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL };
+module.exports = { createPanel, diff, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL, isLoopback, privateDir };
