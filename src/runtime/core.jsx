@@ -515,8 +515,8 @@ $.global.AIA = (function () {
     }
     var fams = [];
     for (var f in badFam) if (badFam.hasOwnProperty(f)) fams.push(f);
-    A.brokenFonts = bad ? { count: bad, families: fams } : null;
-    if (bad) A.warn(bad + ' installed font entr' + (bad === 1 ? 'y' : 'ies') + ' cannot be read by scripts' + (fams.length ? ' (' + fams.join(', ') + ')' : '') + ': skipped.');
+    A.skippedFonts = bad ? { count: bad, families: fams } : null;
+    if (bad) A.warn(bad + ' font entr' + (bad === 1 ? 'y' : 'ies') + ' skipped' + (fams.length ? ' (' + fams.join(', ') + ')' : '') + ': scripts cannot read ' + (bad === 1 ? 'it' : 'them') + ', the font still works in Illustrator.');
     A.fontCacheList = out;
     return out;
   };

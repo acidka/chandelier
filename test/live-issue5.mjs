@@ -19,7 +19,7 @@ await call('configure', { artboard: 0 });
 
 // A1: three unreadable font entries (as MiSans VF on Illustrator 31) no longer break font lookups
 await call('run_script', { code: 'AIA.fontAt = function (i) { if (i < 3) throw new Error("GFKU"); return app.textFonts[i]; }; return true;' });
-await call('fonts', { query: 'Arial', limit: 3 }, { check: (v, r) => { assert(v.broken === 3, 'broken: ' + v.broken); assert(v.fonts.length, 'fonts found'); assert(/cannot be read by scripts/.test(txt(r)), 'warning'); } });
+await call('fonts', { query: 'Arial', limit: 3 }, { check: (v, r) => { assert(v.skipped === 3, 'skipped: ' + v.skipped); assert(v.fonts.length, 'fonts found'); assert(/skipped.*scripts cannot read them, the font still works/.test(txt(r)), 'warning'); } });
 await call('fonts', { resolve: 'Arial Bold' }, { check: (v) => assert(/Arial/.test(v.name), 'resolved: ' + v.name) });
 await call('create_text', { text: 'Font check', x: 10, y: 40, font: 'Arial Bold', size: 12, name: 'font-check' });
 await call('run_script', { code: 'AIA.fontAt = function (i) { return app.textFonts[i]; }; return true;' });

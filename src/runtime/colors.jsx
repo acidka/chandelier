@@ -370,7 +370,7 @@
       if (out.length < lim) out.push({ name: tf.name, family: tf.family, style: tf.style });
     }
     var res = { total: total, fonts: out };
-    if (A.brokenFonts) res.broken = A.brokenFonts.count;
+    if (A.skippedFonts) res.skipped = A.skippedFonts.count;
     if (out.length < (a.families_only ? out.length : total)) res.more = 'narrow the query or raise limit';
     return res;
   };
