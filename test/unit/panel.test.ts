@@ -284,6 +284,8 @@ describe('panel socket', () => {
     world.count = 2;
     pressed = false;
     expect(await until(() => (T!.state as any)?.count === 2, 400)).toBe(true);
+    // the state and its event arrive as two socket messages: wait for the event too (release run 50472964997)
+    await until(() => T!.events.since(0, ['selection']).length > 0, 400);
     expect(T!.events.since(0, ['selection']).map((event) => event.count)).toEqual([2]);
   });
 
