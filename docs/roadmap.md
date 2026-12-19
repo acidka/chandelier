@@ -1,8 +1,8 @@
 # Roadmap
 
-Last updated: 2026-12-17 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2026-12-19 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.10.0** (2026-12-17). What each release added and the dated log of every change:
+Current release: **0.10.1** (2026-12-19). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their

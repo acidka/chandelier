@@ -258,7 +258,7 @@ runtime se recharge tout seul quand Illustrator redémarre. En mode panneau, les
 <a id="status"></a>
 ## État
 
-Version actuelle : **0.10.0** (2026-12-17) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
+Version actuelle : **0.10.1** (2026-12-19) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
 Desktop.
 Nouveau dans la 0.10 : `npx chandelier-mcp try` vérifie une installation en quelques secondes (carte de test, aperçu, preflight) ; `chandelier-mcp run job.json` lance un travail enregistré sans agent, avec des codes de sortie pour les scripts et la CI ; `batch {dry_run}` contrôle un travail sans rien modifier ; deux serveurs n’écrivent plus en même temps dans le même document ; des prompts MCP pour les recettes, `status {capabilities}`, `fonts {install}`, l’aperçu en MCP App. Depuis #5 : copie vers un autre document ouvert (`duplicate_items {to_document}`) et réduction des photos trop lourdes (`place {max_ppi}`). Politique de support et contrat 1.0 : [docs/contract.md](docs/contract.md).
 

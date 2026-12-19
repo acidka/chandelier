@@ -251,7 +251,7 @@ chamada), e o painel envia ao servidor o que você seleciona e escreve. Arquitet
 <a id="status"></a>
 ## Status
 
-Versão atual: **0.10.0** (2026-12-17) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
+Versão atual: **0.10.1** (2026-12-19) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
 Claude Desktop.
 Novo na 0.10: `npx chandelier-mcp try` confere uma instalação em poucos segundos (cartão de teste, prévia, preflight); `chandelier-mcp run job.json` roda um trabalho salvo sem agente, com códigos de saída para scripts e CI; `batch {dry_run}` verifica um trabalho sem mudar nada; dois servidores não escrevem mais ao mesmo tempo no mesmo documento; prompts MCP para as receitas, `status {capabilities}`, `fonts {install}`, a prévia como MCP App. Do #5: cópia para outro documento aberto (`duplicate_items {to_document}`) e redução de fotos grandes demais (`place {max_ppi}`). Política de suporte e contrato 1.0: [docs/contract.md](docs/contract.md).
 

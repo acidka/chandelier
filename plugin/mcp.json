@@ -2,7 +2,7 @@
   "mcpServers": {
     "chandelier": {
       "command": "npx",
-      "args": ["-y", "chandelier-mcp@0.10.0"]
+      "args": ["-y", "chandelier-mcp@0.10.1"]
     }
   }
 }

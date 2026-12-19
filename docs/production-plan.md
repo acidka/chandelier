@@ -2,13 +2,13 @@
 
 Started 2026-12-15 (after 0.8.11). Goal (owner): Chandelier is a production tool people can run a business on, not a
 pet project. Target (owner, 2026-12-15): this upgrade ships as **0.9.0**. **Status (2026-12-17): the P0 items shipped in
-0.9.0 (R6 skipped); 0.9.1 added tool annotations, `next` in errors and an update notice; 0.10.0 shipped the P1 items but R3. Open: R3 before 1.0,
+0.9.0 (R6 skipped); 0.9.1 added tool annotations, `next` in errors and an update notice; 0.10.0 shipped the P1 items but R3 (0.10.1: the `fonts.skipped` rename from #5). Open: R3 before 1.0,
 the P2 items after it.** This page lists what that takes, by area, with a priority and a rough size. The open items are also in
 the [roadmap](roadmap.md#production-grade-before-10-owner-2026-12-15); tick them there and here together.
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
 
-## Where it stands now (2026-12-17, 0.10.0)
+## Where it stands now (2026-12-19, 0.10.1)
 
 - CI is green and gates releases: unit tests on every push to `develop` (macOS on the self-hosted Mac, Windows hosted),
   and the live suite on the self-hosted Mac before a tag publishes. 597 unit tests (also on Windows 11 ARM64); 27 live suites on macOS; the typical-job budget (O4) checked before each release.

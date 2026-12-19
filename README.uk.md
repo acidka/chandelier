@@ -247,7 +247,7 @@ x64 Illustrator.
 <a id="status"></a>
 ## Статус
 
-Поточний реліз: **0.10.0** (2026-12-17) для macOS і Windows — npm, MCP Registry, плагін Claude Code і пакет Claude Desktop.
+Поточний реліз: **0.10.1** (2026-12-19) для macOS і Windows — npm, MCP Registry, плагін Claude Code і пакет Claude Desktop.
 Нове в 0.10: `npx chandelier-mcp try` за кілька секунд перевіряє встановлення (тестова картка, превʼю, префлайт); `chandelier-mcp run job.json` запускає збережене завдання без агента, з кодами виходу для скриптів і CI; `batch {dry_run}` перевіряє завдання, нічого не змінюючи; два сервери більше не пишуть в один документ одночасно; MCP-промпти для рецептів, `status {capabilities}`, `fonts {install}`, превʼю як MCP App. З #5: копіювання в інший відкритий документ (`duplicate_items {to_document}`) і зменшення завеликих фото (`place {max_ppi}`). Політика підтримки й контракт 1.0: [docs/contract.md](docs/contract.md).
 
 Усі релізи: [CHANGELOG](CHANGELOG.md); що далі: [roadmap](docs/roadmap.md); уся документація (англійською):
