@@ -2,6 +2,8 @@
 
 Update 2026-11-23: four more community servers (Joystiick, jinkeda, gherardo200-glitch, kahrcitect), Adobe's AI Assistant and its local MCP preview (MAX 2026, private beta early 2027) are compared in [feature-gaps.md](feature-gaps.md).
 
+Update 2026-12-22: `zachshallbetter/adobe-mcp` (308 Illustrator tools, one call per tool, checked statically) and ArtCraft's VectorCraft, an open-source Illustrator-style editor with its own MCP server, are in [adobe-mcp-servers.md](adobe-mcp-servers.md).
+
 Researched 2026-11-22.
 
 ## 1. `ie3jp/illustrator-mcp-server` (independent, MIT)

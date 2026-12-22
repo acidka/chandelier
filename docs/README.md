@@ -43,6 +43,7 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 | [research/illustrator-quirks.md](research/illustrator-quirks.md) | Known Illustrator 29.x failures and how Chandelier handles each one |
 | [research/feature-gaps.md](research/feature-gaps.md) | Missing tools, user needs, all known competitors with pros and cons, the order 0.1.x–0.4 followed (2026-11-23; all shipped) |
 | [research/photoshop-mcp.md](research/photoshop-mcp.md) | What photoshop-mcp does that we don't: ideas taken onto the roadmap (the four cheap ones shipped in 0.9.1) and ones left out (2026-12-16) |
+| [research/adobe-mcp-servers.md](research/adobe-mcp-servers.md) | The InDesign UXP server, adobe-mcp (308 Illustrator tools) and ArtCraft's VectorCraft: ideas taken onto the roadmap, how ArtCraft support could work, what was left out (2026-12-22) |
 | [research/print-requirements.md](research/print-requirements.md) | What printers' preflight checks for beyond trapping, what Chandelier covers, the gaps by priority (2026-12-05; shipped in 0.8.5) |
 | [research/trapping.md](research/trapping.md) | Trapping: what exists in Illustrator, what was missing, the plan (2026-12-05; shipped in 0.8.4) |
 | [research/competitors.md](research/competitors.md) | `ie3jp/illustrator-mcp-server` and Adobe's official MCP (beta): what they do, tool parity map |
