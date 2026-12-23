@@ -339,7 +339,7 @@ the schemas). Tool descriptions are kept short; the conventions (refs, colours, 
 
 | Layer | How | When |
 |-------|-----|------|
-| TypeScript (schemas, queue, protocol, PDF boxes, the scene pipeline on synthetic images) | `vitest` unit tests, no Illustrator needed | Every push (CI: macOS on the self-hosted Mac, Windows on GitHub's runners; the Windows job also drives `bridge-win.ps1` in fake-COM mode; [ci.md](ci.md)) |
+| TypeScript (schemas, queue, protocol, PDF boxes, the scene pipeline on synthetic images) | `vitest` unit tests, no Illustrator needed | Every push (CI: macOS and Windows on GitHub's runners; the Windows job also drives `bridge-win.ps1` in fake-COM mode; [ci.md](ci.md)) |
 | Runtime pure helpers (colour parse, coords, SVG `d` parser, JSON) | Load `src/runtime/*.jsx` in Node with a tiny shim and test functions | Every commit |
 | ES3 compatibility of the runtime | Lint rule set that forbids ES5+ (`let`, arrows, `Array#map`, `JSON`, trailing commas) | Every commit |
 | Live integration | `npm run test:live` creates **scratch documents**, runs every tool, checks results, closes without saving; a guard aborts if another document becomes active | Every release tag: `live.yml` on the self-hosted Mac (OS bridge, then the panel), and the release waits for it ([ci.md](ci.md)); the other `test/live-*.mjs` suites by hand when their area changes; affected suites in the Windows VM |

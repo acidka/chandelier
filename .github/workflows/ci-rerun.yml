@@ -1,0 +1,37 @@
+name: ci-rerun
+# Re-runs `ci` jobs that never got a machine: GitHub is short of macOS runners and cancels such a job after 15 min
+# (actions/runner-images#15291). Only those: a failed test, or a run replaced by a newer push, stays as it is.
+# workflow_run works only from the default branch: changes here take effect once a release moves main.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+permissions:
+  actions: write
+  checks: read
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # no checkout: this job has a write token and must not run code from a pull request
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          # an older run started again would cancel the newer one of its branch (concurrency in ci.yml)
+          latest=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" -f branch="$BRANCH" -f event="$EVENT" -F per_page=1 -q '.workflow_runs[0].id')
+          if [ "$latest" != "$RUN" ]; then echo "a newer run exists: $latest"; exit 0; fi
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" -q '.jobs[] | select(.conclusion != "success" and (.steps | length) == 0) | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" -q '.[].message' | grep -q 'not acquired by Runner'; then
+              echo "job $job never got a machine: re-run (attempt $ATTEMPT)"
+              gh api -X POST "repos/$REPO/actions/jobs/$job/rerun"
+              exit 0
+            fi
+          done
+          echo "no job without a machine: nothing to re-run"
