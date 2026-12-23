@@ -77,7 +77,7 @@ describe('F17 refine on a noisy edge', () => {
     const kept = rep.left.filter((x) => /tolerance kept/.test(x.why));
     expect(kept.length).toBeGreaterThan(0);
     for (const x of kept) { const [, a, b] = x.why.match(/edge r(\d+)\|r(\d+)/)!; expect(s.edgeTol?.[`${Math.min(+a, +b)},${Math.max(+a, +b)}`]).toBeUndefined(); }
-  }, 40_000); // a full refine of a noisy image: ~7 s alone, past 15 s on a loaded machine
+  });
 });
 
 describe('F22 ramp stops where Illustrator puts its default gradient span', () => {
@@ -149,7 +149,7 @@ describe('F18 rN stroke: a thin band as a centreline stroke', () => {
 
 describe('F29 ramp hints on grainy soft gradients', () => {
   const grad = (c0: number[], c1: number[]) => Array.from({ length: 260 }, (_, i) => rect(20 + i, 30, 1, 140, c0.map((c, k) => Math.round(c + ((c1[k] - c) * i) / 259)) as RGB));
-  it('a gradient is a ramp at noise σ 1–8; a step between two flat inks never is', { timeout: 30_000 }, () => {
+  it('a gradient is a ramp at noise σ 1–8; a step between two flat inks never is', () => {
     for (const noise of [1, 4, 8]) {
       const g = analyze(paint(300, 200, grad([220, 160, 120], [120, 60, 40]), { bg: [245, 245, 245], noise, jpeg: 70 }), { ...P, photo: false, soft: false }, { dir: '/tmp', path: 'x' });
       expect(g.rampGroups.length).toBeGreaterThan(0);

@@ -60,8 +60,9 @@ describe('quantize', () => {
   });
   it('speed: 1000 × 1000 smooth + quantize well under budget', () => {
     const img = paint(1000, 1000, [rect(100, 100, 500, 300, INKS[1]), ellipse(600, 600, 250, 200, INKS[3])], { bg: INKS[0], ss: 1, noise: 3 });
-    const t = performance.now();
+    const t = process.cpuUsage();
     quantize(bilateral(rgbToLab(img)));
-    expect(performance.now() - t).toBeLessThan(5000);
+    const cpu = process.cpuUsage(t);
+    expect((cpu.user + cpu.system) / 1000).toBeLessThan(5000); // CPU ms: a busy machine doesn't count
   });
 });

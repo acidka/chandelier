@@ -76,10 +76,11 @@ describe('planar map', () => {
   it('speed: 1000 × 1000 with 400 blobs', () => {
     const w = 1000, h = 1000, map = new Int32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) map[y * w + x] = ((Math.floor(x / 50) + Math.floor(y / 50) * 20) % 7) + (Math.hypot((x % 50) - 25, (y % 50) - 25) < 15 ? 10 : 0);
-    const t = performance.now();
+    const t = process.cpuUsage();
     const pm = planarMap(map, w, h);
     loopsOf(pm, new Set([0, 10]));
-    expect(performance.now() - t).toBeLessThan(5000);
+    const cpu = process.cpuUsage(t);
+    expect((cpu.user + cpu.system) / 1000).toBeLessThan(5000); // CPU ms: a busy machine doesn't count
     expect(pm.edges.length).toBeGreaterThan(400);
   });
 });

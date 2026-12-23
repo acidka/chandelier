@@ -53,6 +53,7 @@ jobs:
       - run: npm run build
       - run: npm run lint:jsx
       - run: npm test
+        env: { CHANDELIER_TEST_SLOW: 4 } # as in ci.yml
       - run: npm run test:codex-bridge
       - name: Claude Desktop bundle
         run: npm run build:mcpb
