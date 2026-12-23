@@ -124,6 +124,78 @@
     throw new Error('Unknown symbols action "' + act + '".');
   };
 
+  // -- linked files --------------------------------------------------------------------------------------------
+  // Point a linked image at another file, fitted inside its old box, centred (rotation stays).
+  A.relink = function (it, v) {
+    var file = new File(v);
+    if (!file.exists) throw new Error('image not found: ' + v);
+    var b = it.geometricBounds, w = b[2] - b[0], h = b[1] - b[3], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    it.file = file;
+    var nb = it.geometricBounds, nw = nb[2] - nb[0], nh = nb[1] - nb[3];
+    if (nw > 0 && nh > 0 && w > 0 && h > 0) { var sc = Math.min(w / nw, h / nh) * 100; it.resize(sc, sc); }
+    nb = it.geometricBounds;
+    it.translate(cx - (nb[0] + nb[2]) / 2, cy - (nb[1] + nb[3]) / 2);
+  };
+  function linkPath(it) { try { return it.file.fsName; } catch (e) { return null; } }
+  function baseName(p) { return String(p).replace(/^.*[\/\\]/, ''); }
+  // [{item, path, missing}] of every linked image. A missing link has no readable file (C46): its old path comes from
+  // the document's XMP manifest, which lists the links in placedItems order as of the last save or open. Used only
+  // when the order fits every readable link, or when one path is left over; else path is null.
+  A.links = function (doc) {
+    var out = [], lost = 0, i, P = doc.placedItems;
+    for (i = 0; i < P.length; i++) { var p = linkPath(P[i]); if (!p) lost++; out.push({ item: P[i], path: p, missing: !p }); }
+    if (!lost) return out;
+    var man = String(doc.XMPString).match(/<xmpMM:Manifest>[\s\S]*?<\/xmpMM:Manifest>/), paths = [], re = /<stRef:filePath>([^<]*)</g, m;
+    while (man && (m = re.exec(man[0]))) paths.push(m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
+    var fits = paths.length === out.length, live = {}, left = {}, only = null, n = 0;
+    for (i = 0; i < out.length; i++) if (out[i].path) { live[out[i].path] = true; if (fits && paths[i] !== out[i].path) fits = false; }
+    for (i = 0; i < paths.length; i++) if (!live[paths[i]] && !left[paths[i]]) { left[paths[i]] = true; only = paths[i]; n++; }
+    for (i = 0; i < out.length; i++) if (out[i].missing) out[i].path = fits ? paths[i] : (n === 1 ? only : null);
+    return out;
+  };
+  // "file:Logo*.png": every placement of a linked file, by file name
+  A.linksNamed = function (pat, doc) {
+    var L = A.links(doc), out = [];
+    for (var i = 0; i < L.length; i++) if (L[i].path && A.glob(pat, baseName(L[i].path))) out.push(L[i].item);
+    return out;
+  };
+  // Files under a folder by lower-case name: {name: [File, ...]}
+  function filesUnder(dir) {
+    var by = {}, todo = [dir], n = 0;
+    while (todo.length) {
+      var fs = todo.pop().getFiles();
+      for (var i = 0; i < fs.length; i++) {
+        if (fs[i] instanceof Folder) { todo.push(fs[i]); continue; }
+        if (++n > 20000) throw new Error('link: more than 20000 files under ' + dir.fsName + ': give a folder closer to the images.');
+        var k = '$' + baseName(fs[i].fsName).toLowerCase();
+        (by[k] = by[k] || []).push(fs[i]);
+      }
+    }
+    return by;
+  }
+  // modify_items {link}: a file replaces each image; a folder is searched for each link's own file name. st: shared by
+  // one call (folder listings, old paths, what was not found). isDir comes from the server: Folder.exists is true for a file.
+  A.setLink = function (it, link, isDir, st) {
+    var ims = [], i, j;
+    if (it.typename === 'PlacedItem') ims.push(it);
+    else if (it.typename === 'GroupItem') A.walk(function (x) { if (x.typename === 'PlacedItem') ims.push(x); }, it);
+    if (!ims.length) throw new Error(it.typename === 'RasterItem' ? 'link works on linked images; this one is embedded: place the new file instead' : 'link works on linked images, not on a ' + it.typename);
+    if (!isDir) { for (i = 0; i < ims.length; i++) A.relink(ims[i], link); return; }
+    st.links = st.links || A.links(A.doc());
+    st.dirs = st.dirs || {};
+    var by = st.dirs['$' + link] = st.dirs['$' + link] || filesUnder(new Folder(link));
+    for (i = 0; i < ims.length; i++) {
+      var old = null, u = ims[i].uuid;
+      for (j = 0; j < st.links.length; j++) if (st.links[j].item.uuid === u) { old = st.links[j].path; break; }
+      var hits = old ? by['$' + baseName(old).toLowerCase()] : null, why = null;
+      if (!old) why = 'its old file name is unknown: give the file itself as link';
+      else if (!hits) why = 'no file of that name in the folder';
+      else if (hits.length > 1) why = hits.length + ' files of that name: ' + hits[0].fsName + ', ' + hits[1].fsName;
+      if (why) st.lost.push({ uuid: u, name: ims[i].name || undefined, file: old ? baseName(old) : undefined, why: why });
+      else A.relink(ims[i], hits[0].fsName);
+    }
+  };
+
   A.cmd.place = function (a) {
     var f = new File(a.path);
     if (!f.exists) throw new Error('File not found: ' + a.path);

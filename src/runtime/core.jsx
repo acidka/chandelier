@@ -327,7 +327,7 @@ $.global.AIA = (function () {
     return out;
   };
 
-  // -- references: uuid, "selection", "name:X" (glob), "layer:X", "artboard:N", "@n" (batch step), items ----
+  // -- references: uuid, "selection", "name:X" (glob), "file:X" (glob), "layer:X", "artboard:N", "@n" (batch step), items ----
   // Bug #44 (quirk C42): getPageItemFromUuid returns a placed or embedded image typed as a GroupItem; reading its
   // file, matrix or children then fails with MRAP, also on retries. Such a "group" lists no children and can't read
   // clipped (a real group can): the real item is found among the images by its uuid.
@@ -345,7 +345,7 @@ $.global.AIA = (function () {
   };
   A.refs = function (ref) {
     var out = [], i;
-    if (ref === undefined || ref === null) throw new Error('No reference given. Use a uuid, "selection", "name:X", "layer:X", "artboard:N" or "@n".');
+    if (ref === undefined || ref === null) throw new Error('No reference given. Use a uuid, "selection", "name:X", "file:X", "layer:X", "artboard:N" or "@n".');
     if (ref instanceof Array) { for (i = 0; i < ref.length; i++) out = out.concat(A.refs(ref[i])); return out; }
     if (typeof ref === 'object') return [ref];
     var s = String(ref), doc = A.doc();
@@ -372,6 +372,11 @@ $.global.AIA = (function () {
       if (!out.length) throw new Error('No item named "' + nm + '".');
       return out;
     }
+    if (s.indexOf('file:') === 0) {
+      out = A.linksNamed(s.slice(5), doc);
+      if (!out.length) throw new Error('No items for "' + s + '": no linked image has that file name.');
+      return out;
+    }
     if (s.indexOf('layer:') === 0) {
       var L = A.layerByName(s.slice(6));
       var lp = L.pageItems, ln = lp.length; // a layer's pageItems are its direct children
@@ -385,7 +390,7 @@ $.global.AIA = (function () {
       for (i = 0; i < items.length; i++) if (A.intersects(A.vb(items[i]), ab)) out.push(items[i]);
       return out;
     }
-    throw new Error('Unknown reference "' + s + '". Use a uuid, "selection", "name:X", "layer:X", "artboard:N" or "@n".');
+    throw new Error('Unknown reference "' + s + '". Use a uuid, "selection", "name:X", "file:X", "layer:X", "artboard:N" or "@n".');
   };
   A.ref = function (ref) {
     var r = A.refs(ref);

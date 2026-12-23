@@ -31,7 +31,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 |------|------|----------|---------|
 | `op` | `"unite"` \| `"minus_front"` \| `"minus_back"` \| `"intersect"` \| `"exclude"` \| `"divide"` \| `"trim"` \| `"merge"` \| `"crop"` \| `"contour"` \| `"outline_stroke"` \| `"offset"` \| `"expand"` \| `"outline_text"` \| `"trace"` \| `"trap"` \| `"trap_stroke"` \| `"black"` | yes | The operation: a Pathfinder op, contour, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black. |
 | `preset` | string |  | trace: Image Trace preset, e.g. "[Black and White Logo]". |
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `distance` | number |  | offset and contour: distance (negative = inwards). trap / black: trap or keep-away width. |
 | `tint` | number 0–1 |  | trap: tint of the trap colour, 0–1 (default 0.4). |
 | `joins` | `"miter"` \| `"round"` \| `"bevel"` |  | offset: corner joins. |

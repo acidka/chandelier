@@ -229,7 +229,8 @@ while the panel is connected, else `bridge` (the OS bridge), and in panel mode `
   for that step. Type sizes and stroke widths are always pt. `configure {origin: "document"}` switches to Illustrator's
   own coordinates (y up).
 - **Refs** pick items, alone or in a list: a **uuid** (string or number, from any reply; uuids change when a document is
-  reopened), `"selection"`, `"name:Glob*"` (`*` and `?`), `"layer:Name"` (the layer's items), `"artboard:N"` (items on
+  reopened), `"selection"`, `"name:Glob*"` (`*` and `?`), `"file:Glob*"` (linked
+  images by file name, broken links too), `"layer:Name"` (the layer's items), `"artboard:N"` (items on
   that artboard), `"@n"` (the items of step n in the same `batch`).
 - **Colours** are strings: `"cmyk(100,85,30,25)"`, `"#1e2a44"`, `"rgb(30,42,68)"`, `"gray(60)"` (K 60 % in CMYK
   documents), `"swatch:Name"`, `"swatch:Name@50"` (a 50 % tint), `"gradient:Name@45"` (at 45°), `"none"`. Replies use

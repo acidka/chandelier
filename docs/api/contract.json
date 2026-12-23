@@ -386,6 +386,7 @@
       "items": "array<object>",
       "join": "enum(bevel|miter|round)",
       "keep_ratio": "boolean",
+      "link": "string",
       "locked": "boolean",
       "name": "string",
       "note": "string",

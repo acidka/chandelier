@@ -1,7 +1,7 @@
 {
   "_comment": "One-line meaning of every tool parameter, for the API reference (scripts/api-docs.mjs). _shared applies to every tool that has the parameter unless the tool's own entry gives one. A parameter without a meaning fails the unit test api-docs.",
   "_shared": {
-    "refs": "Items to act on: a uuid, \"selection\", \"name:Glob*\", \"layer:Name\", \"artboard:N\", \"@n\" (a batch step's items), or a list of these.",
+    "refs": "Items to act on: a uuid, \"selection\", \"name:Glob*\", \"file:Glob*\" (linked images by file name), \"layer:Name\", \"artboard:N\", \"@n\" (a batch step's items), or a list of these.",
     "fill": "Fill colour (\"cmyk(…)\", \"#rrggbb\", \"gray(60)\", \"swatch:Name\", \"swatch:Name@50\", \"gradient:Name@45\", \"none\").",
     "stroke": "Stroke colour, same forms as fill; \"none\" removes the stroke.",
     "stroke_width": "Stroke width in pt.",
@@ -212,6 +212,7 @@
     "bounds": "x / y / w / h measure geometric bounds (default) or visible ones (stroke included).",
     "scale_strokes": "Scale stroke widths with the resize.",
     "overprint": "Set overprint on the fill, the stroke, both, or none.",
+    "link": "Linked images (also inside groups): a file replaces each one, fitted inside its old box and centred, rotation kept; a folder (searched with its subfolders) gives each one the file with its own name, for moved or broken links (preflight `broken_link` lists their uuids). In folder mode, images without exactly one match stay as they are and are listed in the reply's `not_linked` [{uuid, name, file, why}]. A relinked image gets a new uuid: use the reply's.",
     "items": "Per-item values: [{ref, …props}]; top-level props are shared defaults."
   },
   "delete_items": {

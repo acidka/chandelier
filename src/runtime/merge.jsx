@@ -74,20 +74,10 @@
       if (v === '') ch[i].remove(); else ch[i].contents = v;
     }
   }
-  function relink(it, v) {
-    var file = new File(v);
-    if (!file.exists) throw new Error('image not found: ' + v);
-    var b = it.geometricBounds, w = b[2] - b[0], h = b[1] - b[3], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-    it.file = file;
-    var nb = it.geometricBounds, nw = nb[2] - nb[0], nh = nb[1] - nb[3];
-    if (nw > 0 && nh > 0 && w > 0 && h > 0) { var sc = Math.min(w / nw, h / nh) * 100; it.resize(sc, sc); }
-    nb = it.geometricBounds;
-    it.translate(cx - (nb[0] + nb[2]) / 2, cy - (nb[1] + nb[3]) / 2);
-  }
   function bind(it, v, doc) {
     var t = it.typename;
     if (t === 'TextFrame') { it.contents = para(v); return; }
-    if (t === 'PlacedItem') { if (v === '') it.hidden = true; else relink(it, v); return; }
+    if (t === 'PlacedItem') { if (v === '') it.hidden = true; else A.relink(it, v); return; }
     if (t === 'RasterItem') throw new Error('an embedded image can\'t be swapped: place the template image linked');
     if (t === 'SymbolItem') {
       if (v === '') { it.hidden = true; return; }

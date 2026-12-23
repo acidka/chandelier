@@ -149,6 +149,9 @@ try {
   const png = join(TMP, 'front.png');
   await ex('export', 'Export an artboard as PNG', { format: 'png', path: png, artboards: [0], scale: 1 });
   await ex('export', 'Export a print PDF with bleed', { format: 'pdf', path: join(TMP, 'print.pdf'), artboards: 'all', bleed: 'document' });
+  await ex('place', 'Place an image as a link', { path: png, x: 20, y: 20, w: 60, name: 'Front' }, { keep: false });
+  await ex('modify_items', 'Relink: find the images again in another folder', { refs: 'file:front*', link: TMP });
+  await ex('delete_items', 'Clean up', { refs: 'name:Front' }, { keep: false });
   await ex('preview', 'Look at an image file (no document needed)', { image: png, grid: 100, sample: [[100, 70]], max_px: 300 });
   await ex('preflight', 'Print checks', { max_items: 3 });
 

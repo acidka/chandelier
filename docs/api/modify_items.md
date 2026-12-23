@@ -9,6 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Change many items in one call. refs + props apply the same props to all; items:[{ref, …props}] gives per-item values (top-level props are shared defaults).
 Geometry: x, y (top-left), w, h, keep_ratio, anchor, bounds, scale_strokes. Appearance: fill, stroke (colour or "none"), stroke_width (pt), dash (pt; [] = solid), cap, join, opacity, blend, graphic_style (applied first); name, note, hidden, locked. overprint: fill|stroke|both|none.
+link: linked images → this file (fitted in the old box), or a folder searched for each one's file name (moved / broken links; not_linked = left as they were).
 On groups, fill/stroke go to every path and text inside. Locked items need locked:false. For text attributes use edit_text; for rotation/scaling by factors use transform_items.
 Returns {count, items:[{uuid, name, type, box}]}.
 ```
@@ -19,7 +20,7 @@ MCP annotations: may change or remove content, idempotent, local only (closed wo
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `x` | number |  | New left edge. |
 | `y` | number |  | New top edge. |
 | `w` | number ≥ 0 |  | New width. |
@@ -42,6 +43,7 @@ MCP annotations: may change or remove content, idempotent, local only (closed wo
 | `hidden` | boolean |  | Hide (true) or show (false) the item. |
 | `locked` | boolean |  | Lock (true) or unlock (false) the item. |
 | `overprint` | `"fill"` \| `"stroke"` \| `"both"` \| `"none"` |  | Set overprint on the fill, the stroke, both, or none. |
+| `link` | string (length 1–∞) |  | Linked images (also inside groups): a file replaces each one, fitted inside its old box and centred, rotation kept; a folder (searched with its subfolders) gives each one the file with its own name, for moved or broken links (preflight `broken_link` lists their uuids). In folder mode, images without exactly one match stay as they are and are listed in the reply's `not_linked` [{uuid, name, file, why}]. A relinked image gets a new uuid: use the reply's. |
 | `items` | object[] (≤ 5000) |  | Per-item values: [{ref, …props}]; top-level props are shared defaults. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "modify_items", "args": {…}}`.
@@ -110,6 +112,38 @@ Response:
     {
       "uuid": "693",
       "box": [10, 20, 180, 100]
+    }
+  ]
+}
+```
+
+```text
+units: pt
+```
+
+### Relink: find the images again in another folder
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "modify_items",
+  "arguments": {
+    "refs": "file:front*",
+    "link": "/tmp/chandelier-api"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "1062",
+      "box": [20, 20, 60, 45.65]
     }
   ]
 }
@@ -222,6 +256,10 @@ units: pt
     "overprint": {
       "type": "string",
       "enum": ["fill", "stroke", "both", "none"]
+    },
+    "link": {
+      "type": "string",
+      "minLength": 1
     },
     "items": {
       "description": "many at once: props as above plus ref; top-level ones are shared defaults",
