@@ -52,8 +52,27 @@ Facts for the spike (from its `docs/mcp.md` and `docs/control-protocol.md`):
   *Let AI agents use this window*. `vectorcraft-cli` also runs headless.
 - Limits: 64 MiB heap per named engine, 1 000 000 000 instructions per run by default, 60 s per control request, files
   only inside the agent folders.
-- `applyEffect` was not found in its script sources, so `effects` and `path_ops` that use live effects probably need its own commands.
+- `applyEffect` (confirmed missing by the spike) was not found in its script sources, so `effects` and `path_ops` that use live effects probably need its own commands.
 - Its `script.check` lists what a script needs without running it: the first step is to run it on our runtime source.
+
+### Spike result (2026-12-23): not yet
+
+`vectorcraft-cli` 0.27.0 headless (macOS 27.2.1, Node 22.23), our runtime `0143d63b85` behind a throwaway bridge
+(our NDJSON protocol → its MCP `script.run`, replies through `$.writeln`), one create → edit → preflight → export job of 37 calls.
+
+- **Works:** `script.check` finds no problems; the whole runtime loads in 3 ms and stays in a named engine between
+  runs; a call takes 4–10 ms. Unchanged, 12 of 37 calls passed (3 of the 25 failures were wrong arguments in the job).
+- **Blocks everything:** `PageItem.uuid` "is not available yet" and can't be defined from a script. Most tools
+  return or take uuids. With it faked (new number per call, so not usable for real) and document bleed skipped, 27 of 37 passed.
+- **Blocks print and restyling:** a global or spot swatch can't be created our way (`Spot` "stays a spot color; edit
+  it through its Swatch"), `ParagraphStyle.characterAttributes` and `DocumentPreset.documentBleedLink` are missing,
+  no `Live Pathfinder Add` menu command, no `applyEffect`.
+- **Blocks every output:** in the headless server scripts may not write files (`Script file access denied`), also
+  from a script file and with automation folders given, so `preview`, `export` and `documents save` would have to go
+  through its own commands. The open window's permission dialog was not tried.
+
+So most tools do not work unchanged. Look again when a release has `PageItem.uuid`; the other gaps can be worked
+around one by one, that one can't.
 
 Risks: alpha software that changes daily; print output (PDF/X, overprint, spots) must be measured, not assumed.
 Headless Linux runs would be a gain Illustrator can't give (tests, pipelines).
