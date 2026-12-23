@@ -7,6 +7,7 @@ import { ERROR_CODES, classify, codeOfErrno, withCode, argCode, ranOf } from '..
 const SAMPLES: [string, string][] = [
   ['unknown argument "move" (did you mean dx, dy?). transform_items takes: refs, dx, dy.', 'E_ARGS'],
   ['export and close go with action "save"', 'E_ARGS'],
+  ['Unknown menu command "grup": names are exact, also in case. Nearest: "group" (Object > Group).', 'E_ARGS'],
   ['image not found: /tmp/x.png', 'E_NOT_FOUND'],
   ['PDF preset "[X4]" is not installed; nothing exported. Installed: "A"', 'E_NOT_FOUND'],
   ['No items for "name:Logo*"', 'E_REF_NOT_FOUND'],

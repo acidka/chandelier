@@ -16,7 +16,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `command` | string (length 1–∞) | yes | Illustrator's internal menu command name, e.g. "group", "expandStyle". |
+| `command` | string (length 1–∞) | yes | Illustrator's internal menu command name, exact also in case, e.g. "group", "expandStyle". A name Illustrator doesn't know fails with E_ARGS and the nearest known names. |
 | `refs` | string or number or list of (string or number) |  | Items to select before running the command. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "menu_command", "args": {…}}`.

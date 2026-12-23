@@ -5,6 +5,7 @@ import type { ToolDef } from './types.js';
 import { ArgError } from './types.js';
 import { refSchema, placeShape } from './common.js';
 import { longPathProblem } from '../platform.js';
+import { isMenuCommand, menuCommandHint } from '../menu-commands.js';
 import { resampleFile, PT, type Units } from '../resample.js';
 
 let n = 0;
@@ -58,7 +59,7 @@ export const menu_command: ToolDef = {
   name: 'menu_command',
   description: 'Escape hatch: run an Illustrator menu command by its internal name (app.executeMenuCommand), e.g. "group", "expandStyle", "Live Pathfinder Add", "OffsetPath v22" (outline stroke), "selectall", "deselectall". refs are selected first. Returns the selection afterwards. WARNING: commands that open a dialog block Illustrator until someone closes it — prefer the dedicated tools.',
   shape: { command: z.string().min(1), refs: refSchema.optional() },
-  step: (a) => ({ cmd: 'menu_command', args: a }),
+  step: (a) => ({ cmd: 'menu_command', args: isMenuCommand(a.command) ? a : { ...a, unknown: menuCommandHint(a.command) } }),
 };
 
 export const history: ToolDef = {
