@@ -40,8 +40,10 @@ Illustrator 29.1.0 ru_RU, macOS 27.2.1, Node 22.23. A script writes a one-event 
 | Blend steps | `ai_plugin_liveblend` | 1835363957: enumerated 5 "Specified Steps" · 1937007984: integer, steps · 1919906913: enumerated 0 page / 1 path | After the menu command `Path Blend Make`, 5 steps; `Path Blend Expand` then gives a group of 7. The blend itself is a `PluginItem` |
 | Flatten transparency | `ai_plugin_flatten_transparency` | 1920169082: integer 100 · 1919253100: unit real, ppi, unit 592342629 · 1869902968, 1869902699, 1667463282: boolean 1 | Two overlapping CMYK rectangles, one at 50 %: three opaque paths, overlap `cmyk(49.8,0,50.2,0)` |
 
+**Built the same day** as `path_ops` `simplify`, `blend`, `flatten` (quirk C48; spots and overprint checked on the plates).
+
 With nothing selected the action does nothing and reports nothing, so a tool has to check the selection itself. Not
-checked: Windows, Illustrator 30 and 31, spot colours and overprint through the flattener, very large paths.
+checked: Windows, Illustrator 30 and 31.
 
 ## Lessons for our UXP transport (when Illustrator opens UXP)
 

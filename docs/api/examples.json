@@ -1928,6 +1928,73 @@
       ]
     },
     {
+      "tool": "path_ops",
+      "title": "Flatten transparency (the transparent item and what lies below it)",
+      "arguments": {
+        "op": "flatten",
+        "refs": [
+          "name:Blend A",
+          "name:Blend B"
+        ],
+        "name": "Flat"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "813",
+                "box": [
+                  500,
+                  300,
+                  120,
+                  20
+                ]
+              }
+            ],
+            "replaced": [
+              "811",
+              "812"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "path_ops",
+      "title": "Fewer anchor points on a path",
+      "arguments": {
+        "op": "simplify",
+        "refs": "name:Blob",
+        "precision": 60
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "810",
+                "box": [
+                  199.99,
+                  20,
+                  89.43,
+                  73.51
+                ]
+              }
+            ],
+            "points": [
+              14,
+              7
+            ]
+          }
+        }
+      ]
+    },
+    {
       "tool": "effects",
       "title": "A drop shadow",
       "arguments": {

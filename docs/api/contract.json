@@ -410,9 +410,12 @@
       "keep_original": "boolean",
       "miter_limit": "number",
       "name": "string",
-      "op": "enum(black|contour|crop|divide|exclude|expand|intersect|merge|minus_back|minus_front|offset|outline_stroke|outline_text|trace|trap|trap_stroke|trim|unite)",
+      "op": "enum(black|blend|contour|crop|divide|exclude|expand|flatten|intersect|merge|minus_back|minus_front|offset|outline_stroke|outline_text|simplify|trace|trap|trap_stroke|trim|unite)",
+      "ppi": "number",
+      "precision": "number",
       "preset": "string",
       "refs": "any | array<any>",
+      "steps": "number",
       "stroke": "string",
       "stroke_width": "number",
       "tint": "number"
