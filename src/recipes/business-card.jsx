@@ -19,5 +19,5 @@ var tx = top ? x + m : x + w * 0.32 + m, ty = top ? y + h * 0.3 + m * 1.6 : y + 
 AIA.text(o.name, { x: tx, y: ty, font: bold, size: hU * 0.085, color: cText, parent: g, name: 'name' });
 if (o.title) AIA.text(o.title, { x: tx, y: ty + hU * 0.085 * 1.25 / U, font: font, size: hU * 0.055, color: cAccent, parent: g, name: 'title' });
 var lines = o.lines || [], ls = hU * 0.05, ly = y + h - m - (lines.length - 1) * ls * 1.35 / U;
-for (var i = 0; i < lines.length; i++) AIA.text(lines[i], { x: tx, y: ly + i * ls * 1.35 / U, font: font, size: ls, color: cText, parent: g, name: 'line-' + (i + 1) });
+if (lines.length) AIA.text(lines.join('\n'), { x: tx, y: ly, font: font, size: ls, leading: ls * 1.35, color: cText, parent: g, name: 'lines' });
 return { group: g.name, size: [w, h], bleed: b };

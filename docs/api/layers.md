@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Layers of the active document. Names may be "Parent/Child" paths; a bare name is looked up at any depth; "@active" / "@first" name the active / top layer; "Layer 1" also finds the localised default layer.
 action: "list" (tree with items, visible, locked, printable, color, sublayers) · "add" (name; parent for a sublayer; position; props; an existing layer just gets the props) · "update" (name → new_name and props) · "remove" (name; refuses if it has items unless force:true) · "reorder" (name, position) · "activate" (name).
-Props: visible, locked, printable (false = non-printing), template, dim_images, color (layer highlight, "#rrggbb"), opacity. position: "top" | "bottom" | "above:Name" | "below:Name".
+Props: visible, locked, printable (false = non-printing), template (= locked, non-printing, images dimmed), dim_images, color (layer highlight, "#rrggbb"), opacity. position: "top" | "bottom" | "above:Name" | "below:Name".
 ```
 
 MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
@@ -26,7 +26,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `visible` | boolean |  | Show or hide the layer. |
 | `locked` | boolean |  | Lock or unlock the layer. |
 | `printable` | boolean |  | false = non-printing layer. |
-| `template` | boolean |  | Make it a template layer. |
+| `template` | boolean |  | true: locked, non-printing and placed images dimmed, like Illustrator's template layers; false: the reverse. `locked`, `printable` or `dim_images` in the same call win. Illustrator's own Template mark can't be set from a script. |
 | `dim_images` | boolean |  | Dim placed images on the layer. |
 | `color` | string |  | Layer highlight colour "#rrggbb". |
 | `opacity` | number 0–100 |  | Layer opacity 0–100. |

@@ -62,7 +62,6 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   ([result](research/adobe-mcp-servers.md#spike-result-2026-12-23-not-yet)). Repeat the spike when a release adds
   `PageItem.uuid`; then a `vectorcraft` transport the user picks explicitly (never an automatic fallback), its gaps in
   `status {capabilities}`, a live suite
-- [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
 
 ### Constraints

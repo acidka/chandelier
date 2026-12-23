@@ -29,7 +29,7 @@ export const PROMPTS: Prompt[] = [
 1. Look at the image with preview {image: "${image}", grid: true} (pixel size, content_box = the page's pixel box). Find the page format from its aspect ratio (1.414 A-series, 1.294 US Letter, 1.25 8×10 in, 1.0 square).
 2. List the parts (titles, rules, grids, repeated blocks, photo areas) and the colour and text roles. Copy the structure, not the artwork: leave photos, logos and brand names out (named placeholder boxes instead) and fix obvious mistakes in the reference.
 3. Measure in image pixels (preview {image, region, grid} zooms a part with labelled lines; sample: [[x, y]] gives colours) and convert with one factor (page width in points ÷ page width in pixels). Font size ≈ cap height in px ÷ 0.7 × factor.
-4. documents new; one batch of global swatches (one per colour role) and paragraph styles (one per text role); then build with batches (items[] / grid) or one run_script builder. Every text gets its paragraph style; name layers and groups.
+4. documents new; one batch of global swatches (one per colour role) and paragraph styles (one per text role); then build with batches (items[] / grid) or one run_script builder. Every text gets its paragraph style; a text of several lines is one object ("\\n" + leading, or area text), never one per line; name layers and groups.
 5. preview {reference: "${image}", reference_crop: the page's pixel box, preflight: true}; fix what content_box and differences show (each: kind shifted/missing/extra/changed, shift, items) and what preflight shows; compare once more.
 6. documents save {path: "${output}"} (leave it open). Report what differs from the reference and why.${n ? '\nNotes: ' + n : ''}`,
   },

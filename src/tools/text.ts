@@ -64,11 +64,11 @@ export function expandGrid(g: z.infer<typeof gridShape>, name?: string): Record<
 
 export const create_text: ToolDef = {
   name: 'create_text',
-  description: `Create text frames.
+  description: `Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\\n" + leading, or area text that wraps), never one object per line.
 point (x, y; y = first BASELINE unless y_ref:"top"; align left|center|right anchors at x) · area (x, y, w, h; reports overset) · path (on_path = a path ref; keep_path copies it). kind defaults from the props given.
 Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\\t" (price lists) (sizes in pt).
 flow: [[x, y, w, h] | {artboard, x, y, w, h}]: area text runs on into these new frames (columns, pages).
-Placement: layer or parent. Many at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
+Placement: layer or parent. Many separate texts at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
 Returns {count, items:[{uuid, name, type, box}], overset?}.`,
   shape: { ...textProps, flow, ...placeShape, items: itemsSchema(5000), grid: gridShape.optional() },
   step: (a) => {
@@ -76,7 +76,7 @@ Returns {count, items:[{uuid, name, type, box}], overset?}.`,
     const { grid, ...rest } = a;
     const pattern = typeof a.name === 'string' && /\{(row|col|n)\}/.test(a.name) ? a.name : undefined;
     if (pattern) delete rest.name;
-    return { cmd: 'create_text', args: { ...rest, items: [...(a.items ?? []), ...expandGrid(grid, pattern)] } };
+    return { cmd: 'create_text', args: { ...rest, cells: true, items: [...(a.items ?? []), ...expandGrid(grid, pattern)] } };
   },
 };
 
@@ -85,17 +85,19 @@ const rangeShape = z.record(z.string(), z.any());
 
 export const edit_text: ToolDef = {
   name: 'edit_text',
-  description: `Change text frames (refs: text frames or groups containing them). In order:
+  description: `Change text frames (refs: text frames or groups containing them). In order: join →
 contents (replace all text) → replace {find, with, all (default true), ignore_case} (without refs: in EVERY text frame of the document; keeps the styling of the replaced text) → paragraph props / character props for the whole frame → ranges:[{start, end | match, nth, …props}] to style parts.
 max_width (session units): point text wider than it shrinks, horizontal scale first (to 80 %), then size.
+join: "lines" (refs, or the whole document) turns stacks of one-line texts into one text each, every line in place; "all": exactly refs into one.
 flow (one area frame): continue its overset text into new frames. contents of a threaded frame replaces the whole story.
-Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.`,
+Props as in create_text. Returns {count, items, edits, joined?, overset?, fitted?: [{uuid, hscale %, size %, width}]}.`,
   shape: {
     refs: refSchema.optional(),
     contents: z.string().optional(),
     replace: z.object({ find: z.string().min(1), with: z.string().optional(), all: z.boolean().optional(), ignore_case: z.boolean().optional() }).optional(),
     ranges: z.array(rangeShape).optional().describe('[{start, end (exclusive; negative = from the end) | match, nth (0-based), ignore_case, ...character/paragraph props}]'),
     max_width: z.number().positive().optional(),
+    join: z.enum(['lines', 'all']).optional(),
     flow,
     ...charShape, ...paraShape,
   },

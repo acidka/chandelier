@@ -192,6 +192,145 @@
       if (grown.length) A.warn('Point text grew wider: ' + grown.join(', ') + '. Check its neighbours.');
     }
   }
+  // -- one text built as a stack of single-line frames ---------------------------------
+  // Agents set a paragraph line by line; a person then can't edit it as text. A stack: point text frames of one line in
+  // one layer or group, same font, size and colour, one line distance apart, sharing a left, centre or right edge.
+  // Tables are left out: three or more texts on each baseline, or lines of three characters or less, or only figures.
+  // Returns [{frames (top first), edge}].
+  function lineInfo(tf) {
+    try {
+      if (tf.kind !== TextType.POINTTEXT || tf.locked || tf.hidden || A.layerOf(tf).locked) return null;
+      var c = tf.contents;
+      if (!c.length || /[\r\n\x03]/.test(c) || Math.abs(tf.matrix.mValueB) > 0.001) return null;
+      var ca = A.chars(tf)[0].characterAttributes, b = tf.geometricBounds, an = tf.anchor, p = tf.parent;
+      return { tf: tf, text: c, x: an[0], y: an[1], b: b, size: ca.size, just: String(tf.paragraphs[0].paragraphAttributes.justification),
+        key: [ca.textFont.name, ca.size, A.colorStr(ca.fillColor), p.typename === 'Layer' ? 'L' + p.name : p.uuid].join('|') };
+    } catch (e) { return null; }
+  }
+  function edgesOf(p, q) {
+    var t = 0.12 * p.size, e = {};
+    e.anchor = p.just === q.just && Math.abs(p.x - q.x) <= t;
+    e.left = Math.abs(p.b[0] - q.b[0]) <= t;
+    e.center = Math.abs(p.b[0] + p.b[2] - q.b[0] - q.b[2]) <= 2 * t;
+    e.right = Math.abs(p.b[2] - q.b[2]) <= t;
+    return e;
+  }
+  function firstEdge(e) { return e.anchor ? 'anchor' : (e.left ? 'left' : (e.center ? 'center' : (e.right ? 'right' : null))); }
+  A.stacks = function (frames) {
+    var L = [], rows = {}, abs = A.doc().artboards, out = [], i, j, k;
+    function row(p, d) { return p.ab + ':' + (Math.round(p.y) + d); }
+    for (i = 0; i < frames.length; i++) {
+      var p = lineInfo(frames[i]);
+      if (!p) continue;
+      p.ab = -1;
+      for (k = 0; k < abs.length; k++) { var r = abs[k].artboardRect; if (p.x >= r[0] && p.x <= r[2] && p.y <= r[1] && p.y >= r[3]) { p.ab = k; break; } }
+      rows[row(p, 0)] = (rows[row(p, 0)] || 0) + 1;
+      L.push(p);
+    }
+    L.sort(function (p, q) { return q.y - p.y; });
+    for (i = 0; i < L.length; i++) {
+      if (L[i].used) continue;
+      var run = [L[i]], edges = { anchor: true, left: true, center: true, right: true }, step = 0;
+      for (j = i + 1; j < L.length; j++) {
+        var last = run[run.length - 1], q = L[j], d = last.y - q.y;
+        if (d > 1.75 * last.size) break;
+        if (q.used || q.key !== last.key || d < 0.8 * last.size || (step && Math.abs(d - step) > 0.08 * step)) continue;
+        var e = edgesOf(run[0], q), both = {};
+        for (k in edges) if (edges.hasOwnProperty(k)) both[k] = edges[k] && e[k];
+        if (!firstEdge(both)) continue;
+        edges = both;
+        if (!step) step = d;
+        run.push(q);
+      }
+      if (run.length < 2) continue;
+      var table = true, small = true, fr = [];
+      for (k = 0; k < run.length; k++) {
+        run[k].used = true;
+        fr.push(run[k].tf);
+        if ((rows[row(run[k], -1)] || 0) + (rows[row(run[k], 0)] || 0) + (rows[row(run[k], 1)] || 0) < 3) table = false;
+        if (run[k].text.length > 3 && !/^[\d\s.,:%$+\-\/]+$/.test(run[k].text)) small = false;
+      }
+      if (!table && !small) out.push({ frames: fr, edge: firstEdge(edges) });
+    }
+    return out;
+  };
+  var KEEP = ['textFont', 'size', 'fillColor', 'tracking', 'horizontalScale', 'verticalScale', 'baselineShift', 'capitalization', 'underline', 'strikeThrough', 'overprintFill'];
+  function look(ca) {
+    var o = { key: '' };
+    for (var i = 0; i < KEEP.length; i++) {
+      var k = KEEP[i], v;
+      try { v = ca[k]; } catch (e) { continue; }
+      o[k] = v;
+      o.key += '|' + (k === 'textFont' ? v.name : (/Color$/.test(k) ? A.colorStr(v) : v));
+    }
+    o.stroke = 'none';
+    try { o.stroke = A.colorStr(ca.strokeColor); o.strokeColor = ca.strokeColor; o.strokeWeight = ca.strokeWeight; } catch (e2) {}
+    o.key += '|' + o.stroke + (o.stroke === 'none' ? '' : ' ' + o.strokeWeight);
+    return o;
+  }
+  // Frames (any order) -> one point text in the top one. Every baseline stays where it was (leading per line), and so
+  // does the styling of each character. The other frames are removed.
+  function joinText(frames, edge) {
+    var i, k, L = [], u = null, min = [1e9, 1e9], max = [-1e9, -1e9];
+    for (i = 0; i < frames.length; i++) {
+      if (frames[i].kind !== TextType.POINTTEXT) throw new Error('join needs point text; ' + frames[i].uuid + ' is not. Put its text in with edit_text {contents}.');
+      if (Math.abs(frames[i].matrix.mValueB) > 0.001) throw new Error('join needs level text; ' + frames[i].uuid + ' is rotated.');
+      L.push({ tf: frames[i], y: frames[i].anchor[1], x: frames[i].anchor[0], b: frames[i].geometricBounds, size: 12, just: String(frames[i].paragraphs.length ? frames[i].paragraphs[0].paragraphAttributes.justification : '') });
+    }
+    L.sort(function (p, q) { return q.y - p.y; });
+    for (i = 0; i < L.length; i++) L[i].size = A.chars(L[i].tf)[0].characterAttributes.size;
+    if (!edge) {
+      var all = { anchor: true, left: true, center: true, right: true };
+      for (i = 1; i < L.length; i++) { var e = edgesOf(L[0], L[i]); for (k in all) if (all.hasOwnProperty(k)) all[k] = all[k] && e[k]; }
+      edge = firstEdge(all);
+      if (!edge) throw new Error('join needs texts that share a left, centre or right edge. Join each column on its own.');
+    }
+    var text = '', runs = [], lead = [], y = 0;
+    for (i = 0; i < L.length; i++) {
+      var tf = L[i].tf, ch = A.chars(tf), c = tf.contents, start = text.length, prev = null, below = L[i].y;
+      min = [Math.min(min[0], L[i].b[0]), 0]; max = [Math.max(max[0], L[i].b[2]), 0];
+      if (i) { if (!(y - L[i].y > 0)) throw new Error('join needs one text per line; ' + tf.uuid + ' is on the same line as another.'); text += '\r'; start++; lead.push({ at: start, v: y - L[i].y }); }
+      for (k = 0; k < c.length; k++) {
+        var lk = look(ch[k].characterAttributes);
+        if (k && /[\r\x03]/.test(c.charAt(k - 1))) { var ld = ch[k].characterAttributes.leading; lead.push({ at: start + k, v: ld }); below -= ld; }
+        if (prev && prev.look.key === lk.key) prev.len++;
+        else { prev = { at: start + k, len: 1, look: lk }; runs.push(prev); }
+      }
+      text += c;
+      y = below; // the baseline of this frame's last line
+    }
+    u = L[0].tf;
+    var base = runs[0].look;
+    u.contents = text;
+    A.retry(function () {
+      var pa = u.textRange.paragraphAttributes, m, r, n;
+      pa.spaceBefore = 0; pa.spaceAfter = 0;
+      if (edge !== 'anchor') pa.justification = Justification[{ left: 'LEFT', center: 'CENTER', right: 'RIGHT' }[edge]];
+      for (m = 0; m < lead.length; m++) {
+        n = m + 1 < lead.length ? lead[m + 1].at : text.length;
+        r = rangeAt(u, lead[m].at, Math.max(1, n - lead[m].at)).characterAttributes;
+        r.autoLeading = false; r.leading = lead[m].v;
+      }
+      for (m = 0; m < runs.length; m++) {
+        if (runs[m].look.key === base.key) continue;
+        r = rangeAt(u, runs[m].at, runs[m].len).characterAttributes;
+        for (n = 0; n < KEEP.length; n++) if (runs[m].look[KEEP[n]] !== undefined) { try { r[KEEP[n]] = runs[m].look[KEEP[n]]; } catch (e2) {} }
+        // a stroke weight alone would switch a stroke on: only where the stroke differs from the first line's
+        var sk = runs[m].look;
+        if (sk.stroke !== 'none') { r.strokeColor = sk.strokeColor; r.strokeWeight = sk.strokeWeight; }
+        else if (base.stroke !== 'none') r.strokeColor = new NoColor();
+      }
+    });
+    var b = u.geometricBounds, dx = 0;
+    if (edge === 'left') dx = min[0] - b[0];
+    else if (edge === 'right') dx = max[0] - b[2];
+    else if (edge === 'center') dx = (min[0] + max[0] - b[0] - b[2]) / 2;
+    u.translate(dx, L[0].y - u.anchor[1]);
+    for (i = 1; i < L.length; i++) L[i].tf.remove();
+    return u;
+  }
+  function uuids(list) { var o = []; for (var i = 0; i < list.length; i++) o.push(list[i].uuid); return o; }
+
   A.cmd.create_text = function (a) {
     var firsts, made = [], over = [], i, k;
     flowed = {};
@@ -204,6 +343,8 @@
     for (i = 0; i < made.length; i++) if (A.overset(made[i])) over.push(made[i].uuid);
     if (over.length) { res.overset = over; A.warn(over.length + ' area/path text frame(s) are too small for their text (overset): ' + over.join(', ')); }
     reportOffArtboard(made, res, null);
+    var st = a.cells ? [] : A.stacks(firsts); // cells: a table, one text per cell
+    for (i = 0; i < st.length; i++) A.warn(st[i].frames.length + ' texts look like the lines of one text ("' + st[i].frames[0].contents.slice(0, 30) + '" ...). Unless they are separate labels, make them one object: edit_text {refs: ' + A.json(uuids(st[i].frames)) + ', join: "lines"}. Next time: one text with "\\n" and leading.');
     return res;
   };
 
@@ -250,13 +391,25 @@
         if (rs[i].typename === 'TextFrame') frames.push(rs[i]);
         else if (rs[i].typename === 'GroupItem') A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); }, rs[i]);
       }
-    } else if (a.replace) A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); });
+    } else if (a.replace || a.join === 'lines') A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); });
     else throw new Error('Give refs (text frames or groups), or replace:{find, with} to work on every text frame.');
     if (!frames.length) throw new Error('No text frames in ' + A.json(a.refs) + '.');
     if (a.flow && frames.length !== 1) throw new Error('flow continues one text frame; refs give ' + frames.length + '.');
-    var changed = [], widths = {}, fitted = [];
+    var changed = [], widths = {}, fitted = [], joined = [];
+    if (a.join) {
+      var sets = a.join === 'all' ? [{ frames: frames }] : A.stacks(frames), one = [];
+      if (!sets.length) throw new Error('join: "lines" needs stacked lines and found none here (point text, same font, size and colour, one line apart, a shared edge). join: "all" joins exactly the texts in refs.');
+      if (a.join === 'all' && frames.length < 2) throw new Error('join: "all" needs at least 2 texts in refs.');
+      for (i = 0; i < sets.length; i++) {
+        var from = uuids(sets[i].frames), tj = joinText(sets[i].frames, sets[i].edge), gone = [];
+        for (j = 0; j < from.length; j++) if (from[j] !== tj.uuid) gone.push(from[j]);
+        joined.push({ uuid: tj.uuid, lines: tj.contents.split('\r').length, replaced: gone });
+        one.push(tj);
+      }
+      frames = one;
+    }
     for (i = 0; i < frames.length; i++) {
-      var tf = frames[i], n = 0;
+      var tf = frames[i], n = joined.length ? 1 : 0;
       try { if (tf.kind === TextType.POINTTEXT) { var vb0 = A.vb(tf); widths[tf.uuid] = vb0[2] - vb0[0]; } } catch (e) {}
       if (tf.locked) { A.warn('Skipped locked text frame ' + tf.uuid + '.'); continue; }
       // a threaded frame's own contents are only its part of the story: replace the whole story
@@ -300,6 +453,7 @@
     }
     var res = A.outList(changed);
     res.edits = total;
+    if (joined.length) res.joined = joined;
     if (fitted.length) res.fitted = fitted;
     var over = [];
     for (i = 0; i < changed.length; i++) if (A.overset(changed[i])) over.push(changed[i].uuid);

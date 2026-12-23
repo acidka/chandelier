@@ -13,7 +13,7 @@ Use Node ≥ 22.15 (if `node` on your PATH is older, run a newer one by its full
 ```sh
 npm run build       # tsc + copy bridge/runtime into dist/
 npm test            # unit tests (no Illustrator needed)
-npm run lint:jsx    # ES3 lint of the runtime and the recipes
+npm run lint:jsx    # ES3 lint of the runtime and the recipes; property names against Illustrator's object model (scripts/illustrator-names.txt; --names <omv.xml> rewrites it)
 npm run typecheck
 npm run test:live   # needs a running Illustrator; works only in a document it creates
 npm run test:codex-bridge  # after npm run build; fake panel and Codex process, no Illustrator needed
@@ -34,6 +34,7 @@ node test/live-relink.mjs         # modify_items {link}: file or folder, "file:"
 node test/live-package.mjs        # documents {action: "package"}: copy + Links/ + Report.txt, locks kept, original untouched
 node test/live-tabs-threads.mjs   # tabs (tab stops, leaders) and flow (threaded frames), reads of threaded text (quirk C47)
 node test/live-actions.mjs        # path_ops simplify, blend, flatten (one-step actions, quirk C48): spots, overprint and plates kept (SHOW=1)
+node test/live-one-text.mjs       # a text built line by line: create_text warning, preflight split_text, edit_text {join} in place (SHOW=1)
 node test/live-010.mjs            # 0.10, #5 leftovers: duplicate_items {to_document} (B11), place {max_ppi} resampling (B10)
 node test/live-production.mjs     # 0.3: data_merge, batch {files}, swatches recolor/import (temp files only)
 node test/live-print-products.mjs # print-product recipe: cards, booklet ×4, tri-fold, calendar, banner 1:10, contour sticker, sheet
@@ -97,7 +98,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 - **Client files never enter git.** Real jobs, their reference images and outputs live in the git-ignored `tmp/`;
   docs describe them without client names, text or images.
 - **Runtime is ES3.** `var` only; no arrows, `let/const`, template strings, trailing commas, `Array#map/forEach/indexOf`,
-  `JSON`, `Object.keys`, `String#trim`; bracket nested `?:` (quirk B9). `npm run lint:jsx` must pass.
+  `JSON`, `Object.keys`, `String#trim`; bracket nested `?:` (quirk B9). `npm run lint:jsx` must pass; an "unknown property" is a misspelling, or a name Illustrator doesn't have.
   Runtime regexes stay ASCII-only (B6); keep the runtime file ASCII (escape as `\uXXXX`).
 - **Never read `ParagraphStyle.characterAttributes`** (crashes Illustrator, B1). Write a style's paragraph attributes
   only through the style held in a variable (`var st = …getByName(n); st.paragraphAttributes.x = v`, C24).

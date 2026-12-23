@@ -6,7 +6,6 @@
     if (!L.visible) o.visible = false;
     if (L.locked) o.locked = true;
     if (!L.printable) o.printable = false;
-    if (L.isTemplate) o.template = true;
     try { o.color = A.colorStr(L.color); } catch (e) {}
     if (L.layers.length) {
       o.sublayers = [];
@@ -28,6 +27,11 @@
     finally { if (!rv) ref.visible = false; if (rl) ref.locked = true; }
   }
   function setLayer(L, a) {
+    if (a.template !== undefined) { // scripts can't tick Template itself (C49): set what it stands for
+      if (a.locked === undefined) a.locked = a.template;
+      if (a.printable === undefined) a.printable = !a.template;
+      if (a.dim_images === undefined) a.dim_images = a.template;
+    }
     var wasLocked = L.locked;
     if (wasLocked) L.locked = false; // a locked layer can't be renamed or changed
     try {
@@ -40,7 +44,6 @@
     if (a.new_name !== undefined) L.name = a.new_name;
     if (a.visible !== undefined) L.visible = a.visible;
     if (a.printable !== undefined) L.printable = a.printable;
-    if (a.template !== undefined) L.isTemplate = a.template;
     if (a.dim_images !== undefined) L.dimPlacedImages = a.dim_images;
     if (a.color !== undefined) {
       var c = A.color(a.color);

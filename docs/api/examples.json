@@ -833,6 +833,65 @@
       ]
     },
     {
+      "tool": "create_text",
+      "title": "Lines set one by one (what not to do)",
+      "note": "The warning names the fix.",
+      "arguments": {
+        "font": "Arial",
+        "size": 10,
+        "items": [
+          {
+            "text": "Printed on paper",
+            "x": 500,
+            "y": 130,
+            "name": "Line 1"
+          },
+          {
+            "text": "made from fibre",
+            "x": 500,
+            "y": 143,
+            "name": "Line 2"
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "718",
+                "box": [
+                  500,
+                  121.42,
+                  74.08,
+                  11.83
+                ]
+              },
+              {
+                "uuid": "719",
+                "box": [
+                  500,
+                  134.42,
+                  70.02,
+                  11.83
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "warnings: [\"2 texts look like the lines of one text (\\\"Printed on paper\\\" ...). Unless they are separate labels, make them one object: edit_text {refs: [\\\"718\\\",\\\"719\\\"], join: \\\"lines\\\"}. Next time: one text with \\\"\\\\n\\\" and leading.\"]"
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
       "tool": "edit_text",
       "title": "Colour one word",
       "arguments": {
@@ -925,6 +984,43 @@
                 "hscale": 80.9,
                 "size": 100,
                 "width": 120
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "edit_text",
+      "title": "Make stacked lines one text",
+      "arguments": {
+        "refs": "name:Line *",
+        "join": "lines"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "718",
+                "box": [
+                  500,
+                  121.42,
+                  74.08,
+                  24.83
+                ]
+              }
+            ],
+            "edits": 1,
+            "joined": [
+              {
+                "uuid": "718",
+                "lines": 2,
+                "replaced": [
+                  "719"
+                ]
               }
             ]
           }

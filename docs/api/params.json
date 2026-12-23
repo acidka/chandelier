@@ -196,6 +196,7 @@
     "grid": "A grid of cells: {x, y (first cell), cols, dx, dy (cell step), cells: [text…], col_props: [{…} per column]}."
   },
   "edit_text": {
+    "join": "\"lines\": every stack of one-line point texts in refs (without refs: in the document) becomes one text: same font, size and colour, one line distance, a shared left, centre or right edge. \"all\": exactly the texts in refs become one, whatever their styles and gaps. Each line keeps its place and look (leading is set per line, space before/after 0); the top text stays, the others are removed. The reply lists joined [{uuid, lines, replaced}].",
     "flow": "Continue the text of one area frame (the last of its thread) into new frames, as in create_text: the fix for overset text.",
     "contents": "Replace the whole text.",
     "replace": "Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document.",
@@ -291,7 +292,7 @@
     "visible": "Show or hide the layer.",
     "locked": "Lock or unlock the layer.",
     "printable": "false = non-printing layer.",
-    "template": "Make it a template layer.",
+    "template": "true: locked, non-printing and placed images dimmed, like Illustrator's template layers; false: the reverse. `locked`, `printable` or `dim_images` in the same call win. Illustrator's own Template mark can't be set from a script.",
     "dim_images": "Dim placed images on the layer.",
     "color": "Layer highlight colour \"#rrggbb\".",
     "opacity": "Layer opacity 0–100.",

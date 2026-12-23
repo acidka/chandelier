@@ -3,7 +3,7 @@
 // info line, never a flood (A4); categories can be ignored.
 (function (A) {
   var SEV = { missing_font: 'error', broken_link: 'error', rgb_in_cmyk: 'error', overset_text: 'error', white_overprint: 'error',
-    missing_glyph: 'error', registration_color: 'warning', low_res: 'warning', empty_text: 'warning', default_text: 'warning', off_artboard: 'warning',
+    missing_glyph: 'error', registration_color: 'warning', low_res: 'warning', empty_text: 'warning', default_text: 'warning', split_text: 'warning', off_artboard: 'warning',
     small_text: 'warning', variable_font: 'warning', hairline: 'warning', no_bleed: 'warning', low_contrast: 'warning', off_token: 'warning',
     trap: 'warning', black_knockout: 'warning', rich_black: 'warning', ink_limit: 'warning', special_plate: 'warning', reversed: 'warning', unsafe: 'warning', tint: 'warning', multi_ink: 'warning', spot_duplicate: 'warning', barcode: 'warning',
     spot_color: 'info', overprint: 'info', transparency: 'info', live_text: 'info', empty_group: 'info' };
@@ -137,7 +137,7 @@
     var ignore = {}, max = a.max_items || 20, minDpi = a.min_dpi || 300, minText = a.min_text_pt === undefined ? 5 : a.min_text_pt;
     var hair = a.hairline_pt === undefined ? 0.25 : a.hairline_pt;
     if (a.ignore) for (i = 0; i < a.ignore.length; i++) ignore[a.ignore[i]] = true;
-    var glyphs = [], glyphReads = 0, linked = [], checks = {}, skipped = 0, plates = { C: 0, M: 0, Y: 0, K: 0 }, spotsUsed = {}, edgeItems = 0, live = 0;
+    var singles = [], glyphs = [], glyphReads = 0, linked = [], checks = {}, skipped = 0, plates = { C: 0, M: 0, Y: 0, K: 0 }, spotsUsed = {}, edgeItems = 0, live = 0;
     // contrast (RGB documents): items in walk order = top to bottom; texts and opaque filled shapes under them
     var lim = a.limits || {}, inkMax = lim.ink === undefined ? 300 : lim.ink; // total ink; 0 = off
     // reversed: light text (< revPt) or strokes (< revLine) on a ground of >= 100 % ink fill in and fringe
@@ -337,6 +337,7 @@
         live++;
         if (!it.contents.length) { hit('empty_text', it); return; }
         if (A.overset(it)) hit('overset_text', it);
+        if (!ignore.split_text) singles.push(it);
         var tr = A.chars(it), n = Math.min(tr.length, 50), fonts = {}, allDefault = true, small = null, k;
         for (k = 0; k < n; k++) {
           var ca = tr[k].characterAttributes, fname;
@@ -439,6 +440,14 @@
         if (qz && mag < 0.795) why.push('magnification ' + (Math.round(mag * 100) / 100) + ' (min 0.8 = 29.83 mm wide incl. quiet zone)');
       }
       if (why.length) hit('barcode', g, why.join('; '));
+    }
+    var stacks = A.stacks(singles);
+    for (i = 0; i < stacks.length; i++) {
+      var s1 = stacks[i].frames, ids = [];
+      for (var sj = 0; sj < s1.length; sj++) ids.push(s1[sj].uuid);
+      hit('split_text', s1[0], s1.length + ' lines as separate texts: "' + s1[0].contents.slice(0, 30) + '" ...');
+      var si1 = checks.split_text.items, sl = si1.length ? si1[si1.length - 1] : null;
+      if (sl && sl.uuid === ids[0]) sl.lines = ids;
     }
     function safeCheck() {
       var safes = [], folds = [], zones = [], GL = null;

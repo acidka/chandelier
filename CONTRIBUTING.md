@@ -25,7 +25,7 @@ Node ≥ 22.15. No Illustrator needed for the first five:
 npm ci
 npm run typecheck
 npm run build        # tsc + copies the bridges and the runtime into dist/
-npm run lint:jsx     # the runtime and the recipes are ES3 (ExtendScript)
+npm run lint:jsx     # the runtime and the recipes are ES3 (ExtendScript); misspelled property names
 npm test             # unit tests
 npm run test:codex-bridge
 npm run test:live    # needs a running Illustrator; works only in a document it creates

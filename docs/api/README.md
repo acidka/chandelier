@@ -262,8 +262,8 @@ response) and the full JSON Schema of the arguments.
 | [`selection`](selection.md) | Read or change the selection in the active document. action: "get" (default) \| "set" (refs) \| "add" (refs) \| "remove" (refs) \| "clear" \| "all" (top-level items; |
 | [`create_shape`](create_shape.md) | Create shapes. rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it) |
 | [`create_path`](create_path.md) | Create a path from points, several point lists (compound path), SVG path data "d" (y down, session units; scale and x, y place it) or measured points (fit). |
-| [`create_text`](create_text.md) | Create text frames. |
-| [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). In order: |
+| [`create_text`](create_text.md) | Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one obje |
+| [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). In order: join → |
 | [`modify_items`](modify_items.md) | Change many items in one call. refs + props apply the same props to all; items:[{ref, …props}] gives per-item values (top-level props are shared defaults). |
 | [`delete_items`](delete_items.md) | Delete items by refs (a group and its children listed together are deleted once). Locked items are skipped unless force:true (items on locked layers are always  |
 | [`transform_items`](transform_items.md) | Move / scale / rotate / reflect items (in that order: scale, reflect, rotate, move). |

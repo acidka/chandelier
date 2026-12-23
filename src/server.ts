@@ -33,6 +33,7 @@ To look at an image or PDF file (pixel size, crop and zoom with a coordinate gri
 Build a document (aim for ~8 Illustrator calls; no status call first):
 1. documents new (size, units — they become the session units, bleed, artboards, artboard_names, title).
 2. One batch: swatches (global, one per colour role) + styles (one paragraph style per text role); give every text its paragraph_style, so the file can be restyled.
+   A text of several lines is ONE object ("\\n" + leading, or area text), never one per line.
 3. One batch of create_text / create_shape / create_path with items[] or grid (many objects per step; step artboard for other pages), duplicate_items to_artboards for repeated parts — or one run_script builder (.jsx file + args) when logic is easier in code; start it with AIA.fresh(layer) so a re-run replaces instead of adding.
 4. One check call: preview {reference (when rebuilding from an image), more: [other artboards], preflight: true}; fix what content_box, differences and preflight show (one batch), check once more.
 5. One finish call: documents save {path, export: [{format, path, …}]}.

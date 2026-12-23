@@ -77,7 +77,7 @@ names the one or two `recreate-*.md` files a design needs (type, marks, scene, f
 6. **Proofread the text against the reference** word by word: on a client's job the words are theirs, and a typo
    (or a "correction" of their wording) is the worst error a rebuild can have.
 7. If the reference font isn't installed, pick the closest installed one (`fonts`) and match **widths**, not only
-   heights: set the style's `hscale` until the lines break where the reference breaks; body text goes in area text so
+   heights: set the style's `hscale` until the lines break where the reference breaks; a text of several lines is one object (`\n` + `leading`); body text goes in area text so
    it re-flows.
 
 For organic artwork (illustrations, detailed silhouettes, many flat-colour shapes) `scene` does the pixel work in
@@ -301,7 +301,7 @@ stroke width always pt. Options are the **last** argument, an object.
 | `AIA.group(name, parent?)` | new group in a Layer or GroupItem |
 | `AIA.swatch(name, color)` | global process swatch (create/update) → use `"swatch:Name"` |
 | `AIA.pstyle(name, {font, size, color, leading, tracking, hscale, align})` | paragraph style (create/update); `hscale` = horizontal scale in % |
-| `AIA.text(str, {x, y, font, size, color, align, style, leading, tracking, hscale, name, parent})` | point text, y = baseline, `\n` = new paragraph; removed again if styling fails |
+| `AIA.text(str, {x, y, font, size, color, align, style, leading, tracking, hscale, name, parent})` | point text, y = baseline, `\n` = new line: give all lines of a text in one call with `leading`, not one call per line; removed again if styling fails |
 | `AIA.rect / ellipse(x, y, w, h, {fill, stroke, sw, name, parent})` | shapes |
 | `AIA.line(x1, y1, x2, y2, {stroke, sw, cap, dash, …})` · `AIA.path([[x, y], …], {closed, …})` | lines and polylines |
 | `AIA.svgPath(d)` | parse SVG path data (create_path uses it) |
