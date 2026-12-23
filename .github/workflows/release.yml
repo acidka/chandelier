@@ -10,22 +10,24 @@ jobs:
   # R1: the release commit must have passed `ci` (pushed to develop before the tag, as the release order says)
   ci-passed:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - name: ci passed on this commit
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          for i in $(seq 1 80); do
+          failed=0 # ci-rerun.yml needs a moment to start a job again that got no machine: fail after 3 min of "failed"
+          for i in $(seq 1 140); do
             state=$(gh run list -w ci -c "$GITHUB_SHA" --json status,conclusion \
               -q 'if any(.[]; .conclusion == "success") then "passed" elif any(.[]; .status != "completed") then "running" elif length > 0 then "failed" else "none" end')
             echo "ci on $GITHUB_SHA: $state"
             case "$state" in
               passed) exit 0;;
-              failed) echo "::error::ci did not pass on this commit: fix it (or re-run ci), then re-run this release"; exit 1;;
+              failed) failed=$((failed+1)); [ $failed -lt 6 ] || { echo "::error::ci did not pass on this commit: fix it (or re-run ci), then re-run this release"; exit 1; };;
+              *) failed=0;;
             esac
             sleep 30
           done
-          echo "::error::no passing ci run on $GITHUB_SHA after 40 min (was develop pushed before the tag?)"; exit 1
+          echo "::error::no passing ci run on $GITHUB_SHA after 70 min (was develop pushed before the tag?)"; exit 1
   # R2: the live suite on the self-hosted Mac with Illustrator (docs/ci.md)
   live:
     uses: ./.github/workflows/live.yml

@@ -10,7 +10,7 @@ Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** �
 
 ## Where it stands now (2026-12-19, 0.10.1)
 
-- CI is green and gates releases: unit tests on every push to `develop` (macOS on the self-hosted Mac, Windows hosted),
+- CI is green and gates releases: unit tests on every push to `develop` (GitHub's macOS and Windows machines),
   and the live suite on the self-hosted Mac before a tag publishes. 597 unit tests (also on Windows 11 ARM64); 27 live suites on macOS; the typical-job budget (O4) checked before each release.
 - `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
 - Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
@@ -46,7 +46,7 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| R1 | ✅ **Green CI as a release gate** (2026-12-16). Cause: GitHub's arm64 macOS pool never assigned the job ("not acquired by Runner … capacity constraints", every cancel since 2026-12-03); macOS `ci` now runs on the self-hosted Mac for pushes, and `release.yml` publishes only after `ci` passed on the tagged commit ([ci.md](ci.md)) | A red CI that everyone ignores hides real failures | P0 | S |
+| R1 | ✅ **Green CI as a release gate** (2026-12-16). Cause: GitHub's arm64 macOS pool never assigned the job ("not acquired by Runner … capacity constraints", every cancel since 2026-12-03); macOS `ci` moved to the self-hosted Mac for pushes (since 2026-12-23: GitHub's Intel Macs), and `release.yml` publishes only after `ci` passed on the tagged commit ([ci.md](ci.md)) | A red CI that everyone ignores hides real failures | P0 | S |
 | R2 | ✅ **Self-hosted live runner** (2026-12-16): the owner's Mac (`chandelier-mac`) runs `npm run test:live` (OS bridge, then the panel when open) on each release tag and the release waits for it; never for pull requests ([ci.md](ci.md)) | Today "tested live" means "someone remembered" | P0 | M |
 | R3 | **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
 | R4 | ✅ (2026-12-17, unit test `compat` against 0.9.1; snapshot `scripts/compat-snapshot.mjs`) **Server/panel compatibility test**: old server + new panel and the reverse at `protocol: 1`, in CI with the fake panel | Staged upgrades (issue #5) rely on it; today only a user report covers it | P1 | S |
