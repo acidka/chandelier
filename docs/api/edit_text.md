@@ -7,11 +7,12 @@
 What an agent reads in `tools/list`:
 
 ```text
-Change text frames (refs: text frames or groups containing them). In order:
+Change text frames (refs: text frames or groups containing them). In order: join →
 contents (replace all text) → replace {find, with, all (default true), ignore_case} (without refs: in EVERY text frame of the document; keeps the styling of the replaced text) → paragraph props / character props for the whole frame → ranges:[{start, end | match, nth, …props}] to style parts.
 max_width (session units): point text wider than it shrinks, horizontal scale first (to 80 %), then size.
+join: "lines" (refs, or the whole document) turns stacks of one-line texts into one text each, every line in place; "all": exactly refs into one.
 flow (one area frame): continue its overset text into new frames. contents of a threaded frame replaces the whole story.
-Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.
+Props as in create_text. Returns {count, items, edits, joined?, overset?, fitted?: [{uuid, hscale %, size %, width}]}.
 ```
 
 MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
@@ -25,6 +26,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `replace` | {find, with, all, ignore_case} |  | Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document. |
 | `ranges` | object[] |  | Style parts: [{start, end \| match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based). |
 | `max_width` | number ≥ 0 |  | Point text wider than this (session units) shrinks to fit: each run's horizontal scale first, down to 80 % of what it was, then its size. The reply lists fitted [{uuid, hscale, size (percent of before), width}]; a warning below 70 % of the size. |
+| `join` | `"lines"` \| `"all"` |  | "lines": every stack of one-line point texts in refs (without refs: in the document) becomes one text: same font, size and colour, one line distance, a shared left, centre or right edge. "all": exactly the texts in refs become one, whatever their styles and gaps. Each line keeps its place and look (leading is set per line, space before/after 0); the top text stays, the others are removed. The reply lists joined [{uuid, lines, replaced}]. |
 | `flow` | any[] (≤ 100) |  | Continue the text of one area frame (the last of its thread) into new frames, as in create_text: the fix for overset text. |
 | `font` | string |  | Font: a fuzzy name ("Arial Bold") or a PostScript name ("Arial-BoldMT"). |
 | `size` | number ≥ 0 |  | Type size in pt. |
@@ -156,6 +158,42 @@ Response:
 }
 ```
 
+### Make stacked lines one text
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "edit_text",
+  "arguments": {
+    "refs": "name:Line *",
+    "join": "lines"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "718",
+      "box": [500, 121.42, 74.08, 24.83]
+    }
+  ],
+  "edits": 1,
+  "joined": [
+    {
+      "uuid": "718",
+      "lines": 2,
+      "replaced": ["719"]
+    }
+  ]
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -213,6 +251,10 @@ Response:
     "max_width": {
       "type": "number",
       "exclusiveMinimum": 0
+    },
+    "join": {
+      "type": "string",
+      "enum": ["lines", "all"]
     },
     "flow": {
       "maxItems": 100,

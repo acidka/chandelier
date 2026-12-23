@@ -92,6 +92,9 @@ try {
   await ex('create_text', 'A price list: tab stops with a leader', { text: 'Tea\t2.50\nCoffee\t12.00', x: 500, y: 20, w: 150, h: 40, font: 'Arial', size: 10, tabs: [{ at: 120, align: 'decimal', leader: '.' }], name: 'Prices' });
   await ex('create_text', 'Text that runs on into a second column', { text: 'Area text fills the first frame, then goes on in the next one, in reading order.', x: 500, y: 80, w: 80, h: 30, font: 'Arial', size: 10, flow: [[590, 80, 80, 30]], name: 'Story' });
   await ex('delete_items', 'Clean up', { refs: ['name:Prices', 'name:Story*'] }, { keep: false });
+  await ex('create_text', 'Lines set one by one (what not to do)', { font: 'Arial', size: 10, items: [{ text: 'Printed on paper', x: 500, y: 130, name: 'Line 1' }, { text: 'made from fibre', x: 500, y: 143, name: 'Line 2' }] }, { note: 'The warning names the fix.' });
+  await ex('edit_text', 'Make stacked lines one text', { refs: 'name:Line *', join: 'lines' });
+  await ex('delete_items', 'Clean up', { refs: 'name:Line 1' }, { keep: false });
   await ex('edit_text', 'Colour one word', { refs: uuid(title), ranges: [{ match: 'Illustrator', fill: '#d9822b' }] });
   await ex('edit_text', 'Find and replace in the whole document', { replace: { find: 'Hello', with: 'Hi' } });
   await ex('edit_text', 'Shrink a headline to fit a width (horizontal scale first, then size)', { refs: uuid(title), max_width: 120 });

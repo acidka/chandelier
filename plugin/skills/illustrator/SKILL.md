@@ -28,7 +28,8 @@ The server's own instructions carry the conventions; this skill is how to use th
 2. **One batch of design tokens:** `swatches add` one **global** swatch per colour role; `styles create` one
    **paragraph style per text role**. A designer must be able to restyle the file by changing one swatch or style.
 3. **One batch of content:** `create_text` / `create_shape` / `create_path` with `items: [...]`, or
-   `create_text {grid}` for tables and calendars; every text gets its `paragraph_style`; per-step `artboard: k` for
+   `create_text {grid}` for tables and calendars; every text gets its `paragraph_style`; a text of several lines is one
+   object (`\n` + `leading`, or area text), never one per line; per-step `artboard: k` for
    other pages. Or a ready **recipe** (`run_script {recipe: "list"}`: print product, calendar month, labels sheet, business
    card, style guide, colour chips), or **one `run_script` builder** (`file` + `args`) when logic is easier in code; start it with
    `AIA.fresh("Layer")` so a re-run replaces instead of adding. `run_script {recipe: "help"}` lists every `AIA.*` helper
@@ -67,7 +68,8 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
    smooth with few anchors; shading that follows a curve is `create_path {fit, shade, clip_to}` (recreate-freeform.md § 5, recreate-shading.md § 7).
 6. **Proofread every word against the reference** — on a client's job the words are theirs.
 7. Missing font? Pick the closest installed one (`fonts {query}`) and match widths with the style's `hscale` so lines
-   break where the reference breaks; put body copy in area text.
+   break where the reference breaks; put body copy in area text. A text of several lines is **one object** (`\n` +
+   `leading`, or area text), never one per line; `edit_text {join: "lines"}` repairs a file that has them split.
 
 ## Production runs
 

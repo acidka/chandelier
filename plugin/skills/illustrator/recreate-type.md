@@ -17,6 +17,10 @@ Part of the recreate method — the core (every job) is [recreate.md](recreate.m
     tracking together from the measured width (x-height ÷ 0.5 overestimated a tracked light title: 10 → 9.2 pt).
 - Fonts match fuzzily (`fonts {query}` when unsure). A missing font: the closest installed one, then match widths with
   `horizontal_scale` so lines break where the reference breaks. Body copy goes in area text.
+- **One text = one object.** A paragraph, address, slogan or list in one style is a single text, however many lines the
+  reference shows: `"line 1\nline 2"` with `leading` = the baseline distance (measure first to last baseline ÷ gaps), or
+  area text. Never one object per line: the owner can't edit it. A word in another colour or weight: `edit_text {ranges}`.
+  `create_text` warns and `preflight` lists `split_text`; `edit_text {join: "lines"}` repairs it in place.
 - **Choosing the font:** set the same line in 4–6 candidate fonts in one batch, compare the returned box widths with the
   measured width and look at one render. The x-height : cap-height ratio narrows the family (0.75 → Tahoma/Verdana).
   A JPEG screenshot changes how heavy type looks — heavier, or lighter and looser for small bold caps: don't pick the

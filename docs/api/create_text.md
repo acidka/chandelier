@@ -7,11 +7,11 @@
 What an agent reads in `tools/list`:
 
 ```text
-Create text frames.
+Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one object per line.
 point (x, y; y = first BASELINE unless y_ref:"top"; align left|center|right anchors at x) · area (x, y, w, h; reports overset) · path (on_path = a path ref; keep_path copies it). kind defaults from the props given.
 Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\t" (price lists) (sizes in pt).
 flow: [[x, y, w, h] | {artboard, x, y, w, h}]: area text runs on into these new frames (columns, pages).
-Placement: layer or parent. Many at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
+Placement: layer or parent. Many separate texts at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
 Returns {count, items:[{uuid, name, type, box}], overset?}.
 ```
 
@@ -278,6 +278,62 @@ Response:
     }
   ]
 }
+```
+
+```text
+units: pt
+```
+
+### Lines set one by one (what not to do)
+
+The warning names the fix.
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "create_text",
+  "arguments": {
+    "font": "Arial",
+    "size": 10,
+    "items": [
+      {
+        "text": "Printed on paper",
+        "x": 500,
+        "y": 130,
+        "name": "Line 1"
+      },
+      {
+        "text": "made from fibre",
+        "x": 500,
+        "y": 143,
+        "name": "Line 2"
+      }
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 2,
+  "items": [
+    {
+      "uuid": "718",
+      "box": [500, 121.42, 74.08, 11.83]
+    },
+    {
+      "uuid": "719",
+      "box": [500, 134.42, 70.02, 11.83]
+    }
+  ]
+}
+```
+
+```text
+warnings: ["2 texts look like the lines of one text (\"Printed on paper\" ...). Unless they are separate labels, make them one object: edit_text {refs: [\"718\",\"719\"], join: \"lines\"}. Next time: one text with \"\\n\" and leading."]
 ```
 
 ```text
