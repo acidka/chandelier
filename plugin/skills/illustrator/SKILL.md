@@ -112,6 +112,7 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
   Warnings worth a look: low-res images, hairlines, art at the edge without bleed, small text, `black_knockout`
   (small 100 K text or strokes over colour: set them to overprint), `rich_black` (small text in rich black); in RGB
   documents, low contrast.
+- The printer wants the working file: `documents {action: "package", path: "<new folder>"}` (saved .ai + its links + a report).
 - `export {format: "pdf"}` makes PDF/X-4 with the document's bleed and returns the measured trim and bleed boxes.
 
 ## When something goes wrong

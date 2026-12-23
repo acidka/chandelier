@@ -30,6 +30,7 @@ node test/live-impose.mjs          # export {impose: "saddle", marks}: 8-page bo
 node test/live-issue5.mjs         # issue #5 (0.8.12): unreadable fonts, JSON-safe truncation, clipped ungroup, PDF preset, PNG alpha, blank export, point text past the artboard, data_merge warnings, preflight missing_glyph, ES3 check, retry breaker
 node test/live-090.mjs            # 0.9.0: error code/ran, guide <tool>, find_items filters, place ppi/cover (bug #44), contour, check_doc, max_width
 node test/live-relink.mjs         # modify_items {link}: file or folder, "file:" refs, broken links by their old name (quirk C46)
+node test/live-package.mjs        # documents {action: "package"}: copy + Links/ + Report.txt, locks kept, original untouched
 node test/live-010.mjs            # 0.10, #5 leftovers: duplicate_items {to_document} (B11), place {max_ppi} resampling (B10)
 node test/live-production.mjs     # 0.3: data_merge, batch {files}, swatches recolor/import (temp files only)
 node test/live-print-products.mjs # print-product recipe: cards, booklet ×4, tri-fold, calendar, banner 1:10, contour sticker, sheet

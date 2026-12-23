@@ -75,7 +75,7 @@
     "reply": "\"brief\" (default: short replies; fields widens them) or \"full\" (every key)."
   },
   "documents": {
-    "action": "list, new, open, activate, save, save_as or close.",
+    "action": "list, new, open, activate, save, save_as, close or package. package makes a folder for the printer from the saved .ai (unsaved changes: refused): a copy of the file, its linked files in `Links/` with the copy relinked to them, and `Report.txt` (fonts, links, inks, preflight). The open document and its file stay as they are. Missing links are listed in `missing` and left out; font files can't be collected. Not in batch.",
     "name": "Document name (activate, save, close); default the active document.",
     "width": "new: page width (session units, or units).",
     "height": "new: page height.",
@@ -87,7 +87,7 @@
     "bleed": "new: bleed on every side, recorded in the document.",
     "artboard_names": "new: artboard names, in order.",
     "title": "new: document name.",
-    "path": "open: the file. save / save_as: where to save (the format follows the extension).",
+    "path": "open: the file. save / save_as: where to save (the format follows the extension). package: the folder to make (new or empty).",
     "format": "save / save_as: ai, pdf, eps or svg when the extension doesn't say.",
     "pdf_preset": "save_as pdf: an installed PDF preset name.",
     "save": "close: save unsaved changes first.",

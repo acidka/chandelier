@@ -3392,6 +3392,35 @@
       ]
     },
     {
+      "tool": "documents",
+      "title": "A package for the printer",
+      "arguments": {
+        "action": "package",
+        "path": "/tmp/chandelier-api/For printer"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "folder": "/tmp/chandelier-api/For printer",
+            "file": "/tmp/chandelier-api/For printer/package-me.ai",
+            "links": [],
+            "fonts": [
+              "ArialMT (Version 5.01.2x)",
+              "Arial-BoldMT (Version 5.01.2x)",
+              "MyriadPro-Regular (Version 2.106;PS 2.000;hotconv 1.0.70;makeotf.lib2.5.58329)"
+            ],
+            "preflight": {
+              "errors": 0,
+              "warnings": 27,
+              "info": 13
+            },
+            "report": "/tmp/chandelier-api/For printer/Report.txt"
+          }
+        }
+      ]
+    },
+    {
       "tool": "events",
       "title": "Read the latest events and the current state (no wait)",
       "arguments": {
