@@ -123,6 +123,10 @@ try {
   await call('layers', { action: 'add', name: 'Back', position: 'bottom', color: '#ff0000' });
   await call('layers', { action: 'add', name: 'Guides', printable: false, locked: true });
   await call('layers', { action: 'add', name: 'Inner', parent: 'Back' });
+  await call('layers', { action: 'add', name: 'Trace', template: true, position: 'bottom', activate: false }, { check: (v) => assert(v.locked === true && v.printable === false, 'template layer: locked, non-printing') });
+  await call('run_script', { code: 'return app.activeDocument.layers.getByName("Trace").dimPlacedImages;' }, { check: (v) => assert(v.result === true, 'template layer: images dimmed') });
+  await call('layers', { action: 'update', name: 'Trace', template: false }, { check: (v) => assert(!v.locked && v.printable !== false, 'template off') });
+  await call('layers', { action: 'remove', name: 'Trace' });
   await call('layers', { action: 'list' }, { check: (v) => {
     const names = v.layers.map((l) => l.name);
     assert(names[0] === 'Guides' && names[names.length - 1] === 'Back', 'order ' + names);

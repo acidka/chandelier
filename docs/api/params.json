@@ -292,7 +292,7 @@
     "visible": "Show or hide the layer.",
     "locked": "Lock or unlock the layer.",
     "printable": "false = non-printing layer.",
-    "template": "Make it a template layer.",
+    "template": "true: locked, non-printing and placed images dimmed, like Illustrator's template layers; false: the reverse. `locked`, `printable` or `dim_images` in the same call win. Illustrator's own Template mark can't be set from a script.",
     "dim_images": "Dim placed images on the layer.",
     "color": "Layer highlight colour \"#rrggbb\".",
     "opacity": "Layer opacity 0–100.",

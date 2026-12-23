@@ -13,7 +13,7 @@ Use Node ≥ 22.15 (if `node` on your PATH is older, run a newer one by its full
 ```sh
 npm run build       # tsc + copy bridge/runtime into dist/
 npm test            # unit tests (no Illustrator needed)
-npm run lint:jsx    # ES3 lint of the runtime and the recipes
+npm run lint:jsx    # ES3 lint of the runtime and the recipes; property names against Illustrator's object model (scripts/illustrator-names.txt; --names <omv.xml> rewrites it)
 npm run typecheck
 npm run test:live   # needs a running Illustrator; works only in a document it creates
 npm run test:codex-bridge  # after npm run build; fake panel and Codex process, no Illustrator needed
@@ -98,7 +98,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 - **Client files never enter git.** Real jobs, their reference images and outputs live in the git-ignored `tmp/`;
   docs describe them without client names, text or images.
 - **Runtime is ES3.** `var` only; no arrows, `let/const`, template strings, trailing commas, `Array#map/forEach/indexOf`,
-  `JSON`, `Object.keys`, `String#trim`; bracket nested `?:` (quirk B9). `npm run lint:jsx` must pass.
+  `JSON`, `Object.keys`, `String#trim`; bracket nested `?:` (quirk B9). `npm run lint:jsx` must pass; an "unknown property" is a misspelling, or a name Illustrator doesn't have.
   Runtime regexes stay ASCII-only (B6); keep the runtime file ASCII (escape as `\uXXXX`).
 - **Never read `ParagraphStyle.characterAttributes`** (crashes Illustrator, B1). Write a style's paragraph attributes
   only through the style held in a variable (`var st = …getByName(n); st.paragraphAttributes.x = v`, C24).

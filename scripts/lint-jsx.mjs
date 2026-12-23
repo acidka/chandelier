@@ -3,7 +3,10 @@
 //   node scripts/lint-jsx.mjs [files...]   (default: src/runtime, src/recipes and src/cep/host *.jsx)
 // Checks: reserved words as property names; parses as ES3 (no let/const/arrows/template strings/trailing commas…), no ES5+ library calls
 // (Array#map/forEach/filter/indexOf…, JSON, Object.keys, String#trim), and nested ?: must be bracketed (quirk B9).
-import { readFileSync, readdirSync } from 'node:fs';
+// All files together: a property name neither Illustrator, JavaScript nor our own code knows is a misspelling, which ExtendScript never reports.
+//   node scripts/lint-jsx.mjs --names <omv.xml>   rewrites scripts/illustrator-names.txt from Adobe's object model
+//   (macOS: "/Library/Application Support/Adobe/Scripting Dictionaries CC/Illustrator <year>/omv.xml")
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { parse } from 'acorn';
 
 const FORBIDDEN = [
@@ -59,11 +62,57 @@ export function lint(src, file = '<input>') {
   return problems;
 }
 
+const NAMES = new URL('./illustrator-names.txt', import.meta.url);
+// Real names Adobe's omv.xml leaves out: ElementPlacement, WebP export, File/Folder, $, XMP.
+const NOT_IN_OMV = ('PLACEBEFORE PLACEAFTER PLACEATBEGINNING PLACEATEND SE_WEBP fsName exists getFiles displayName encoding sleep ' +
+  'AdobeXMPScript registerNamespace getProperty setProperty serialize').split(' ');
+// Our reply fields set on an object another function returned.
+const OUR_FIELDS = ['existed', 'kept_clipped'];
+const JS_NAMES = [Object, Array, String, Number, Boolean, Function, RegExp, Date, Error, Math]
+  .flatMap((o) => [...Object.getOwnPropertyNames(o), ...Object.getOwnPropertyNames(o.prototype ?? {})]);
+
+/** Misspelled property names. files: [{file, src}], linted together because the modules share AIA. */
+export function lintNames(files) {
+  const known = new Set([...readFileSync(NAMES, 'utf8').split(/\s+/), ...NOT_IN_OMV, ...OUR_FIELDS, ...JS_NAMES]);
+  // Options and reply fields shared with the server: any word of its source.
+  for (const f of readdirSync('src', { recursive: true })) if (f.endsWith('.ts')) for (const w of readFileSync('src/' + f, 'utf8').match(/\w+/g) ?? []) known.add(w);
+  const used = [];
+  for (const { file, src } of files) {
+    // A recipe's options are the words of its header comment.
+    for (const w of (src.match(/^(?:\s*\/\/[^\n]*\n)+/)?.[0] ?? '').match(/\w+/g) ?? []) known.add(w);
+    const visit = (n, parent, scope) => {
+      if (/^Function/.test(n.type)) scope = { own: new Set(), up: scope };
+      // Fields of a variable that holds an object literal, and of AIA, are ours; fields of anything else may be Illustrator's.
+      const ours = (o) => { if (o.type !== 'Identifier') return o.type === 'MemberExpression' && ours(o.object); if (o.name === 'A' || o.name === 'AIA') return true; for (let s = scope; s; s = s.up) if (s.own.has(o.name)) return true; return false; };
+      if (n.type === 'VariableDeclarator' && n.init?.type === 'ObjectExpression') scope.own.add(n.id.name);
+      if (n.type === 'AssignmentExpression' && n.right.type === 'ObjectExpression' && n.left.type === 'Identifier') scope.own.add(n.left.name);
+      if (n.type === 'Property') known.add(String(n.key.name ?? n.key.value));
+      if (n.type === 'MemberExpression' && !n.computed) {
+        if (parent.type === 'AssignmentExpression' && parent.left === n && ours(n.object)) known.add(n.property.name);
+        else used.push({ file, line: n.property.loc.start.line, name: n.property.name });
+      }
+      for (const k of Object.keys(n)) for (const c of [].concat(n[k])) if (c && typeof c.type === 'string') visit(c, n, scope);
+    };
+    visit(parse(src, { ecmaVersion: 3, locations: true, allowReturnOutsideFunction: true }), null, { own: new Set() });
+  }
+  return used.filter((u) => !known.has(u.name)).map((u) => ({ file: u.file, line: u.line, msg: `unknown property "${u.name}": not in Illustrator's object model or our code` }));
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const files = process.argv.slice(2);
+  if (files[0] === '--names') {
+    const names = [...readFileSync(files[1], 'utf8').matchAll(/<(?:property|method|classdef)\b[^>]*?\bname="(\w+)"/g)].map((m) => m[1]);
+    writeFileSync(NAMES, [...new Set(names)].sort().join('\n') + '\n');
+    process.exit(0);
+  }
+  const all = !files.length;
   if (!files.length) for (const dir of ['src/runtime', 'src/recipes', 'src/cep/host']) for (const f of readdirSync(dir).sort()) if (f.endsWith('.jsx')) files.push(dir + '/' + f);
   let bad = 0;
-  for (const f of files) for (const p of lint(readFileSync(f, 'utf8'), f)) { bad++; console.log(`${p.file}:${p.line ?? '?'}  ${p.msg}`); }
+  const sources = files.map((file) => ({ file, src: readFileSync(file, 'utf8') }));
+  const problems = sources.flatMap((s) => lint(s.src, s.file));
+  // Names need every module at hand (they share AIA) and sources that parse.
+  if (all && !problems.length) problems.push(...lintNames(sources));
+  for (const p of problems) { bad++; console.log(`${p.file}:${p.line ?? '?'}  ${p.msg}`); }
   if (bad) { console.log(`${bad} problem(s)`); process.exit(1); }
   console.log(`ES3 lint: ${files.length} file(s) ok`);
 }

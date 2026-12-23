@@ -341,7 +341,7 @@ Earlier releases and the dated log of changes: [CHANGELOG](CHANGELOG.md). What's
 
 ```sh
 npm test            # unit tests, no Illustrator needed
-npm run lint:jsx    # ES3 lint of the ExtendScript runtime
+npm run lint:jsx    # ES3 and property-name lint of the ExtendScript runtime
 npm run typecheck
 npm run test:live   # live suites: need Illustrator running; work only in documents they create
 npm run bench       # micro benchmark (ExtendScript files / ie3 MCP / Chandelier)
