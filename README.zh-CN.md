@@ -226,8 +226,8 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 <a id="status"></a>
 ## 状态
 
-当前版本：**0.10.1**（2026-12-19），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
-0.10 新增：`npx chandelier-mcp try` 几秒内检查安装（测试卡片、预览、预检）；`chandelier-mcp run job.json` 无需智能体即可运行保存的任务，并为脚本和 CI 返回退出码；`batch {dry_run}` 检查任务而不做任何改动；两个服务器不再同时写入同一文档；每个配方的 MCP 提示、`status {capabilities}`、`fonts {install}`、作为 MCP App 的预览。来自 #5：复制到另一个已打开的文档（`duplicate_items {to_document}`），以及缩小过大的照片（`place {max_ppi}`）。支持策略与 1.0 契约：[docs/contract.md](docs/contract.md)。
+当前版本：**0.11.0**（2026-12-23），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
+0.11 新增：`documents {action: "package"}` 为印刷厂打包文件夹（.ai 副本、链接文件、报告）；`modify_items {link}` 重新链接图片；带前导符的制表位，以及在多个文本框之间串接的文本；`path_ops` 的 `simplify`、`blend`、`flatten`；多行文本是一个对象（`edit_text {join}` 合并被拆开的行）。
 
 所有版本：[CHANGELOG](CHANGELOG.md)；后续计划：[roadmap](docs/roadmap.md)；全部文档（英文）：[docs](docs/README.md)。
 

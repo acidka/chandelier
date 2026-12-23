@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.10.1** (2026-12-19). What each release added and the dated log of every change:
+Current release: **0.11.0** (2026-12-23). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their
@@ -66,7 +66,7 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 
 ### Constraints
 
-- **Tool-list budget:** 58.6 of 62.5 KB in 0.10.0 (57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
+- **Tool-list budget:** 60.3 of 62.5 KB in 0.11.0 (58.6 in 0.10.0; 57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
   list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 
@@ -115,6 +115,7 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 | 🎯 0.9.0 — production basics ([plan](production-plan.md)) | 2026-12-16 | P0 done: stable error codes with `ran`, `doctor`, short tool descriptions (T1: 62.5 → 54.8 KB), CI on the self-hosted Mac as the release gate with the live suite, CONTRIBUTING / SECURITY / issue templates, breaking-change markers; panel out of experimental (R6 Windows x64 run skipped); bug #44 fixed; confirmed on Illustrator 31 `zh_CN` by the #5 reporter (2026-12-17) |
 | 🎯 0.9.1 — for MCP clients | 2026-12-17 | From photoshop-mcp: tool annotations, `next` in errors, update notice, one-click install for Cursor and VS Code and a Cursor plugin; #5 re-test fixes (malformed ref `E_ARGS`, `{ok:false}` step `E_SCRIPT`); all 24 macOS live suites green |
 | 🎯 0.10 — toward 1.0 | 2026-12-17 | From photoshop-mcp: MCP prompts per recipe, `status {capabilities}`, `fonts {install}`, `preview` as an MCP App. Pre-1.0 P1 ([plan](production-plan.md)): server/panel compatibility test (R4), opt-in call log (O3), job budget in the live workflow (O4), `~/.chandelier` private on Windows by SID and a loopback-only panel socket (S2), write lock per document (F1), `batch {dry_run}` (F2), `chandelier-mcp run` (F3), `chandelier-mcp try` (P2), support policy and 1.0 contract with a snapshot test ([contract.md](contract.md), D2, D3). #5 leftovers: `duplicate_items {to_document}` (B11), `place {max_ppi}` (B10), one `status {call}` shape. R3 left |
+| 🎯 0.11 — print and layout jobs | 2026-12-23 | From other Adobe servers ([notes](research/adobe-mcp-servers.md)): `documents {package}`, relink, `tabs` and `flow`, `path_ops` `simplify` / `blend` / `flatten`, `menu_command` names, object-model lint; one text object for several lines (owner). Windows live run on hold |
 
 ## Rejected ❌
 

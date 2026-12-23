@@ -73,7 +73,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 ## Rules
 - **Docs are always current.** Any change to design, tools or process updates the docs in the same commit
   (tick or remove the roadmap item, add a row at the end of the development log in `CHANGELOG.md`, keep tool tables
-  in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status; a release that
+  in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status (its table keeps the last 3); a release that
   changes something callers depend on ends its row with "⚠ Breaking: …" (until 1.0; D4).
 - **Release order.** Bump every manifest (package.json, `src/version.ts`, plugin.json, marketplace.json, server.json,
   the panel manifest, the Cursor plugin's `plugin/.cursor-plugin/plugin.json` and `plugin/mcp.json`) and the exact version in `plugin/launch.mjs` (unit test `release-meta`), push `develop`, then

@@ -2,21 +2,21 @@
 
 Started 2026-12-15 (after 0.8.11). Goal (owner): Chandelier is a production tool people can run a business on, not a
 pet project. Target (owner, 2026-12-15): this upgrade ships as **0.9.0**. **Status (2026-12-17): the P0 items shipped in
-0.9.0 (R6 skipped); 0.9.1 added tool annotations, `next` in errors and an update notice; 0.10.0 shipped the P1 items but R3 (0.10.1: the `fonts.skipped` rename from #5). Open: R3 before 1.0,
+0.9.0 (R6 skipped); 0.9.1 added tool annotations, `next` in errors and an update notice; 0.10.0 shipped the P1 items but R3 (0.10.1: the `fonts.skipped` rename from #5; 0.11.0: package, relink, tabs and flow, not from this plan). Open: R3 before 1.0,
 the P2 items after it.** This page lists what that takes, by area, with a priority and a rough size. The open items are also in
 the [roadmap](roadmap.md#production-grade-before-10-owner-2026-12-15); tick them there and here together.
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
 
-## Where it stands now (2026-12-19, 0.10.1)
+## Where it stands now (2026-12-23, 0.11.0)
 
 - CI is green and gates releases: unit tests on every push to `develop` (GitHub's macOS and Windows machines),
-  and the live suite on the self-hosted Mac before a tag publishes. 597 unit tests (also on Windows 11 ARM64); 27 live suites on macOS; the typical-job budget (O4) checked before each release.
+  and the live suite on the self-hosted Mac before a tag publishes. 625 unit tests (also on Windows in CI); 32 live suites on macOS; the typical-job budget (O4) checked before each release.
 - `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
 - Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
   summary; the opt-in call log (O3) since 2026-12-17.
 - The panel is out of experimental; still unsigned (`PlayerDebugMode`) and not run on x64 Windows (V3, R6 skipped).
-- Tool list 58.6 of 62.5 KB.
+- Tool list 60.3 of 62.5 KB.
 - Support policy and the 1.0 contract written ([contract.md](contract.md)); `docs/api/contract.json` + unit test `contract` catch a break.
 - Left before 1.0: R3, two Illustrator versions in one live run (one installed on the release Mac).
 

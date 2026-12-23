@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2026-12-17 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2026-12-23 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered

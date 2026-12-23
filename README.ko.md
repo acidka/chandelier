@@ -237,8 +237,8 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="status"></a>
 ## 상태
 
-현재 릴리스: **0.10.1**(2026-12-19), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
-0.10의 새 기능: `npx chandelier-mcp try`가 몇 초 만에 설치를 확인합니다(테스트 카드, 미리보기, 프리플라이트). `chandelier-mcp run job.json`은 저장된 작업을 에이전트 없이 실행하고 스크립트와 CI용 종료 코드를 돌려줍니다. `batch {dry_run}`은 아무것도 바꾸지 않고 작업을 검사합니다. 두 서버가 같은 문서에 동시에 쓰지 않습니다. 레시피별 MCP 프롬프트, `status {capabilities}`, `fonts {install}`, MCP App 미리보기. #5에서: 다른 열린 문서로 복사(`duplicate_items {to_document}`)와 너무 큰 사진 줄이기(`place {max_ppi}`). 지원 정책과 1.0 계약: [docs/contract.md](docs/contract.md).
+현재 릴리스: **0.11.0**(2026-12-23), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
+0.11의 새 기능: `documents {action: "package"}`가 인쇄소용 폴더(.ai 사본, 연결된 파일, 보고서)를 만듭니다. `modify_items {link}`로 이미지를 다시 연결합니다. 리더가 있는 탭과 여러 프레임으로 이어지는 텍스트. `path_ops`의 `simplify`, `blend`, `flatten`. 여러 줄 텍스트는 하나의 개체입니다(`edit_text {join}`이 나뉜 줄을 합칩니다).
 
 모든 릴리스: [CHANGELOG](CHANGELOG.md), 앞으로의 계획: [roadmap](docs/roadmap.md), 전체 문서(영어): [docs](docs/README.md).
 

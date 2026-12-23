@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-17 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
+Last updated: 2026-12-23 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
 
 ## 1. Why this project exists
 
@@ -269,7 +269,7 @@ build records every created uuid (a brief create step lists 20). Sizes: [benchma
 ## 6. Tool catalogue
 
 Every mutating tool can also be a `batch` step: `{"tool": "create_shape", "args": {...}}`.
-Status 2026-12-19 (0.10.1): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
+Status 2026-12-23 (0.11.0): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
 tool profile and `events` (37) only in panel mode. Every tool carries MCP annotations (0.9.1: read-only, additive,
 idempotent, local only; [API reference](api/README.md#talking-to-the-server)), and every error a stable `code`, `ran`
 and, for most codes, `next` ([errors](api/README.md#errors)). Crop marks are an `artboards` action.
@@ -333,7 +333,7 @@ the schemas). Tool descriptions are kept short; the conventions (refs, colours, 
 | Runtime state lost when Illustrator restarts | Certain | Low | Hash check in every call reloads automatically |
 | Localised UI strings (Russian here) | Certain | Medium | Never match by localised names (swatches by colour type, menu commands by internal ID); test in ru_RU |
 | A new Illustrator version behaves differently | Medium | Medium | Live suites run on 29.1 (macOS) and 2027 / 31.0 (Windows); `status` reports the version; `CHANDELIER_APP` picks one install |
-| Tool list grows past what agents can afford to re-read (36 tools) | High | Medium | New features as options on existing tools; unit-tested size budget (62.5 KB; 57.6 KB in 0.9.1, short descriptions with the full text in `status {guide}`); `CHANDELIER_TOOLS=lean`; `run_script` covers gaps |
+| Tool list grows past what agents can afford to re-read (36 tools) | High | Medium | New features as options on existing tools; unit-tested size budget (62.5 KB; 60.3 KB in 0.11.0, short descriptions with the full text in `status {guide}`); `CHANDELIER_TOOLS=lean`; `run_script` covers gaps |
 
 ## 8. Testing strategy
 

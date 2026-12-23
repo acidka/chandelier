@@ -252,9 +252,9 @@ Entscheidungen: [plan](docs/plan.md).
 <a id="status"></a>
 ## Status
 
-Aktuelle Version: **0.10.1** (2026-12-19) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
+Aktuelle Version: **0.11.0** (2026-12-23) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
 Claude-Desktop-Paket.
-Neu in 0.10: `npx chandelier-mcp try` prüft eine Installation in wenigen Sekunden (Testkarte, Vorschau, Preflight); `chandelier-mcp run job.json` führt einen gespeicherten Job ohne Agent aus, mit Exit-Codes für Skripte und CI; `batch {dry_run}` prüft einen Job, ohne etwas zu ändern; zwei Server schreiben nicht mehr gleichzeitig in dasselbe Dokument; MCP-Prompts für die Rezepte, `status {capabilities}`, `fonts {install}`, die Vorschau als MCP-App. Aus #5: Kopieren in ein anderes offenes Dokument (`duplicate_items {to_document}`) und Herunterrechnen zu großer Fotos (`place {max_ppi}`). Support-Richtlinie und 1.0-Vertrag: [docs/contract.md](docs/contract.md).
+Neu in 0.11: `documents {action: "package"}` stellt einen Ordner für die Druckerei zusammen (Kopie der .ai-Datei, verknüpfte Dateien, Bericht); `modify_items {link}` verknüpft Bilder neu; Tabulatoren mit Füllzeichen und Text, der über mehrere Rahmen läuft; `path_ops` `simplify`, `blend` und `flatten`; ein mehrzeiliger Text ist ein Objekt (`edit_text {join}` fügt getrennte Zeilen zusammen).
 
 Alle Versionen: [CHANGELOG](CHANGELOG.md); was als Nächstes kommt: [roadmap](docs/roadmap.md); alle Dokumente
 (Englisch): [docs](docs/README.md).

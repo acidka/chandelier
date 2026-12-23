@@ -243,9 +243,9 @@ Illustrator が必要です。
 <a id="status"></a>
 ## ステータス
 
-現在のリリース：**0.10.1**（2026-12-19）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
+現在のリリース：**0.11.0**（2026-12-23）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
 バンドル。
-0.10 の新機能：`npx chandelier-mcp try` が数秒でインストールを確認（テストカード、プレビュー、プリフライト）。`chandelier-mcp run job.json` は保存したジョブをエージェントなしで実行し、スクリプトや CI 向けの終了コードを返します。`batch {dry_run}` は何も変えずにジョブを検査。2 つのサーバーが同じ文書に同時に書き込むことはなくなりました。レシピごとの MCP プロンプト、`status {capabilities}`、`fonts {install}`、MCP App としてのプレビュー。#5 から：別の開いている文書へのコピー（`duplicate_items {to_document}`）と大きすぎる写真の縮小（`place {max_ppi}`）。サポート方針と 1.0 の契約：[docs/contract.md](docs/contract.md)。
+0.11 の新機能：`documents {action: "package"}` が印刷所向けのフォルダー（.ai のコピー、リンクファイル、レポート）を作成。`modify_items {link}` で画像を再リンク。リーダー付きタブと、複数のフレームに続くテキスト。`path_ops` の `simplify`、`blend`、`flatten`。複数行のテキストは 1 つのオブジェクトに（`edit_text {join}` が分かれた行を結合）。
 
 全リリース：[CHANGELOG](CHANGELOG.md)、今後の予定：[roadmap](docs/roadmap.md)、全ドキュメント（英語）：[docs](docs/README.md)。
 
