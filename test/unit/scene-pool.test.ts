@@ -37,5 +37,5 @@ describe('scene worker pool', () => {
     } finally {
       pool.stopPool();
     }
-  }, 60_000);
+  });
 });

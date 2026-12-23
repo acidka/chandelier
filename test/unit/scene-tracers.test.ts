@@ -293,5 +293,5 @@ describe('small dots inside a shape (0.8 step 14, the still life\'s watering-can
       const truth = Math.PI * r * r * 1.3;
       expect(Math.abs(Math.abs(A) / 2 - truth) / truth).toBeLessThan(0.2);
     }
-  }, 60_000); // two analyses at 1 000 px
+  });
 });

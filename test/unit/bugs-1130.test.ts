@@ -113,5 +113,5 @@ describe('#31 scene analyze overlay: false', () => {
     expect(off.content.map((c) => c.type)).toEqual(['text']);
     const on = await sc.run!({ action: 'analyze', image: file, dir }, ctx);
     expect(on.content.map((c) => c.type)).toEqual(['image', 'text']);
-  }, 20_000);
+  });
 });

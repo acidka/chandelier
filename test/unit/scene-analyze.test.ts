@@ -15,7 +15,7 @@ const poster = (w = 400, h = 300, noise = 2) => paint(w, h, [
 ], { bg: BG, noise });
 
 describe('analyze', () => {
-  it('poster: exact region count, low error, summary and overlay in budget', { timeout: 20_000 }, () => { // ~1.5 s alone; the full suite runs files in parallel
+  it('poster: exact region count, low error, summary and overlay in budget', () => { // ~1.5 s alone; the full suite runs files in parallel
     const s = analyze(poster(), P(), { dir: '/tmp/x', path: 'x.png' });
     expect(s.seg.regions.filter((r) => r.area > 0)).toHaveLength(7); // bg, 3 bands, rect, disc, dot
     expect(s.estRmse).toBeLessThan(0.02);
@@ -43,13 +43,14 @@ describe('analyze', () => {
   });
   it('speed: 1000 × 750 with 50 shapes in bounded time (real numbers: bench/scene-bench.mjs)', () => {
     const shapes = Array.from({ length: 50 }, (_, i) => ellipse(60 + (i % 10) * 90, 80 + Math.floor(i / 10) * 140, 30 + (i % 3) * 8, 25, ([ORANGE, BLUE, DARK, RED] as RGB[])[i % 4]));
-    const t = performance.now();
+    const t = process.cpuUsage();
     const s = analyze(paint(1000, 750, shapes, { bg: BG, ss: 2, noise: 2 }), P(), { dir: '/tmp/x', path: 'x.png' });
-    expect(performance.now() - t).toBeLessThan(20000); // CI runners and a parallel suite are slow
+    const cpu = process.cpuUsage(t);
+    expect((cpu.user + cpu.system) / 1000).toBeLessThan(20000); // CPU ms: a busy machine doesn't count
     expect(s.seg.regions.filter((r) => r.area > 0).length).toBe(51);
-  }, 60000);
+  });
 
-  it('a small region of its own colour gets its own ink, within the colors cap; the others keep theirs (ownInks, #29)', { timeout: 20_000 }, () => {
+  it('a small region of its own colour gets its own ink, within the colors cap; the others keep theirs (ownInks, #29)', () => {
     // the quantizer gets 4 inks: background, skin, dark and brown win; the small red patch (lips) gets brown, the nearest
     const img = paint(400, 300, [rect(40, 40, 200, 200, [233, 190, 160]), rect(260, 40, 120, 100, DARK), rect(260, 150, 120, 90, [130, 75, 50]), rect(110, 150, 40, 18, [190, 30, 40])], { bg: BG, noise: 2 });
     const fresh = () => analyze(img, P({ colors: 4, ownInks: false }), { dir: '/tmp/x', path: 'x.png' });

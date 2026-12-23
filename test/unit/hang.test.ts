@@ -44,7 +44,7 @@ describe('hangs and the last call', () => {
     expect(r.text).toMatch(/call #[0-9a-f]{6}-\d+ \(script\)/);
     expect(r.text).toMatch(/answers again|not answering/);
     expect(JSON.parse(r.text).error).toMatch(/status \{call: "[0-9a-f]{6}-\d+"\}/);
-  }, 20_000);
+  });
 });
 
 // issue #5: command receipts
@@ -88,5 +88,5 @@ describe('command receipts', () => {
     const again = await call('run_script', { code, key: 'slow-1' });
     expect(again.isError).toBe(true);
     expect(again.text).toMatch(/may or may not have run[\s\S]*new key/);
-  }, 20_000);
+  });
 });
