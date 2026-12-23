@@ -90,7 +90,7 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
 ## Effects and prepress
 
 - `effects {refs, add: [{type: "drop_shadow", x: 2, y: 2, blur: 3, color: "gray(60)", opacity: 60}, {type: "round_corners", radius: 4}]}`
-  — live and editable in Illustrator; `clear: true` removes them; `path_ops {op: "expand"}` bakes them. Effects
+  — live and editable in Illustrator; `clear: true` removes them; `path_ops {op: "expand"}` bakes them; when a printer refuses transparency, `path_ops {op: "flatten", refs}` on a copy, with all the art below in refs. Effects
   can't be read back, so keep track of what you applied. Raster effects (shadows, glows, blur, feather) print at the
   document's raster resolution.
 - Traps (only when the printer asks for them: many trap in their RIP): `preflight {trap: true}` lists the edges that

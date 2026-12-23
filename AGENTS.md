@@ -33,6 +33,7 @@ node test/live-menu-command.mjs   # menu_command: a wrong name's error with the 
 node test/live-relink.mjs         # modify_items {link}: file or folder, "file:" refs, broken links by their old name (quirk C46)
 node test/live-package.mjs        # documents {action: "package"}: copy + Links/ + Report.txt, locks kept, original untouched
 node test/live-tabs-threads.mjs   # tabs (tab stops, leaders) and flow (threaded frames), reads of threaded text (quirk C47)
+node test/live-actions.mjs        # path_ops simplify, blend, flatten (one-step actions, quirk C48): spots, overprint and plates kept (SHOW=1)
 node test/live-010.mjs            # 0.10, #5 leftovers: duplicate_items {to_document} (B11), place {max_ppi} resampling (B10)
 node test/live-production.mjs     # 0.3: data_merge, batch {files}, swatches recolor/import (temp files only)
 node test/live-print-products.mjs # print-product recipe: cards, booklet ×4, tri-fold, calendar, banner 1:10, contour sticker, sheet

@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Path operations (results replace the inputs and become the selection). op:
 Pathfinder on 2+ items: unite | minus_front | minus_back | intersect | exclude | divide | trim | merge | crop.
-contour (unite, offset by distance, no fill; stroke, stroke_width, default 1 pt black) · outline_stroke · offset (distance, joins) · expand · outline_text · trace (images, preset) · trap (Illustrator Trap → "Traps" layer; distance, tint) · trap_stroke · black (100 K overprint, keep-away in rich black).
+contour (unite, offset by distance, no fill; stroke, stroke_width, default 1 pt black) · outline_stroke · offset (distance, joins) · expand · outline_text · simplify (fewer points; precision %) · blend (2+ items, steps) · flatten (transparency → opaque art; include what lies below) · trace (images, preset) · trap (Illustrator Trap → "Traps" layer; distance, tint) · trap_stroke · black (100 K overprint, keep-away in rich black).
 name: names the result. Returns {count, items}.
 ```
 
@@ -19,7 +19,7 @@ Its full description, sent by `status {guide: "path_ops"}` (and `tools {name}` i
 Path operations (results replace the inputs and become the selection). op:
 Pathfinder on 2+ items (or one group): "unite" | "minus_front" | "minus_back" | "intersect" | "exclude" | "divide" | "trim" | "merge" | "crop" (a result with several pieces comes back as a group).
 "contour" (one outline around the inputs: unite 2+ items or a group, offset by distance if given (joins, default round), fill none, stroke (default black) of stroke_width pt (default 1)) · "outline_stroke" (strokes → filled paths) · "offset" (distance in session units, negative = inwards; joins miter|round|bevel; miter_limit; keep_original) ·
-"expand" (bake appearance/effects) · "outline_text" (text → paths; the name is kept, the uuid changes) · "trace" (images → vector paths; preset e.g. "[Black and White Logo]") · "trap" (Illustrator Trap over refs' art: overprinting bands where inks meet, spread/choke chosen for you, on layer "Traps"; distance = width, default 0.25 pt; tint 0–1, default 0.4) · "trap_stroke" (overprinting stroke of each item's fill) · "black" (100 K text ≤ 24 pt, strokes → overprint; items inside rich black get a 100 K keep-away ring, distance wide).
+"expand" (bake appearance/effects, blends) · "simplify" (fewer anchor points on paths, same uuid; precision 0–100 %, default 50: higher keeps closer and is slower; the reply's points = [before, after]) · "blend" (a live blend of 2+ items with steps shapes between each pair, default 5; one blend: new steps; op expand turns it into shapes) · "flatten" (Flatten Transparency: opaque art that looks the same, spots and overprint kept; ppi for what must become an image, default 300; put the transparent items and all art below them in refs; result: an unnamed group) · "outline_text" (text → paths; the name is kept, the uuid changes) · "trace" (images → vector paths; preset e.g. "[Black and White Logo]") · "trap" (Illustrator Trap over refs' art: overprinting bands where inks meet, spread/choke chosen for you, on layer "Traps"; distance = width, default 0.25 pt; tint 0–1, default 0.4) · "trap_stroke" (overprinting stroke of each item's fill) · "black" (100 K text ≤ 24 pt, strokes → overprint; items inside rich black get a 100 K keep-away ring, distance wide).
 name: names the result when there is one. Returns {count, items}.
 ```
 
@@ -29,7 +29,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `op` | `"unite"` \| `"minus_front"` \| `"minus_back"` \| `"intersect"` \| `"exclude"` \| `"divide"` \| `"trim"` \| `"merge"` \| `"crop"` \| `"contour"` \| `"outline_stroke"` \| `"offset"` \| `"expand"` \| `"outline_text"` \| `"trace"` \| `"trap"` \| `"trap_stroke"` \| `"black"` | yes | The operation: a Pathfinder op, contour, outline_stroke, offset, expand, outline_text, trace, trap, trap_stroke or black. |
+| `op` | `"unite"` \| `"minus_front"` \| `"minus_back"` \| `"intersect"` \| `"exclude"` \| `"divide"` \| `"trim"` \| `"merge"` \| `"crop"` \| `"contour"` \| `"outline_stroke"` \| `"offset"` \| `"expand"` \| `"outline_text"` \| `"simplify"` \| `"blend"` \| `"flatten"` \| `"trace"` \| `"trap"` \| `"trap_stroke"` \| `"black"` | yes | The operation: a Pathfinder op, contour, outline_stroke, offset, expand, outline_text, simplify, blend, flatten, trace, trap, trap_stroke or black. |
 | `preset` | string |  | trace: Image Trace preset, e.g. "[Black and White Logo]". |
 | `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `distance` | number |  | offset and contour: distance (negative = inwards). trap / black: trap or keep-away width. |
@@ -37,6 +37,9 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `joins` | `"miter"` \| `"round"` \| `"bevel"` |  | offset: corner joins. |
 | `miter_limit` | number ≥ 1 |  | offset: miter limit. |
 | `keep_original` | boolean |  | offset: keep the original path. |
+| `precision` | number 0–100 |  | simplify: how closely the path is kept, 0–100 % (default 50); higher keeps more points and is slower. |
+| `steps` | integer 1–1000 |  | blend: shapes between each pair of items (default 5). |
+| `ppi` | number 72–2400 |  | flatten: resolution for what has to become an image (default 300). |
 | `stroke` | string |  | contour: the outline's stroke colour (default black). |
 | `stroke_width` | number ≥ 0 |  | contour: the outline's stroke width in pt (default 1). |
 | `name` | string |  | Name the result (when there is one). |
@@ -139,6 +142,66 @@ Response:
 }
 ```
 
+### Flatten transparency (the transparent item and what lies below it)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "path_ops",
+  "arguments": {
+    "op": "flatten",
+    "refs": ["name:Blend A", "name:Blend B"],
+    "name": "Flat"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "813",
+      "box": [500, 300, 120, 20]
+    }
+  ],
+  "replaced": ["811", "812"]
+}
+```
+
+### Fewer anchor points on a path
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "path_ops",
+  "arguments": {
+    "op": "simplify",
+    "refs": "name:Blob",
+    "precision": 60
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "810",
+      "box": [199.99, 20, 89.43, 73.51]
+    }
+  ],
+  "points": [14, 7]
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -163,6 +226,9 @@ Response:
         "offset",
         "expand",
         "outline_text",
+        "simplify",
+        "blend",
+        "flatten",
         "trace",
         "trap",
         "trap_stroke",
@@ -203,6 +269,21 @@ Response:
     },
     "keep_original": {
       "type": "boolean"
+    },
+    "precision": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "ppi": {
+      "type": "number",
+      "minimum": 72,
+      "maximum": 2400
     },
     "stroke": {
       "type": "string"

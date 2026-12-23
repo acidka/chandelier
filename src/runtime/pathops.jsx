@@ -137,8 +137,65 @@
   };
   A.TRAPS = TRAPS;
 
+  // Commands that only the Actions panel reaches (Simplify, Blend Options, Flatten Transparency): a one-step action is
+  // written to a temporary .aia, loaded, played on the selection without its dialog and unloaded (quirk C48).
+  // params: [key, type, value, unit or enum name]
+  var ACTION_SET = 'chandelier-step';
+  function hexName(t) {
+    var h = '', i, c;
+    for (i = 0; i < t.length; i++) { c = t.charCodeAt(i).toString(16); h += c.length < 2 ? '0' + c : c; }
+    return '[ ' + t.length + ' ' + h + ' ]'; // ASCII names only
+  }
+  A.playAction = function (event, label, params) {
+    var t = ['/version 3', '/name ' + hexName(ACTION_SET), '/isOpen 1', '/actionCount 1', '/action-1 {', '/name ' + hexName('step'),
+      '/keyIndex 0', '/colorIndex 0', '/isOpen 1', '/eventCount 1', '/event-1 {', '/useRulersIn1stQuadrant 0',
+      '/internalName (' + event + ')', '/localizedName ' + hexName(label), '/isOpen 0', '/isOn 1', '/hasDialog 1', '/showDialog 0',
+      '/parameterCount ' + params.length], i;
+    for (i = 0; i < params.length; i++) {
+      var p = params[i], real = p[1] === 'unit real';
+      t.push('/parameter-' + (i + 1) + ' {', '/key ' + p[0], '/showInPalette 4294967295', '/type (' + p[1] + ')');
+      if (p[1] === 'enumerated') t.push('/name ' + hexName(p[3]));
+      t.push('/value ' + (real ? p[2].toFixed(4) : p[2]));
+      if (real) t.push('/unit ' + p[3]);
+      t.push('}');
+    }
+    t.push('}', '}');
+    var f = new File(Folder.temp + '/' + ACTION_SET + '-' + new Date().getTime() + '.aia');
+    f.encoding = 'UTF-8';
+    if (!f.open('w')) throw new Error('Cannot write a temporary action file in ' + Folder.temp.fsName + '.');
+    f.write(t.join('\n'));
+    f.close();
+    try { app.unloadAction(ACTION_SET, ''); } catch (e) {} // left over from a call that was cut off
+    try {
+      app.loadAction(f);
+      app.doScript('step', ACTION_SET);
+    } finally {
+      try { app.unloadAction(ACTION_SET, ''); } catch (e2) {}
+      try { f.remove(); } catch (e3) {}
+    }
+  };
+
+  function points(items) {
+    var n = 0, i, k, p;
+    for (i = 0; i < items.length; i++) { p = A.paintables(items[i]); for (k = 0; k < p.length; k++) if (p[k].typename === 'PathItem') n += p[k].pathPoints.length; }
+    return n;
+  }
+  // Flattening looks only at the selection: a see-through item over art that is not in it would knock that art out.
+  function overOther(items) {
+    var mine = {}, clear = [], i, j, all = A.doc().pageItems;
+    function own(it) { mine[it.uuid] = true; if (it.opacity < 100 || it.blendingMode !== BlendModes.NORMAL) clear.push(it.visibleBounds); }
+    for (i = 0; i < items.length; i++) { own(items[i]); if (items[i].typename === 'GroupItem') A.walk(own, items[i]); }
+    if (!clear.length) for (i = 0; i < items.length; i++) clear.push(items[i].visibleBounds); // an effect, e.g. a shadow
+    for (i = 0; i < all.length; i++) {
+      var it = all[i];
+      if (it.typename === 'GroupItem' || mine[it.uuid] || it.hidden || !A.layerOf(it).visible) continue;
+      for (j = 0; j < clear.length; j++) if (A.intersects(it.visibleBounds, clear[j])) return it;
+    }
+    return null;
+  }
+
   A.cmd.path_ops = function (a) {
-    var op = a.op, items = A.refs(a.refs), out = [], i, res;
+    var op = a.op, items = A.refs(a.refs), out = [], extra = null, i, res;
     if (!items.length) throw new Error('No items for ' + A.json(a.refs) + '.');
     editable(items);
     var inUuids = [];
@@ -194,9 +251,39 @@
       res = selected();
       for (i = 0; i < res.length; i++) out.push(unwrap(res[i]));
     } else if (op === 'expand') {
+      var blends = false;
+      for (i = 0; i < items.length; i++) if (items[i].typename === 'PluginItem') blends = true;
       select(items);
       app.executeMenuCommand('expandStyle');
+      if (blends) app.executeMenuCommand('Path Blend Expand'); // expandStyle leaves a blend live
       out = selected();
+    } else if (op === 'simplify') {
+      var before = points(items);
+      if (!before) throw new Error('simplify needs paths: none in ' + A.json(a.refs) + '.');
+      select(items);
+      A.playAction('ai_plugin_simplify', 'Simplify', [[1919182693, 'unit real', a.precision === undefined ? 50 : a.precision, 592474723],
+        [1634561652, 'unit real', 0, 591490663], [1936553064, 'boolean', 0], [1936552044, 'boolean', 0]]);
+      extra = { points: [before, points(items)] };
+      out = items;
+    } else if (op === 'blend') {
+      var again = items.length === 1 && items[0].typename === 'PluginItem'; // new steps for a blend
+      if (items.length < 2 && !again) throw new Error('blend needs at least 2 items (or one blend, to change its steps).');
+      select(items);
+      if (!again) {
+        app.executeMenuCommand('Path Blend Make');
+        res = selected();
+        if (res.length !== 1 || res[0].typename !== 'PluginItem') throw new Error('Illustrator made no blend of these items (images cannot be blended).');
+      }
+      A.playAction('ai_plugin_liveblend', 'Blend Options', [[1835363957, 'enumerated', 5, 'Specified Steps'],
+        [1937007984, 'integer', a.steps === undefined ? 5 : a.steps], [1919906913, 'enumerated', 0, 'Align to Page']]);
+      out = again ? items : selected(); // changing a blend selects its parts too
+    } else if (op === 'flatten') {
+      var under = overOther(items);
+      select(items);
+      A.playAction('ai_plugin_flatten_transparency', 'Flatten Transparency', [[1920169082, 'integer', 100],
+        [1919253100, 'unit real', a.ppi || 300, 592342629], [1869902968, 'boolean', 1], [1869902699, 'boolean', 1], [1667463282, 'boolean', 1]]);
+      out = selected();
+      if (under) A.warn('Transparent items overlap art outside refs (' + (under.name || under.uuid) + '): if it lies under them they now knock it out. history {undo}, then flatten with the art below included.');
     } else if (op === 'trace') {
       // Image Trace (0.2.1): placed or embedded images -> expanded vector art (a group per image), the image removed
       for (i = 0; i < items.length; i++) {
@@ -337,6 +424,7 @@
       if (!alive) gone.push(inUuids[i]);
     }
     if (gone.length) r.replaced = gone;
+    if (extra) r.points = extra.points;
     return r;
   };
 })($.global.AIA);

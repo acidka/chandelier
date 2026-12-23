@@ -117,6 +117,10 @@ try {
   await ex('arrange_items', 'Send to back', { action: 'back', refs: uuid(card) });
   await ex('arrange_items', 'Ungroup', { action: 'ungroup', refs: 'name:Dots' });
   await ex('path_ops', 'Unite two shapes', { op: 'unite', refs: ['name:Dot A', 'name:Dot B'], name: 'Blob' });
+  await ex('create_shape', 'Two shapes to blend', { stroke: 'none', items: [{ x: 500, y: 300, w: 20, h: 20, fill: '#d9822b', name: 'Blend A' }, { x: 600, y: 300, w: 20, h: 20, fill: '#1e2a44', opacity: 50, name: 'Blend B' }] }, { keep: false });
+  await ex('path_ops', 'Flatten transparency (the transparent item and what lies below it)', { op: 'flatten', refs: ['name:Blend A', 'name:Blend B'], name: 'Flat' });
+  await ex('path_ops', 'Fewer anchor points on a path', { op: 'simplify', refs: 'name:Blob', precision: 60 });
+  await ex('delete_items', 'Clean up', { refs: 'name:Flat' }, { keep: false });
   await ex('path_ops', 'Offset a path outwards', { op: 'offset', refs: 'name:Frame', distance: 4, joins: 'round', keep_original: true });
   await ex('path_ops', 'A cut contour: unite, offset, a stroke without fill', { op: 'contour', refs: 'name:Blob', distance: 3, stroke_width: 0.5, keep_original: true, name: 'Cut line' });
   await ex('effects', 'A drop shadow', { refs: 'name:Card', add: [{ type: 'drop_shadow', x: 3, y: 3, blur: 4, color: '#000000', opacity: 40 }] });
