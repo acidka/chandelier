@@ -60,7 +60,9 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   ([result](research/adobe-mcp-servers.md#spike-result-2026-12-23-not-yet)). Repeat the spike when a release adds
   `PageItem.uuid`; then a `vectorcraft` transport the user picks explicitly (never an automatic fallback), its gaps in
   `status {capabilities}`, a live suite
-- [ ] ⏳ Spike: one-step Actions for what scripts can't reach (Simplify, blend steps, flatten transparency)
+- [ ] ⏳ `path_ops` ops through one-step Actions: `simplify` (precision), `blend` (steps), `flatten` (ppi). The spike
+  worked for all three ([codes and numbers](research/adobe-mcp-servers.md#one-step-actions-spike-result-2026-12-23-works));
+  before the build: Windows, and spots and overprint through the flattener
 - [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
 
