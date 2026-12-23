@@ -22,7 +22,9 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 
 ### Platforms and panel
 
-- [ ] ⏳ Windows W1: what a modal dialog (e.g. from `menu_command`) does to the bridge — needs the owner at the VM
+- [ ] 🧊 (Windows tests on hold, owner 2026-12-23) Live run on the Windows VM of what was merged on 2026-12-23: relink, package,
+  `tabs` / `flow`, `menu_command` errors. The unit tests pass on Windows in CI; Illustrator in the VM must be usable first
+- [ ] 🧊 (on hold, same decision) Windows W1: what a modal dialog (e.g. from `menu_command`) does to the bridge — needs the owner at the VM
   ([windows-plan § 12](windows-plan.md), bug list V2)
 - [ ] 🧊 (skipped for 0.9.0, owner 2026-12-16) Run the tests on Windows (owner, 2026-12-11): on Windows 11 x64 + Illustrator 29.5 (the machine of the
   2026-12-10 resize check), the current release from a clean checkout — `npm test`, `npm run test:codex-bridge`,
@@ -62,7 +64,7 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   `status {capabilities}`, a live suite
 - [ ] ⏳ `path_ops` ops through one-step Actions: `simplify` (precision), `blend` (steps), `flatten` (ppi). The spike
   worked for all three ([codes and numbers](research/adobe-mcp-servers.md#one-step-actions-spike-result-2026-12-23-works));
-  before the build: Windows, and spots and overprint through the flattener
+  before the build: spots and overprint through the flattener. Windows stays unchecked while its tests are on hold
 - [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
 
