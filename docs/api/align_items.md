@@ -19,7 +19,7 @@ MCP annotations: may change or remove content, idempotent, local only (closed wo
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `horizontal` | `"left"` \| `"center"` \| `"right"` |  | Align left, center or right. |
 | `vertical` | `"top"` \| `"middle"` \| `"bottom"` |  | Align top, middle or bottom. |
 | `to` | `"selection"` \| `"artboard"` \| `"key"` |  | Align to the items' common bounds (selection, default), the artboard, or a key item. |

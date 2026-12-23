@@ -22,7 +22,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
 | `action` | `"group"` \| `"ungroup"` \| `"clip"` \| `"compound"` \| `"release_compound"` \| `"front"` \| `"forward"` \| `"backward"` \| `"back"` \| `"move_into"` \| `"move_above"` \| `"move_below"` | yes | group, ungroup, clip, compound, release_compound, front, forward, backward, back, move_into, move_above or move_below. |
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `name` | string |  | group: name of the new group. |
 | `mask` | string or number |  | clip: the mask path ref (default the frontmost item). |
 | `release_clip` | boolean |  | ungroup of a clipped group: true removes the mask and ungroups, false keeps the group whole (listed in kept_clipped). Required when a group is clipped (since 0.8.12: refused without it). |

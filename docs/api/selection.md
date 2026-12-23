@@ -17,7 +17,7 @@ MCP annotations: additive (not destructive), idempotent, local only (closed worl
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
 | `action` | `"get"` \| `"set"` \| `"add"` \| `"remove"` \| `"clear"` \| `"all"` |  | get (default), set, add, remove, clear, or all (top-level items). |
-| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `layer` | string |  | all: only items on this layer. |
 | `artboard` | number ≥ 0 |  | all: only items on this artboard. |
 | `fields` | list of (`"uuid"` \| `"type"` \| `"name"` \| `"box"` \| `"layer"` \| `"parent"` \| `"text"` \| `"font"` \| `"size"` \| `"fill"` \| `"stroke"` \| `"sw"` \| `"opacity"` \| `"hidden"` \| `"locked"` \| `"selected"` \| `"artboard"`) |  | Keys per item (default uuid, type, name, box). |

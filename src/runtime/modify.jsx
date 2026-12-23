@@ -29,10 +29,11 @@
     }
   };
 
-  function modifyOne(it, s) {
+  function modifyOne(it, s, st) {
     var wasLocked = it.locked;
     if (wasLocked && s.locked !== false) throw new Error('Item ' + (it.name || it.uuid) + ' is locked: pass locked:false to unlock and change it.');
     if (wasLocked) it.locked = false;
+    if (s.link !== undefined) A.setLink(it, s.link, s.link_dir, st);
     A.setGeometry(it, s);
     A.applyStyle(it, s);
   }
@@ -46,15 +47,17 @@
       for (j = 0; j < its.length; j++) jobs.push([its[j], spec]);
     }
     if (!jobs.length) throw new Error('Nothing to modify: give refs (with props) or items:[{ref, ...props}].');
-    var done = [], seen = {};
+    var done = [], seen = {}, st = { lost: [] };
     for (i = 0; i < jobs.length; i++) {
-      try { modifyOne(jobs[i][0], jobs[i][1]); } catch (e) {
+      try { modifyOne(jobs[i][0], jobs[i][1], st); } catch (e) {
         var err = new Error('item ' + (jobs[i][0].name || jobs[i][0].uuid) + ': ' + e.message + (done.length ? ' (' + done.length + ' item(s) before it were already changed)' : ''));
         err.number = e.number; throw err;
       }
       if (!seen[jobs[i][0].uuid]) { seen[jobs[i][0].uuid] = true; done.push(jobs[i][0]); }
     }
-    return A.outList(done);
+    var res = A.outList(done);
+    if (st.lost.length) { res.not_linked = st.lost; A.warn(st.lost.length + ' image(s) not relinked (not_linked says why).'); }
+    return res;
   };
 
   // Refs that name nothing (a missing layer or name, a uuid already gone) delete nothing instead of failing, so a
@@ -62,7 +65,7 @@
   function softRefs(ref, missing) {
     if (ref instanceof Array) { var all = []; for (var k = 0; k < ref.length; k++) all = all.concat(softRefs(ref[k], missing)); return all; }
     try { return A.refs(ref); } catch (e) {
-      if (typeof ref === 'string' && /^(layer:|name:|\d+$)/.test(ref)) { missing.push(ref); return []; }
+      if (typeof ref === 'string' && /^(layer:|name:|file:|\d+$)/.test(ref)) { missing.push(ref); return []; }
       throw e;
     }
   }

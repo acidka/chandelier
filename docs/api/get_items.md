@@ -16,7 +16,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `points` | boolean |  | Add path anchor points with their in/out handles ("path"). |
 | `runs` | boolean |  | Text style runs: on by default in the full reply; false skips them; brief replies include them only with runs:true. |
 | `limit` | number 1–1000 |  | Most items to return (default 100). |

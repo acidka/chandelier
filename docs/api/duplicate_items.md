@@ -21,7 +21,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `to_artboards` | number ≥ 0[] or `"all"` |  | Copy to these artboard indices (or "all") at the same position relative to each artboard. |
 | `from_artboard` | number ≥ 0 |  | Source artboard for to_artboards (default: where the item is). |
 | `name_suffix` | string |  | Suffix for the copies' names, e.g. "-{artboard}". |

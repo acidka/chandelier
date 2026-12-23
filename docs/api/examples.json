@@ -1454,6 +1454,37 @@
       ]
     },
     {
+      "tool": "modify_items",
+      "title": "Relink: find the images again in another folder",
+      "arguments": {
+        "refs": "file:front*",
+        "link": "/tmp/chandelier-api"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "1062",
+                "box": [
+                  20,
+                  20,
+                  60,
+                  45.65
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
       "tool": "transform_items",
       "title": "Rotate an item",
       "arguments": {

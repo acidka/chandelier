@@ -20,7 +20,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `dx` | number |  | Move right by this (session units). |
 | `dy` | number |  | Move down by this. |
 | `scale` | number |  | Uniform scale, %. |

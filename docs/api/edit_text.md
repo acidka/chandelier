@@ -19,7 +19,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
+| `refs` | string or number or list of (string or number) |  | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `contents` | string |  | Replace the whole text. |
 | `replace` | {find, with, all, ignore_case} |  | Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document. |
 | `ranges` | object[] |  | Style parts: [{start, end \| match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based). |
