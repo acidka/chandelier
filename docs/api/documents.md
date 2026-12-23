@@ -15,6 +15,7 @@ action:
   "activate" (name)
   "save"|"save_as" (name? default active; path → save as, format from .ai|.pdf|.eps|.svg or "format"; pdf_preset?; export: [{format, path, artboards: [i]|"all", …export args}] and close:true → save, export, close in one call (not in batch))
   "close" (name? default active; unsaved changes need save:true or discard:true) → also lists the documents still open
+  "package" (path: a new folder) → for the printer: a copy of the saved .ai, its linked files (relinked), Report.txt (fonts, inks, preflight)
 ```
 
 MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
@@ -23,7 +24,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
-| `action` | `"list"` \| `"new"` \| `"open"` \| `"activate"` \| `"save"` \| `"save_as"` \| `"close"` | yes | list, new, open, activate, save, save_as or close. |
+| `action` | `"list"` \| `"new"` \| `"open"` \| `"activate"` \| `"save"` \| `"save_as"` \| `"close"` \| `"package"` | yes | list, new, open, activate, save, save_as, close or package. package makes a folder for the printer from the saved .ai (unsaved changes: refused): a copy of the file, its linked files in `Links/` with the copy relinked to them, and `Report.txt` (fonts, links, inks, preflight). The open document and its file stay as they are. Missing links are listed in `missing` and left out; font files can't be collected. Not in batch. |
 | `name` | string |  | Document name (activate, save, close); default the active document. |
 | `width` | number |  | new: page width (session units, or units). |
 | `height` | number |  | new: page height. |
@@ -36,7 +37,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `artboard_names` | string[] |  | new: artboard names, in order. |
 | `artboard_name` | string |  | name of the first artboard (same as artboard_names:[name]) |
 | `title` | string |  | new: document name. |
-| `path` | string |  | open: the file. save / save_as: where to save (the format follows the extension). |
+| `path` | string |  | open: the file. save / save_as: where to save (the format follows the extension). package: the folder to make (new or empty). |
 | `format` | `"ai"` \| `"pdf"` \| `"eps"` \| `"svg"` |  | save / save_as: ai, pdf, eps or svg when the extension doesn't say. |
 | `pdf_preset` | string |  | save_as pdf: an installed PDF preset name. |
 | `save` | boolean |  | close: save unsaved changes first. |
@@ -183,6 +184,41 @@ Response:
 }
 ```
 
+### A package for the printer
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "documents",
+  "arguments": {
+    "action": "package",
+    "path": "/tmp/chandelier-api/For printer"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "folder": "/tmp/chandelier-api/For printer",
+  "file": "/tmp/chandelier-api/For printer/package-me.ai",
+  "links": [],
+  "fonts": [
+    "ArialMT (Version 5.01.2x)",
+    "Arial-BoldMT (Version 5.01.2x)",
+    "MyriadPro-Regular (Version 2.106;PS 2.000;hotconv 1.0.70;makeotf.lib2.5.58329)"
+  ],
+  "preflight": {
+    "errors": 0,
+    "warnings": 27,
+    "info": 13
+  },
+  "report": "/tmp/chandelier-api/For printer/Report.txt"
+}
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -192,7 +228,7 @@ Response:
   "properties": {
     "action": {
       "type": "string",
-      "enum": ["list", "new", "open", "activate", "save", "save_as", "close"]
+      "enum": ["list", "new", "open", "activate", "save", "save_as", "close", "package"]
     },
     "name": {
       "type": "string"

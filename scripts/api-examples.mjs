@@ -170,6 +170,8 @@ try {
   await ex('transform_items', 'Error: an unknown argument', { refs: uuid(card), move: [10, 0] });
   await ex('create_shape', 'Error: an argument the schema refuses', { shape: 'hexagon', x: 0, y: 0, w: 10, h: 10 });
 
+  await ex('documents', 'Save the working file', { action: 'save_as', path: join(TMP, 'package-me.ai') }, { keep: false });
+  await ex('documents', 'A package for the printer', { action: 'package', path: join(TMP, 'For printer') });
   await ex('documents', 'Save as .ai, export a PDF and close, in one call', { action: 'save_as', path: join(TMP, 'api-examples.ai'), export: [{ format: 'pdf', path: join(TMP, 'api-examples.pdf') }], close: true });
 
   if (process.env.PANEL !== '0') {

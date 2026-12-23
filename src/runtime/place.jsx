@@ -196,6 +196,49 @@
     }
   };
 
+  // documents {action: "package"} (src/package.ts): what a document links and uses. It becomes the active one, so the
+  // preflight that follows checks it. Fonts come from the XMP of the saved file: all of them, read in one go.
+  A.cmd.package_info = function (a) {
+    var doc = A.docByName(a.name), L = [], out = [], fonts = [], m, i;
+    if (doc !== app.activeDocument) doc.activate();
+    L = A.links(doc);
+    for (i = 0; i < L.length; i++) out.push({ uuid: L[i].item.uuid, name: L[i].item.name || undefined, path: L[i].path, missing: L[i].missing || undefined });
+    var x = String(doc.XMPString), re = /<rdf:li[^>]*>\s*(<stFnt:fontName>[\s\S]*?)<\/rdf:li>/g;
+    while ((m = re.exec(x))) {
+      var n = m[1].match(/<stFnt:fontName>([^<]*)</), v = m[1].match(/<stFnt:versionString>([^<]*)</);
+      fonts.push(n[1] + (v && v[1] ? ' (' + v[1] + ')' : ''));
+    }
+    return { name: doc.name, path: String(doc.path) !== '' ? doc.fullName.fsName : null, saved: doc.saved, links: out, fonts: fonts, embedded: doc.rasterItems.length };
+  };
+  // Open the copy, point its links at the copied files, save and close it. The copy has the original's name, so it is
+  // only ever touched through the object app.open returned.
+  A.cmd.package_relink = function (a) {
+    var prev = app.activeDocument, d = app.open(new File(a.path)), to = {}, n = 0, i, k, items = [], undo = [];
+    // locked or hidden items, groups and layers refuse changes: open them up, put them back before saving
+    function open(o) {
+      for (; o && o.typename !== 'Document'; o = o.parent) {
+        var L = o.typename === 'Layer';
+        if (o.locked) { o.locked = false; undo.push([o, 'locked', true]); }
+        if (L ? !o.visible : o.hidden) { o[L ? 'visible' : 'hidden'] = L; undo.push([o, L ? 'visible' : 'hidden', !L]); }
+      }
+    }
+    try {
+      if (d.fullName.fsName !== new File(a.path).fsName) throw new Error('Illustrator opened ' + d.fullName.fsName + ' instead of the copy.');
+      for (i = 0; i < a.map.length; i++) { to['$' + a.map[i][0]] = a.map[i][1]; to['$' + new File(a.map[i][1]).fsName] = a.map[i][1]; }
+      for (i = 0; i < d.placedItems.length; i++) items.push(d.placedItems[i]); // relinking can reorder the collection
+      for (i = 0; i < items.length; i++) {
+        k = linkPath(items[i]);
+        if (k && to['$' + k]) { open(items[i]); A.relink(items[i], to['$' + k]); n++; }
+      }
+      for (i = undo.length - 1; i >= 0; i--) undo[i][0][undo[i][1]] = undo[i][2];
+      d.save();
+    } finally {
+      d.close(SaveOptions.DONOTSAVECHANGES);
+      prev.activate();
+    }
+    return { relinked: n };
+  };
+
   A.cmd.place = function (a) {
     var f = new File(a.path);
     if (!f.exists) throw new Error('File not found: ' + a.path);

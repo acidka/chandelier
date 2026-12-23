@@ -5,6 +5,7 @@ import type { ToolDef } from './types.js';
 import { ArgError, text, fail, J } from './types.js';
 import { runStep, errorText, respond } from './respond.js';
 import { export_tool } from './export.js';
+import { packageDocument } from '../package.js';
 import { longPathProblem } from '../platform.js';
 
 const FORMATS = ['ai', 'pdf', 'eps', 'svg'] as const;
@@ -18,9 +19,10 @@ action:
   "open" (path) → opens or activates a file
   "activate" (name)
   "save"|"save_as" (name? default active; path → save as, format from .ai|.pdf|.eps|.svg or "format"; pdf_preset?; export: [{format, path, artboards: [i]|"all", …export args}] and close:true → save, export, close in one call (not in batch))
-  "close" (name? default active; unsaved changes need save:true or discard:true) → also lists the documents still open`,
+  "close" (name? default active; unsaved changes need save:true or discard:true) → also lists the documents still open
+  "package" (path: a new folder) → for the printer: a copy of the saved .ai, its linked files (relinked), Report.txt (fonts, inks, preflight)`,
   shape: {
-    action: z.enum(['list', 'new', 'open', 'activate', 'save', 'save_as', 'close']),
+    action: z.enum(['list', 'new', 'open', 'activate', 'save', 'save_as', 'close', 'package']),
     name: z.string().optional(),
     width: z.number().optional(), height: z.number().optional(),
     units: z.enum(['pt', 'mm', 'in', 'px']).optional(),
@@ -41,6 +43,7 @@ action:
   },
   // save → export → close in one call (the usual end of a build)
   async run(a, ctx) {
+    if (a.action === 'package') return packageDocument(a, ctx);
     const { export: exports, close, ...rest } = a;
     const finish = !!(exports?.length || close);
     if (finish && rest.action !== 'save' && rest.action !== 'save_as') throw new ArgError('export and close go with action "save"');
@@ -71,6 +74,7 @@ action:
     return text(out);
   },
   step(a, { settings }) {
+    if (a.action === 'package') throw new ArgError('package works alone, not as a batch step');
     if (a.export || a.close) throw new ArgError('export/close after save work only as a direct documents call, not as a batch step');
     const args: Record<string, unknown> = { ...a };
     let activate = false;

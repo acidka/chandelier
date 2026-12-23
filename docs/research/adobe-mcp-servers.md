@@ -20,7 +20,7 @@ really written" isn't needed here: `export` writes into an empty temp folder and
 
 | Idea | Theirs | For us |
 |------|--------|--------|
-| Package for the printer | InDesign `package_document` | Illustrator has no script call for it: save a copy, copy the linked files next to it, relink the copy, write a report. Font files can't be collected (C40: no file path), so the report lists them |
+| Package for the printer | InDesign `package_document` | **Done 2026-12-23:** `documents {action: "package"}`. Illustrator has no script call for it: save a copy, copy the linked files next to it, relink the copy, write a report. Font files can't be collected (C40: no file path), so the report lists them |
 | Relink | adobe-mcp `relink_images`: one file, every placement of it, or missing links found by name in a folder | **Done 2026-12-23:** `modify_items {link}` with a file or a folder, and `"file:Logo*"` refs for every placement of one |
 | Tab stops, threaded text | adobe-mcp `set_tab_stops`, `thread_text_frames` | Price lists and menus with leaders and decimal alignment in one text frame; text flowing between columns or pages |
 | Menu command check | adobe-mcp refuses names outside a list of 859 | **Done 2026-12-23**, differently: Illustrator doesn't ignore a wrong name, it fails with the "transient" MRAP error (quirk C45), so `menu_command` runs any name (a plug-in's may be missing from the list) and turns that error into the nearest known names. Data: AiCommandPalette and AiMenuObject (both MIT) |

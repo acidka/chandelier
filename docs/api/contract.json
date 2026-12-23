@@ -199,7 +199,7 @@
       "fields": "array<string>"
     },
     "documents": {
-      "action": "enum(activate|close|list|new|open|save|save_as)",
+      "action": "enum(activate|close|list|new|open|package|save|save_as)",
       "artboard_name": "string",
       "artboard_names": "array<string>",
       "artboards": "number",
