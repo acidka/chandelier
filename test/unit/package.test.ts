@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { linkNames, reportText, packageDocument } from '../../src/package.js';
+import { scriptPath } from '../../src/platform.js';
 import { documents } from '../../src/tools/documents.js';
 
 const setup = (info: object = {}, relinked = 1) => {
@@ -28,7 +29,7 @@ describe('package', () => {
     const r = json(await packageDocument({ path: out }, ctx));
     expect(readdirSync(out).sort()).toEqual(['Links', 'Report.txt', 'job.ai']);
     expect(readFileSync(join(out, 'Links/a.png'), 'utf8')).toBe('PNG');
-    expect(calls[1]).toEqual(['package_relink', { path: join(out, 'job.ai'), map: [[join(dir, 'a.png'), join(out, 'Links/a.png')]] }]);
+    expect(calls[1]).toEqual(['package_relink', { path: join(out, 'job.ai'), map: [[join(dir, 'a.png'), scriptPath(join(out, 'Links/a.png'))]] }]);
     expect(r).toMatchObject({ folder: out, links: [{ file: 'Links/a.png' }], fonts: ['Arial-BoldMT'], preflight: 'not run' });
     expect(r.missing).toBeUndefined();
   });
