@@ -21,7 +21,7 @@
   };
 
   var CHAR = ['font', 'size', 'fill', 'color', 'stroke', 'stroke_width', 'leading', 'tracking', 'baseline_shift', 'underline', 'strikethrough', 'caps', 'horizontal_scale'];
-  var PARA = ['align', 'space_before', 'space_after', 'first_indent', 'left_indent', 'right_indent', 'hyphenation'];
+  var PARA = ['align', 'space_before', 'space_after', 'first_indent', 'left_indent', 'right_indent', 'hyphenation', 'tabs'];
   function pick(s, keys) { var o = {}, n = 0; for (var i = 0; i < keys.length; i++) if (s[keys[i]] !== undefined) { o[keys[i]] = s[keys[i]]; n++; } return n ? o : null; }
   function coll(doc, kind) {
     if (kind === 'paragraph') return doc.paragraphStyles;
@@ -53,7 +53,7 @@
         if (!pst.length) return;
         var nm = pst[0].name;
         if (out[nm] || specs[nm]) return;
-        var ca = tf.textRanges[0].characterAttributes, o = { from: tf.uuid };
+        var ca = A.chars(tf)[0].characterAttributes, o = { from: tf.uuid };
         try { o.font = ca.textFont.name; } catch (e) {}
         try { o.size = ca.size; } catch (e) {}
         try { if (!ca.autoLeading) o.leading = ca.leading; } catch (e) {}

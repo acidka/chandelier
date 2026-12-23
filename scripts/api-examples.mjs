@@ -89,6 +89,9 @@ try {
   const title = await ex('create_text', 'Point text with a paragraph style', { text: 'Hello, Illustrator', x: 20, y: 260, paragraph_style: 'Headline', name: 'Title' });
   await ex('create_text', 'Area text', { kind: 'area', text: 'Area text wraps inside its frame and reports overset text when it does not fit.', x: 240, y: 210, w: 140, h: 60, font: 'Arial', size: 10 });
   await ex('create_text', 'A small table with grid', { font: 'Arial', size: 9, grid: { x: 20, y: 40, cols: 3, dx: 50, dy: 14, cells: ['Mo', 'Tu', 'We', '1', '2', '3'] }, layer: 'Table' }, { note: 'Put on the second artboard with batch, or move it later; here it lands on the reference artboard.' });
+  await ex('create_text', 'A price list: tab stops with a leader', { text: 'Tea\t2.50\nCoffee\t12.00', x: 500, y: 20, w: 150, h: 40, font: 'Arial', size: 10, tabs: [{ at: 120, align: 'decimal', leader: '.' }], name: 'Prices' });
+  await ex('create_text', 'Text that runs on into a second column', { text: 'Area text fills the first frame, then goes on in the next one, in reading order.', x: 500, y: 80, w: 80, h: 30, font: 'Arial', size: 10, flow: [[590, 80, 80, 30]], name: 'Story' });
+  await ex('delete_items', 'Clean up', { refs: ['name:Prices', 'name:Story*'] }, { keep: false });
   await ex('edit_text', 'Colour one word', { refs: uuid(title), ranges: [{ match: 'Illustrator', fill: '#d9822b' }] });
   await ex('edit_text', 'Find and replace in the whole document', { replace: { find: 'Hello', with: 'Hi' } });
   await ex('edit_text', 'Shrink a headline to fit a width (horizontal scale first, then size)', { refs: uuid(title), max_width: 120 });

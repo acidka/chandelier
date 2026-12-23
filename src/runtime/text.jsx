@@ -36,6 +36,25 @@
     if (s.caps) ca.capitalization = FontCapsOption[CAPS[s.caps]];
     if (s.horizontal_scale !== undefined) ca.horizontalScale = s.horizontal_scale;
   };
+  // [{at (pt), align, leader, decimal}] -> TabStopInfo list. It replaces the paragraph's stops; an empty list doesn't
+  // clear them (C47), so it is refused.
+  var TAB = { left: 'Left', center: 'Center', right: 'Right', decimal: 'Decimal' }, TAB_KEYS = { at: 1, align: 1, leader: 1, decimal: 1 };
+  function tabStops(list) {
+    if (!list.length) throw new Error('tabs needs at least one stop; to remove stops apply a paragraph_style without them.');
+    var out = [], last = -1;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i], o = new TabStopInfo(), k;
+      for (k in t) if (t.hasOwnProperty(k) && !TAB_KEYS[k]) throw new Error('tabs: unknown field "' + k + '". Use at, align, leader, decimal.');
+      if (!(t.at > last)) throw new Error('tabs: each stop needs at (pt from the text edge), in rising order.');
+      if (t.align && !TAB[t.align]) throw new Error('tabs: align must be left, center, right or decimal, not "' + t.align + '".');
+      last = o.position = t.at;
+      o.alignment = TabStopAlignment[TAB[t.align || 'left']];
+      if (t.leader) o.leader = String(t.leader);
+      if (t.align === 'decimal') o.decimalCharacter = t.decimal || '.';
+      out.push(o);
+    }
+    return out;
+  }
   // Paragraph attributes on a TextRange.
   A.paraStyle = function (r, s) {
     if (s.paragraph_style) styleByName(A.doc().paragraphStyles, s.paragraph_style, 'paragraph style').applyTo(r, true);
@@ -49,6 +68,7 @@
     if (s.left_indent !== undefined) pa.leftIndent = s.left_indent;
     if (s.right_indent !== undefined) pa.rightIndent = s.right_indent;
     if (s.hyphenation !== undefined) pa.hyphenation = s.hyphenation;
+    if (s.tabs !== undefined) pa.tabStops = tabStops(s.tabs);
   };
   function textOf(s) {
     var t = s.text !== undefined ? s.text : s.contents;
@@ -71,6 +91,37 @@
     } catch (e) { return false; }
   };
 
+  function threaded(tf) { try { return tf.kind !== TextType.POINTTEXT && tf.story.textFrames.length > 1; } catch (e) { return false; } }
+  // flow: [[x, y, w, h] | {artboard, x, y, w, h}, ...]: the text of area frame tf runs on into new frames there.
+  // Only new, empty frames are linked: text already in a target frame ends up scrambled into the story (C47).
+  function flow(tf, boxes) {
+    if (tf.kind !== TextType.AREATEXT) throw new Error('flow needs area text (w, h).');
+    var fr = threaded(tf) ? tf.story.textFrames : null, out = [], prev = tf, c = tf.parent, had = fr ? fr.length : 1, nm = fr ? fr[0].name : tf.name;
+    if (fr && fr[fr.length - 1].uuid !== tf.uuid) throw new Error('flow: ' + tf.uuid + ' already runs on into another frame; use the last one, ' + fr[fr.length - 1].uuid + '.');
+    function add(x, y, w, h) {
+      if (!(w > 0) || !(h > 0) || typeof x !== 'number' || typeof y !== 'number') throw new Error('flow: each frame is [x, y, w, h] or {artboard, x, y, w, h} with w and h > 0.');
+      var p = A.P(x, y);
+      return c.textFrames.areaText(c.pathItems.rectangle(p[1], p[0], A.u(w), A.u(h)));
+    }
+    try {
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i], n;
+        if (b instanceof Array) n = add(b[0], b[1], b[2], b[3]);
+        else if (b.artboard === undefined) n = add(b.x, b.y, b.w, b.h);
+        else n = A.at(b.artboard, function () { return add(b.x, b.y, b.w, b.h); });
+        out.push(A.track(n));
+        if (nm) n.name = nm + '-' + (had + i + 1);
+        prev.nextFrame = n;
+        prev = n;
+      }
+    } catch (e) {
+      for (var j = out.length - 1; j >= 0; j--) { try { out[j].remove(); } catch (e2) {} }
+      throw e;
+    }
+    return out;
+  }
+
+  var flowed = {}; // create_text: frames flow added, by the uuid of the frame they continue
   function makeText(s) {
     var c = A.container(s), kind = s.kind || (s.on_path !== undefined ? 'path' : (s.w !== undefined ? 'area' : 'point')), tf, host = null;
     var text = textOf(s);
@@ -95,6 +146,10 @@
         A.paraStyle(tf.textRange, s);
         A.charStyle(tf.textRange, s);
       });
+      if (s.name) tf.name = s.name;
+      var more = s.flow ? flow(tf, s.flow) : [];
+      if (more.length) flowed[tf.uuid] = more;
+      for (var i = 0; i < more.length; i++) A.applyStyle(more[i], { opacity: s.opacity, blend: s.blend, hidden: s.hidden, locked: s.locked });
       A.applyStyle(tf, { opacity: s.opacity, blend: s.blend, name: s.name, note: s.note, hidden: s.hidden, locked: s.locked });
       if (kind === 'point' && s.y_ref === 'top') A.moveTo(tf, undefined, s.y || 0);
     } catch (e) {
@@ -138,9 +193,15 @@
     }
   }
   A.cmd.create_text = function (a) {
-    var made = A.createEach(a, makeText), res = A.outList(made);
-    var over = [];
-    for (var i = 0; i < made.length; i++) if (A.overset(made[i])) over.push(made[i].uuid);
+    var firsts, made = [], over = [], i, k;
+    flowed = {};
+    try { firsts = A.createEach(a, makeText); } catch (e) {
+      for (k in flowed) if (flowed.hasOwnProperty(k)) for (i = 0; i < flowed[k].length; i++) { try { flowed[k][i].remove(); } catch (e2) {} }
+      throw e;
+    }
+    for (i = 0; i < firsts.length; i++) made = made.concat([firsts[i]], flowed[firsts[i].uuid] || []);
+    var res = A.outList(made);
+    for (i = 0; i < made.length; i++) if (A.overset(made[i])) over.push(made[i].uuid);
     if (over.length) { res.overset = over; A.warn(over.length + ' area/path text frame(s) are too small for their text (overset): ' + over.join(', ')); }
     reportOffArtboard(made, res, null);
     return res;
@@ -160,12 +221,12 @@
     return r;
   }
   var CHAR_KEYS = ['character_style', 'font', 'size', 'fill', 'color', 'stroke', 'stroke_width', 'leading', 'tracking', 'baseline_shift', 'underline', 'strikethrough', 'caps', 'horizontal_scale'];
-  var PARA_KEYS = ['paragraph_style', 'align', 'space_before', 'space_after', 'first_indent', 'left_indent', 'right_indent', 'hyphenation'];
+  var PARA_KEYS = ['paragraph_style', 'align', 'space_before', 'space_after', 'first_indent', 'left_indent', 'right_indent', 'hyphenation', 'tabs'];
   function anyKey(s, keys) { for (var i = 0; i < keys.length; i++) if (s[keys[i]] !== undefined) return true; return false; }
 
   function widthOf(tf) { var b = A.vb(tf); return b[2] - b[0]; }
   function scaleRuns(tf, key, k) {
-    var rs = tf.textRanges;
+    var rs = A.chars(tf);
     for (var r = 0; r < rs.length; r++) { var ca = rs[r].characterAttributes; ca[key] = ca[key] * k; }
   }
   // returns {uuid, hscale, size} (factors applied) when the frame had to shrink, else null
@@ -192,12 +253,14 @@
     } else if (a.replace) A.walk(function (it) { if (it.typename === 'TextFrame') frames.push(it); });
     else throw new Error('Give refs (text frames or groups), or replace:{find, with} to work on every text frame.');
     if (!frames.length) throw new Error('No text frames in ' + A.json(a.refs) + '.');
+    if (a.flow && frames.length !== 1) throw new Error('flow continues one text frame; refs give ' + frames.length + '.');
     var changed = [], widths = {}, fitted = [];
     for (i = 0; i < frames.length; i++) {
       var tf = frames[i], n = 0;
       try { if (tf.kind === TextType.POINTTEXT) { var vb0 = A.vb(tf); widths[tf.uuid] = vb0[2] - vb0[0]; } } catch (e) {}
       if (tf.locked) { A.warn('Skipped locked text frame ' + tf.uuid + '.'); continue; }
-      if (a.contents !== undefined) { tf.contents = String(a.contents).replace(/\r\n|\n/g, '\r'); n++; }
+      // a threaded frame's own contents are only its part of the story: replace the whole story
+      if (a.contents !== undefined) { (threaded(tf) ? tf.story.textRange : tf).contents = String(a.contents).replace(/\r\n|\n/g, '\r'); n++; }
       if (a.replace) {
         var find = String(a.replace.find), rep = String(a.replace['with'] === undefined ? '' : a.replace['with']).replace(/\n/g, '\r');
         var hits = findAll(tf.contents, find, a.replace.ignore_case);
@@ -231,7 +294,9 @@
         var fitR = fitWidth(tf, A.u(a.max_width));
         if (fitR) { fitted.push(fitR); n++; }
       }
-      if (n) { total += n; changed.push(tf); }
+      var more = a.flow ? flow(tf, a.flow) : [];
+      if (more.length) n++;
+      if (n) { total += n; changed.push(tf); changed = changed.concat(more); }
     }
     var res = A.outList(changed);
     res.edits = total;

@@ -10,6 +10,7 @@ What an agent reads in `tools/list`:
 Change text frames (refs: text frames or groups containing them). In order:
 contents (replace all text) → replace {find, with, all (default true), ignore_case} (without refs: in EVERY text frame of the document; keeps the styling of the replaced text) → paragraph props / character props for the whole frame → ranges:[{start, end | match, nth, …props}] to style parts.
 max_width (session units): point text wider than it shrinks, horizontal scale first (to 80 %), then size.
+flow (one area frame): continue its overset text into new frames. contents of a threaded frame replaces the whole story.
 Props as in create_text. Returns {count, items, edits, overset?, fitted?: [{uuid, hscale %, size %, width}]}.
 ```
 
@@ -24,6 +25,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `replace` | {find, with, all, ignore_case} |  | Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document. |
 | `ranges` | object[] |  | Style parts: [{start, end \| match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based). |
 | `max_width` | number ≥ 0 |  | Point text wider than this (session units) shrinks to fit: each run's horizontal scale first, down to 80 % of what it was, then its size. The reply lists fitted [{uuid, hscale, size (percent of before), width}]; a warning below 70 % of the size. |
+| `flow` | any[] (≤ 100) |  | Continue the text of one area frame (the last of its thread) into new frames, as in create_text: the fix for overset text. |
 | `font` | string |  | Font: a fuzzy name ("Arial Bold") or a PostScript name ("Arial-BoldMT"). |
 | `size` | number ≥ 0 |  | Type size in pt. |
 | `fill` | string |  | Text colour. |
@@ -46,6 +48,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `left_indent` | number |  | Left indent, pt. |
 | `right_indent` | number |  | Right indent, pt. |
 | `hyphenation` | boolean |  | Turn hyphenation on or off. |
+| `tabs` | object[] |  | Tab stops for "\t" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap ("."); decimal = the character decimal stops line up on (default "."). An empty list is refused: to remove stops apply a paragraph_style without them. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "edit_text", "args": {…}}`.
 
@@ -211,6 +214,11 @@ Response:
       "type": "number",
       "exclusiveMinimum": 0
     },
+    "flow": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {}
+    },
     "font": {
       "description": "fuzzy: \"Arial Bold\" or a PostScript name",
       "type": "string"
@@ -299,6 +307,16 @@ Response:
     },
     "hyphenation": {
       "type": "boolean"
+    },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     }
   },
   "additionalProperties": false

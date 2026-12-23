@@ -735,6 +735,104 @@
       ]
     },
     {
+      "tool": "create_text",
+      "title": "A price list: tab stops with a leader",
+      "arguments": {
+        "text": "Tea\t2.50\nCoffee\t12.00",
+        "x": 500,
+        "y": 20,
+        "w": 150,
+        "h": 40,
+        "font": "Arial",
+        "size": 10,
+        "tabs": [
+          {
+            "at": 120,
+            "align": "decimal",
+            "leader": "."
+          }
+        ],
+        "name": "Prices"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "713",
+                "box": [
+                  500,
+                  18.58,
+                  150,
+                  41.42
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
+      "tool": "create_text",
+      "title": "Text that runs on into a second column",
+      "arguments": {
+        "text": "Area text fills the first frame, then goes on in the next one, in reading order.",
+        "x": 500,
+        "y": 80,
+        "w": 80,
+        "h": 30,
+        "font": "Arial",
+        "size": 10,
+        "flow": [
+          [
+            590,
+            80,
+            80,
+            30
+          ]
+        ],
+        "name": "Story"
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 2,
+            "items": [
+              {
+                "uuid": "715",
+                "box": [
+                  499.98,
+                  78.58,
+                  80.02,
+                  31.42
+                ]
+              },
+              {
+                "uuid": "717",
+                "box": [
+                  590,
+                  78.58,
+                  80,
+                  31.42
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "units: pt"
+        }
+      ]
+    },
+    {
       "tool": "edit_text",
       "title": "Colour one word",
       "arguments": {

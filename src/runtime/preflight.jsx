@@ -337,7 +337,7 @@
         live++;
         if (!it.contents.length) { hit('empty_text', it); return; }
         if (A.overset(it)) hit('overset_text', it);
-        var tr = it.textRanges, n = Math.min(tr.length, 50), fonts = {}, allDefault = true, small = null, k;
+        var tr = A.chars(it), n = Math.min(tr.length, 50), fonts = {}, allDefault = true, small = null, k;
         for (k = 0; k < n; k++) {
           var ca = tr[k].characterAttributes, fname;
           try { fname = ca.textFont.name; } catch (e) { fname = '?'; }

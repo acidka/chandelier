@@ -23,7 +23,7 @@
     A.walk(function (it) {
       if (it.typename !== 'TextFrame') return;
       try {
-        var tr = it.textRanges, n = Math.min(tr.length, 200);
+        var tr = A.chars(it), n = Math.min(tr.length, 200);
         for (var i = 0; i < n; i++) {
           var f = tr[i].characterAttributes.textFont;
           if (seen[f.name]) continue;

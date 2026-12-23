@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Paragraph, character and graphic styles (kind, default "paragraph").
 action: "list" (names; spec: props set here, else sample: from a text using it) · "create" (name + props; refs applies it) · "update" (name + props to change; new_name) · "apply" (name, refs: text frames or groups; character styles can target match text; clear_overrides default true) · "remove".
-Paragraph props: font, size, fill/color, leading, tracking, caps, … + align, space_before/after, indents, hyphenation. Character props: the font/colour ones.
+Paragraph props: font, size, fill/color, leading, tracking, caps, … + align, space_before/after, indents, hyphenation, tabs. Character props: the font/colour ones.
 Graphic styles: list and apply only.
 ```
 
@@ -46,6 +46,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `left_indent` | number |  | Left indent, pt. |
 | `right_indent` | number |  | Right indent, pt. |
 | `hyphenation` | boolean |  | Turn hyphenation on or off. |
+| `tabs` | object[] |  | Tab stops for "\t" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap ("."); decimal = the character decimal stops line up on (default "."). An empty list is refused: to remove stops apply a paragraph_style without them. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "styles", "args": {…}}`.
 
@@ -252,6 +253,16 @@ Response:
     },
     "hyphenation": {
       "type": "boolean"
+    },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     }
   },
   "additionalProperties": false

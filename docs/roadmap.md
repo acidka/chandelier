@@ -58,7 +58,6 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   same tools. Spike first: `script.check` on our runtime source, then load the runtime in a named script engine and run
   a create → preview → export job; go on only if most tools work unchanged. Then a `vectorcraft` transport the user
   picks explicitly (never an automatic fallback), its gaps in `status {capabilities}`, a live suite
-- [ ] ⏳ Tab stops with leaders and decimal alignment, and threaded text frames, in `create_text` / `edit_text`
 - [ ] ⏳ Spike: one-step Actions for what scripts can't reach (Simplify, blend steps, flatten transparency)
 - [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
