@@ -117,7 +117,7 @@ const RULES: [RegExp, ErrorCode][] = [
   [/^No items? (for|to|with uuid|named)|^No (layer|artboard|swatch|symbol|gradient|paragraph style|character style|graphic style) (named|called)|matched no item|^(artboard|layer|swatch|style|paragraph style|character style|symbol|gradient) .*(does not exist|not found)|Unknown (swatch|layer|artboard|style)/i, 'E_REF_NOT_FOUND'],
   [/does not exist \(document has/, 'E_REF_NOT_FOUND'],
   [/(File|image|data file|reference|scene\.json|steps_file) not found|not found: |No recipe "|unknown guide|preset .* is not installed|nothing matched/i, 'E_NOT_FOUND'],
-  [/^unknown argument|^unknown tool|^step \d+: (unknown tool|.*cannot be a batch step|artboard must)|Invalid arguments|Input validation|\bneeds? \w|^give |\bgo(es)? with|unknown field|^Unknown reference |works alone|not both|must (be|hold)|at most \d|\bExpected |Unknown colour|^mode |is the folder of/i, 'E_ARGS'],
+  [/^unknown argument|^unknown tool|^step \d+: (unknown tool|.*cannot be a batch step|artboard must)|Invalid arguments|Input validation|\bneeds? \w|^give |\bgo(es)? with|unknown field|^Unknown reference |works alone|not both|must (be|hold)|at most \d|\bExpected |Unknown (colour|menu command)|^mode |is the folder of/i, 'E_ARGS'],
   [/^Could not load the runtime|Unexpected reply from Illustrator|unknown bridge error|The runtime did not load/, 'E_BRIDGE'],
 ];
 

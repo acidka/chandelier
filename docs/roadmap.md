@@ -58,7 +58,6 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   same tools. Spike first: `script.check` on our runtime source, then load the runtime in a named script engine and run
   a create → preview → export job; go on only if most tools work unchanged. Then a `vectorcraft` transport the user
   picks explicitly (never an automatic fallback), its gaps in `status {capabilities}`, a live suite
-- [ ] ⏳ `menu_command`: refuse an unknown command name with the nearest known ones (Illustrator ignores it silently)
 - [ ] ⏳ Relink: point linked images at a new file, or find missing links by name in a folder (the fix for `broken_link`)
 - [ ] ⏳ Package for the printer: a copy of the `.ai` with its linked files beside it, relinked, plus a report of fonts,
   inks and preflight (font files can't be collected, C40)

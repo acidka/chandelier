@@ -178,7 +178,10 @@
       for (var i = 0; i < items.length; i++) items[i].selected = true;
     }
     A.syncSelection(); // the command acts on the current selection, also one an earlier call set (Windows)
-    app.executeMenuCommand(a.command);
+    // a.unknown: the name isn't on the server's list. It still runs (it can be a plug-in's), but Illustrator rejects a
+    // wrong name with the "transient" MRAP error (C45): say what is wrong instead
+    try { app.executeMenuCommand(a.command); }
+    catch (e) { throw a.unknown && A.isMrap(e) ? new Error(a.unknown) : e; }
     var sel = app.documents.length ? app.activeDocument.selection : null, out = [];
     if (sel instanceof Array) out = sel;
     return A.outList(out, 50);

@@ -375,7 +375,7 @@
     "force": "remove: also delete the symbol's instances."
   },
   "menu_command": {
-    "command": "Illustrator's internal menu command name, e.g. \"group\", \"expandStyle\".",
+    "command": "Illustrator's internal menu command name, exact also in case, e.g. \"group\", \"expandStyle\". A name Illustrator doesn't know fails with E_ARGS and the nearest known names.",
     "refs": "Items to select before running the command."
   },
   "history": {
