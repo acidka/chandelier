@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-22 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2026-12-23 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
 Current release: **0.10.1** (2026-12-19). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
@@ -62,7 +62,6 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 - [ ] ⏳ Relink: point linked images at a new file, or find missing links by name in a folder (the fix for `broken_link`)
 - [ ] ⏳ Package for the printer: a copy of the `.ai` with its linked files beside it, relinked, plus a report of fonts,
   inks and preflight (font files can't be collected, C40)
-- [ ] ⏳ Tab stops with leaders and decimal alignment, and threaded text frames, in `create_text` / `edit_text`
 - [ ] ⏳ Spike: one-step Actions for what scripts can't reach (Simplify, blend steps, flatten transparency)
 - [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values

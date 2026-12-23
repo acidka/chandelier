@@ -285,7 +285,7 @@
         if (it.stroked) apply(it.strokeColor, function (c) { it.strokeColor = c; });
       } else if (t === 'TextFrame') {
         // textRanges holds one range per character: equal neighbours become one span, recoloured in one write
-        var chars = it.textRanges, n = chars.length, spans = [], r, cur = null;
+        var chars = A.chars(it), n = chars.length, spans = [], r, cur = null;
         for (r = 0; r < n; r++) {
           var ca = chars[r].characterAttributes, f = ca.fillColor, sk = ca.strokeWeight > 0 ? ca.strokeColor : null;
           var key = A.colorStr(f) + '|' + (sk ? A.colorStr(sk) : '');
@@ -293,7 +293,7 @@
           else { cur = { key: key, at: r, len: 1, fill: f, stroke: sk }; spans.push(cur); }
         }
         for (r = 0; r < spans.length; r++) (function (sp) {
-          function range() { var g = it.textRanges[sp.at]; if (sp.len > 1) g.length = sp.len; return g.characterAttributes; }
+          function range() { var g = A.chars(it)[sp.at]; if (sp.len > 1) g.length = sp.len; return g.characterAttributes; }
           apply(sp.fill, function (c) { range().fillColor = c; });
           if (sp.stroke) apply(sp.stroke, function (c) { range().strokeColor = c; });
         })(spans[r]);

@@ -41,6 +41,7 @@
     "left_indent": "Left indent, pt.",
     "right_indent": "Right indent, pt.",
     "hyphenation": "Turn hyphenation on or off.",
+    "tabs": "Tab stops for \"\\t\" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap (\".\"); decimal = the character decimal stops line up on (default \".\"). An empty list is refused: to remove stops apply a paragraph_style without them.",
     "artboard": "Artboard index (0-based).",
     "fields": "Keys to return for each item / section (widens or narrows the brief reply).",
     "limit": "Most entries to return.",
@@ -179,6 +180,7 @@
     "fill_rule": "Fill rule of a compound path."
   },
   "create_text": {
+    "flow": "Area text: more frames the text runs on into, in reading order: [x, y, w, h], or {artboard, x, y, w, h} for a frame on another artboard. The new frames are named after the first (name-2, name-3 …) and listed in the reply; overset is reported for the last one only.",
     "text": "The text; \"\\n\" starts a new paragraph.",
     "kind": "point, area or path (default: from the props given).",
     "x": "point: anchor x (align decides which side). area: left edge.",
@@ -194,6 +196,7 @@
     "grid": "A grid of cells: {x, y (first cell), cols, dx, dy (cell step), cells: [text…], col_props: [{…} per column]}."
   },
   "edit_text": {
+    "flow": "Continue the text of one area frame (the last of its thread) into new frames, as in create_text: the fix for overset text.",
     "contents": "Replace the whole text.",
     "replace": "Find and replace {find, with, all (default true), ignore_case}; without refs, in every text frame of the document.",
     "ranges": "Style parts: [{start, end | match, nth, ignore_case, …props}] (end exclusive, negative = from the end; nth 0-based).",

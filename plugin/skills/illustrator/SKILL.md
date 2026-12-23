@@ -106,7 +106,7 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
 
 ## Print checks
 
-- `preflight` must show **0 errors** (missing fonts, characters a font has no glyph for, RGB in CMYK, overset text, broken links, white overprint).
+- `preflight` must show **0 errors** (missing fonts, characters a font has no glyph for, RGB in CMYK, overset text (`edit_text {refs, flow: [[x, y, w, h]]}` continues it in a new frame), broken links, white overprint).
   A missing font the user has as a file: `fonts {install: "path/Font.otf"}`, then `status {restart}` when the reply says
   `not_seen_yet` (Illustrator reads fonts at start; save first).
   Warnings worth a look: low-res images, hairlines, art at the edge without bleed, small text, `black_knockout`

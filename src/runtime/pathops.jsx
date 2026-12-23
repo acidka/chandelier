@@ -38,7 +38,7 @@
     try {
       if (it.typename === 'PathItem') return it.filled && it.fillOverprint;
       if (it.typename === 'CompoundPathItem') return it.pathItems.length > 0 && it.pathItems[0].filled && it.pathItems[0].fillOverprint;
-      if (it.typename === 'TextFrame') return it.textRanges.length > 0 && it.textRanges[0].characterAttributes.overprintFill;
+      if (it.typename === 'TextFrame') return A.chars(it).length > 0 && A.chars(it)[0].characterAttributes.overprintFill;
     } catch (e) {}
     return false;
   }
@@ -253,7 +253,7 @@
         var it = all[i].it, t = it.typename, p0 = t === 'CompoundPathItem' ? (it.pathItems.length ? it.pathItems[0] : null) : (t === 'PathItem' ? it : null);
         if (p0 && p0.filled && A.blackKind(p0.fillColor) === 'rich') rich.push({ b: it.geometricBounds, n: all[i].n });
         if (t === 'TextFrame') {
-          var tr = it.textRanges, done0 = false;
+          var tr = A.chars(it), done0 = false;
           for (var c = 0; c < tr.length; c++) {
             var ca = tr[c].characterAttributes;
             if (A.blackKind(ca.fillColor) === 'pure' && ca.size <= 24 && !ca.overprintFill) { ca.overprintFill = true; done0 = true; }
@@ -270,7 +270,7 @@
       function inside(o, b) { return o[0] <= b[0] + 0.01 && o[1] >= b[1] - 0.01 && o[2] >= b[2] - 0.01 && o[3] <= b[3] + 0.01; }
       if (rich.length) for (i = 0; i < all.length; i++) {
         var e = all[i], et = e.it.typename, eb = e.it.geometricBounds, col = null;
-        if (et === 'TextFrame') { try { col = e.it.textRanges[0].characterAttributes.fillColor; } catch (x) {} }
+        if (et === 'TextFrame') { try { col = A.chars(e.it)[0].characterAttributes.fillColor; } catch (x) {} }
         else if (et === 'PathItem' || et === 'CompoundPathItem') { var pp = et === 'PathItem' ? e.it : (e.it.pathItems.length ? e.it.pathItems[0] : null); if (pp && pp.filled) col = pp.fillColor; }
         if (!col || A.blackKind(col)) continue;
         var under = false;
@@ -302,7 +302,7 @@
         for (var q = 0; q < ps.length; q++) {
           var p = ps[q];
           if (p.typename === 'TextFrame') {
-            var ch = p.textRanges;
+            var ch = A.chars(p);
             for (var c = 0; c < ch.length; c++) { var ca = ch[c].characterAttributes; ca.strokeColor = ca.fillColor; ca.strokeWeight = tw; ca.overprintStroke = true; }
           } else if (!p.filled || p.stroked || p.fillColor.typename === 'GradientColor' || p.fillColor.typename === 'PatternColor') skipped++;
           else { p.stroked = true; p.strokeColor = p.fillColor; p.strokeWidth = tw; p.strokeOverprint = true; p.strokeJoin = StrokeJoin.ROUNDENDJOIN; }

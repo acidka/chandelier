@@ -9,7 +9,8 @@ What an agent reads in `tools/list`:
 ```text
 Create text frames.
 point (x, y; y = first BASELINE unless y_ref:"top"; align left|center|right anchors at x) · area (x, y, w, h; reports overset) · path (on_path = a path ref; keep_path copies it). kind defaults from the props given.
-Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation (sizes in pt).
+Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\t" (price lists) (sizes in pt).
+flow: [[x, y, w, h] | {artboard, x, y, w, h}]: area text runs on into these new frames (columns, pages).
 Placement: layer or parent. Many at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
 Returns {count, items:[{uuid, name, type, box}], overset?}.
 ```
@@ -51,12 +52,14 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `left_indent` | number |  | Left indent, pt. |
 | `right_indent` | number |  | Right indent, pt. |
 | `hyphenation` | boolean |  | Turn hyphenation on or off. |
+| `tabs` | object[] |  | Tab stops for "\t" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap ("."); decimal = the character decimal stops line up on (default "."). An empty list is refused: to remove stops apply a paragraph_style without them. |
 | `opacity` | number 0–100 |  | Opacity 0–100. |
 | `blend` | string |  | Blend mode: normal, multiply, screen, overlay, darken, lighten, color_dodge, color_burn, hard_light, soft_light, difference, exclusion, hue, saturation, color, luminosity. |
 | `name` | string |  | Item name (shown in the Layers panel; findable with "name:…" refs). |
 | `note` | string |  | Item note (Attributes panel). |
 | `hidden` | boolean |  | Hide (true) or show (false) the item. |
 | `locked` | boolean |  | Lock (true) or unlock (false) the item. |
+| `flow` | any[] (≤ 100) |  | Area text: more frames the text runs on into, in reading order: [x, y, w, h], or {artboard, x, y, w, h} for a frame on another artboard. The new frames are named after the first (name-2, name-3 …) and listed in the reply; overset is reported for the last one only. |
 | `layer` | string |  | Layer for new items: a name (created if missing; it does not become active) or "@active". |
 | `parent` | string or number |  | Container for new items: a group ref or "layer:Name" (instead of layer). |
 | `items` | object[] (≤ 5000) |  | Many objects in one call: each entry takes the same props as the top level; top-level props are shared defaults. |
@@ -191,6 +194,96 @@ Response:
 units: pt
 ```
 
+### A price list: tab stops with a leader
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "create_text",
+  "arguments": {
+    "text": "Tea\t2.50\nCoffee\t12.00",
+    "x": 500,
+    "y": 20,
+    "w": 150,
+    "h": 40,
+    "font": "Arial",
+    "size": 10,
+    "tabs": [
+      {
+        "at": 120,
+        "align": "decimal",
+        "leader": "."
+      }
+    ],
+    "name": "Prices"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "713",
+      "box": [500, 18.58, 150, 41.42]
+    }
+  ]
+}
+```
+
+```text
+units: pt
+```
+
+### Text that runs on into a second column
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "create_text",
+  "arguments": {
+    "text": "Area text fills the first frame, then goes on in the next one, in reading order.",
+    "x": 500,
+    "y": 80,
+    "w": 80,
+    "h": 30,
+    "font": "Arial",
+    "size": 10,
+    "flow": [
+      [590, 80, 80, 30]
+    ],
+    "name": "Story"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 2,
+  "items": [
+    {
+      "uuid": "715",
+      "box": [499.98, 78.58, 80.02, 31.42]
+    },
+    {
+      "uuid": "717",
+      "box": [590, 78.58, 80, 31.42]
+    }
+  ]
+}
+```
+
+```text
+units: pt
+```
+
 <details><summary>JSON Schema of the arguments</summary>
 
 ```json
@@ -317,6 +410,16 @@ units: pt
     "hyphenation": {
       "type": "boolean"
     },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
     "opacity": {
       "type": "number",
       "minimum": 0,
@@ -337,6 +440,11 @@ units: pt
     },
     "locked": {
       "type": "boolean"
+    },
+    "flow": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {}
     },
     "layer": {
       "description": "name (created if missing; stays inactive) or @active",

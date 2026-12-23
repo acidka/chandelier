@@ -490,6 +490,12 @@ $.global.AIA = (function () {
 
   // Items created during the current call (batch rollback removes them on failure).
   A.created = [];
+  // One text range per character of a frame (C12). In the 2nd and later frames of threaded text textRanges[i] throws
+  // "The specified text range is invalid", while characters[i] works (C47).
+  A.chars = function (tf) {
+    try { if (tf.kind !== TextType.POINTTEXT && tf.story.textFrames.length > 1) return tf.characters; } catch (e) {}
+    return tf.textRanges;
+  };
   A.track = function (item) { A.created.push(item); return item; };
 
   // -- fonts (fuzzy: "Arial Bold" -> Arial-BoldMT) -------------------------------
@@ -978,7 +984,7 @@ $.global.AIA = (function () {
     return null;
   }
   function firstRun(it) {
-    try { return it.textRanges.length ? it.textRanges[0].characterAttributes : it.textRange.characterAttributes; } catch (e) { return null; }
+    try { return A.chars(it).length ? A.chars(it)[0].characterAttributes : it.textRange.characterAttributes; } catch (e) { return null; }
   }
   A.fillOf = function (it) {
     var p = paintSource(it);
@@ -1154,7 +1160,7 @@ $.global.AIA = (function () {
     } catch (e) {}
     if (a.runs !== false) {
       // textRanges holds one range per character: merge neighbours with equal attributes into runs
-      var runs = [], tr = tf.textRanges, n = Math.min(tr.length, 500);
+      var runs = [], tr = A.chars(tf), n = Math.min(tr.length, 500);
       for (var i = 0; i < n; i++) {
         var r = tr[i], ca = r.characterAttributes, run = { text: r.contents };
         try { run.font = ca.textFont.name; } catch (e) {}
@@ -1469,7 +1475,7 @@ $.global.AIA = (function () {
         if (A.overset && A.overset(it)) { overset++; example('oversetText', it); }
         try {
           // textRanges holds one range per character (C12): count each font once per frame
-          var runs = it.textRanges, rn = Math.min(runs.length, 50), seen = {};
+          var runs = A.chars(it), rn = Math.min(runs.length, 50), seen = {};
           for (var j = 0; j < rn; j++) {
             var ca = runs[j].characterAttributes, fn = ca.textFont.name;
             if (!seen[fn]) { seen[fn] = true; fonts[fn] = (fonts[fn] || 0) + 1; }
