@@ -54,10 +54,12 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested order; new options go on existing tools
 (tool-list budget below).
 
-- [ ] ⏳ **ArtCraft support** (owner, 2026-12-22): drive VectorCraft, the open-source Illustrator-style editor, with the
-  same tools. Spike first: `script.check` on our runtime source, then load the runtime in a named script engine and run
-  a create → preview → export job; go on only if most tools work unchanged. Then a `vectorcraft` transport the user
-  picks explicitly (never an automatic fallback), its gaps in `status {capabilities}`, a live suite
+- [ ] 🧊 **ArtCraft support** (owner, 2026-12-22): drive VectorCraft, the open-source Illustrator-style editor, with the
+  same tools. Spike done 2026-12-23 on 0.27.0: our runtime loads and answers, but `PageItem.uuid` is missing there and
+  scripts can't write files headless, so most tools fail
+  ([result](research/adobe-mcp-servers.md#spike-result-2026-12-23-not-yet)). Repeat the spike when a release adds
+  `PageItem.uuid`; then a `vectorcraft` transport the user picks explicitly (never an automatic fallback), its gaps in
+  `status {capabilities}`, a live suite
 - [ ] ⏳ Spike: one-step Actions for what scripts can't reach (Simplify, blend steps, flatten transparency)
 - [ ] 🧊 Lint the runtime against Illustrator's type definitions (misspelled properties)
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
