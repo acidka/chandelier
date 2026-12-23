@@ -24,9 +24,24 @@ really written" isn't needed here: `export` writes into an empty temp folder and
 | Relink | adobe-mcp `relink_images`: one file, every placement of it, or missing links found by name in a folder | `preflight` reports `broken_link`, but only `data_merge` can relink today |
 | Tab stops, threaded text | adobe-mcp `set_tab_stops`, `thread_text_frames` | Price lists and menus with leaders and decimal alignment in one text frame; text flowing between columns or pages |
 | Menu command check | adobe-mcp refuses names outside a list of 859 | Illustrator ignores an unknown name silently, so a typo in `menu_command` looks like success. Data: AiCommandPalette and AiMenuObject (both MIT) |
-| One-step Actions | adobe-mcp writes a temporary `.aia`, plays it without its dialog, unloads it | Reaches what the object model can't: Simplify, blend steps, flatten transparency. Parameter codes come from published scripts; prove each live |
+| One-step Actions | adobe-mcp writes a temporary `.aia`, plays it without its dialog, unloads it | Reaches what the object model can't: Simplify, blend steps, flatten transparency. Parameter codes come from published scripts. **Spike 2026-12-23: all three work** ([result](#one-step-actions-spike-result-2026-12-23-works)) |
 | Object-model lint | adobe-mcp checks every generated script against Illustrator's type definitions | Our ES3 lint doesn't catch a misspelled property in `src/runtime` |
 | InDesign handoff | adobe-mcp suite: place an artboard as a linked `.ai`; copy swatches with exact values | Useful for brochures; needs an InDesign bridge, so later |
+
+## One-step Actions: spike result (2026-12-23): works
+
+Illustrator 29.1.0 ru_RU, macOS 27.2.1, Node 22.23. A script writes a one-event `.aia`, `app.loadAction`, `app.doScript`,
+`app.unloadAction`, all in one call. No dialog opened, the list of saved action sets was the same afterwards, and each took
+70–130 ms. Parameter codes from adobe-mcp's sources (its NOTICE names the scripts they come from), all with `/hasDialog 1 /showDialog 0`:
+
+| Command | Event | Parameters (key: type value) | Seen |
+|---------|-------|------------------------------|------|
+| Simplify | `ai_plugin_simplify` | `rdge` 1919182693: unit real, precision %, unit 592474723 · `amnt` 1634561652: unit real, corner angle °, unit 591490663 · `smth` 1936553064: boolean, straight lines · 1936552044: boolean 0 | A wave of 120 points: precision 10 → 5 points (largest miss 4.2 pt), 30 → 30 (0.21 pt), 60 → 61 (0.005 pt), 80 → 118. The path keeps its uuid and name. Straight lines at 50 % changed nothing on it |
+| Blend steps | `ai_plugin_liveblend` | 1835363957: enumerated 5 "Specified Steps" · 1937007984: integer, steps · 1919906913: enumerated 0 page / 1 path | After the menu command `Path Blend Make`, 5 steps; `Path Blend Expand` then gives a group of 7. The blend itself is a `PluginItem` |
+| Flatten transparency | `ai_plugin_flatten_transparency` | 1920169082: integer 100 · 1919253100: unit real, ppi, unit 592342629 · 1869902968, 1869902699, 1667463282: boolean 1 | Two overlapping CMYK rectangles, one at 50 %: three opaque paths, overlap `cmyk(49.8,0,50.2,0)` |
+
+With nothing selected the action does nothing and reports nothing, so a tool has to check the selection itself. Not
+checked: Windows, Illustrator 30 and 31, spot colours and overprint through the flattener, very large paths.
 
 ## Lessons for our UXP transport (when Illustrator opens UXP)
 
