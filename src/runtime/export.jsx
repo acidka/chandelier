@@ -25,11 +25,11 @@
       try {
         var tr = A.chars(it), n = Math.min(tr.length, 200);
         for (var i = 0; i < n; i++) {
-          var f = tr[i].characterAttributes.textFont;
-          if (seen[f.name]) continue;
-          seen[f.name] = true;
+          var f = tr[i].characterAttributes.textFont, fn = A.fontName(f);
+          if (seen[fn]) continue;
+          seen[fn] = true;
           var av = f.axisVector;
-          if (av && av.length) out.push(f.name);
+          if (av && av.length) out.push(fn);
         }
       } catch (e) {}
     });

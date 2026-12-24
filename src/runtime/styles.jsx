@@ -54,7 +54,7 @@
         var nm = pst[0].name;
         if (out[nm] || specs[nm]) return;
         var ca = A.chars(tf)[0].characterAttributes, o = { from: tf.uuid };
-        try { o.font = ca.textFont.name; } catch (e) {}
+        try { o.font = A.fontName(ca.textFont); } catch (e) {}
         try { o.size = ca.size; } catch (e) {}
         try { if (!ca.autoLeading) o.leading = ca.leading; } catch (e) {}
         try { if (ca.tracking) o.tracking = ca.tracking; } catch (e) {}

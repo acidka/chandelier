@@ -341,7 +341,7 @@
         var tr = A.chars(it), n = Math.min(tr.length, 50), fonts = {}, allDefault = true, small = null, k;
         for (k = 0; k < n; k++) {
           var ca = tr[k].characterAttributes, fname;
-          try { fname = ca.textFont.name; } catch (e) { fname = '?'; }
+          try { fname = A.fontName(ca.textFont); } catch (e) { fname = '?'; }
           if (!fonts[fname]) { fonts[fname] = true; if (!fontOk(fname)) hit('missing_font', it, fname); else { try { if (fontVariable(ca.textFont, fname)) hit('variable_font', it, fname); } catch (e) {} } if (tok && tok.fonts && !tok.fonts[fname]) off('font ' + fname); }
           if (tok && tok.sizes) { var sok = false; for (var sq = 0; sq < tok.sizes.length; sq++) if (Math.abs(tok.sizes[sq] - ca.size) < 0.01) sok = true; if (!sok) off('size ' + (Math.round(ca.size * 100) / 100) + ' pt'); }
           if (!(ca.size === 12 && /^MyriadPro-Regular$/.test(fname))) allDefault = false;
@@ -361,7 +361,7 @@
           // Protection gave to other characters don't count); all of the first 50 when there is no ASCII character
           for (var gk = 0; gk < n; gk++) {
             var gc0 = gTxt.charCodeAt(gk);
-            if (gc0 > 0x20 && gc0 <= 0x7E) { try { gFonts[tr[gk].characterAttributes.textFont.name] = true; } catch (e) {} }
+            if (gc0 > 0x20 && gc0 <= 0x7E) { try { gFonts[A.fontName(tr[gk].characterAttributes.textFont)] = true; } catch (e) {} }
           }
           var gAny = false;
           for (gKey in gFonts) if (gFonts.hasOwnProperty(gKey)) gAny = true;
@@ -374,7 +374,7 @@
             if (gCode > 0x7E) {
               if (glyphReads >= 3000) { gPartial = true; continue; }
               glyphReads++;
-              try { gAt[gCh] = tr[gPos].characterAttributes.textFont.name; } catch (e) { gPartial = true; }
+              try { gAt[gCh] = A.fontName(tr[gPos].characterAttributes.textFont); } catch (e) { gPartial = true; }
             }
           }
           for (gKey in gFonts) if (gFonts.hasOwnProperty(gKey)) gList.push(gKey);

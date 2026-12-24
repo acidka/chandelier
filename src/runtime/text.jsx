@@ -204,7 +204,7 @@
       if (!c.length || /[\r\n\x03]/.test(c) || Math.abs(tf.matrix.mValueB) > 0.001) return null;
       var ca = A.chars(tf)[0].characterAttributes, b = tf.geometricBounds, an = tf.anchor, p = tf.parent;
       return { tf: tf, text: c, x: an[0], y: an[1], b: b, size: ca.size, just: String(tf.paragraphs[0].paragraphAttributes.justification),
-        key: [ca.textFont.name, ca.size, A.colorStr(ca.fillColor), p.typename === 'Layer' ? 'L' + p.name : p.uuid].join('|') };
+        key: [A.fontName(ca.textFont), ca.size, A.colorStr(ca.fillColor), p.typename === 'Layer' ? 'L' + p.name : p.uuid].join('|') };
     } catch (e) { return null; }
   }
   function edgesOf(p, q) {
@@ -261,7 +261,7 @@
       var k = KEEP[i], v;
       try { v = ca[k]; } catch (e) { continue; }
       o[k] = v;
-      o.key += '|' + (k === 'textFont' ? v.name : (/Color$/.test(k) ? A.colorStr(v) : v));
+      o.key += '|' + (k === 'textFont' ? A.fontName(v) : (/Color$/.test(k) ? A.colorStr(v) : v));
     }
     o.stroke = 'none';
     try { o.stroke = A.colorStr(ca.strokeColor); o.strokeColor = ca.strokeColor; o.strokeWeight = ca.strokeWeight; } catch (e2) {}

@@ -48,3 +48,30 @@ describe('fonts: not found names close installed faces', () => {
     expect(msg).toMatch(/MyriadVariableConcept-Bold/);
   });
 });
+
+describe('a font whose PostScript name scripts cannot read (C37)', () => {
+  // as on Illustrator 31: .name throws, .family and .style read, getByName throws for every name
+  const setup = () => {
+    const { ctx } = loadRuntime();
+    vm.runInContext(`(function () {
+      var bad = { family: 'MiSans VF', style: 'Bold' };
+      Object.defineProperty(bad, 'name', { get: function () { throw new Error('GFKU'); } });
+      app.textFonts = [bad, { name: 'MiSansVF', family: 'MiSans VF', style: 'Regular' }];
+      app.textFonts.getByName = function () { throw new Error('GFKU'); };
+    })()`, ctx);
+    return (code: string) => vm.runInContext(code, ctx);
+  };
+  it('is reported as "Family Style"', () => {
+    const run = setup();
+    expect(run('AIA.fontName(app.textFonts[0])')).toBe('MiSans VF Bold');
+    expect(run('AIA.fontName(app.textFonts[1])')).toBe('MiSansVF');
+  });
+  it('counts as installed, so preflight has no false missing_font', () => {
+    const run = setup();
+    run('AIA.warnings = []; AIA.fontCacheList = null');
+    expect(run('AIA.fontByName("MiSans VF Bold") === app.textFonts[0]')).toBe(true);
+    expect(run('AIA.fontByName("MiSansVF") === app.textFonts[1]')).toBe(true);
+    expect(run('AIA.fontByName("MiSans VF Black")')).toBe(null);
+    expect(run('AIA.skippedFonts.count')).toBe(1);
+  });
+});

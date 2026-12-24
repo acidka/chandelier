@@ -23,6 +23,13 @@ await call('fonts', { query: 'Arial', limit: 3 }, { check: (v, r) => { assert(v.
 await call('fonts', { resolve: 'Arial Bold' }, { check: (v) => assert(/Arial/.test(v.name), 'resolved: ' + v.name) });
 await call('create_text', { text: 'Font check', x: 10, y: 40, font: 'Arial Bold', size: 12, name: 'font-check' });
 await call('run_script', { code: 'AIA.fontAt = function (i) { return app.textFonts[i]; }; return true;' });
+// C37: text set in a font whose .name throws (its .family and .style read): reported as "Family Style", not missing
+await call('create_text', { text: 'Font check 2', x: 10, y: 60, font: 'Arial Bold', size: 12, name: 'font-check-2' });
+await call('run_script', { code: 'AIA.psName = function (f) { var n = String(f.name); if (n === "Arial-BoldMT") throw new Error("GFKU"); return n; }; return true;' });
+await call('find_items', { font: 'Arial Bold', fields: ['name', 'font'] }, { check: (v) => assert(v.items.length === 2 && v.items[0].font === 'Arial Bold', JSON.stringify(v.items)) });
+await call('preflight', {}, { check: (v) => assert(!v.checks.missing_font, 'no false missing_font: ' + JSON.stringify(v.checks.missing_font)) });
+await call('edit_text', { refs: ['name:font-check', 'name:font-check-2'], join: 'all' });
+await call('run_script', { code: 'AIA.psName = function (f) { return String(f.name); }; return true;' });
 
 // A2: a reply over 20 000 characters stays valid JSON
 await call('create_shape', { items: Array.from({ length: 300 }, (_, i) => ({ x: (i % 20) * 6, y: Math.floor(i / 20) * 6, w: 5, h: 5, name: 'dot' })), fill: 'cmyk(0,0,0,20)', stroke: 'none' });

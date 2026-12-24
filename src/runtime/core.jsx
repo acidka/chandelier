@@ -509,34 +509,42 @@ $.global.AIA = (function () {
   var COMMON = ['Helvetica Neue', 'Arial', 'Inter', 'Roboto', 'Open Sans', 'Montserrat', 'Poppins', 'Lato', 'Source Sans 3',
     'Source Sans Pro', 'Myriad Pro', 'Futura', 'Avenir Next', 'Gill Sans', 'Georgia', 'PT Serif', 'Times New Roman',
     'Minion Pro', 'Merriweather', 'Playfair Display', 'Garamond'];
-  // Some installed fonts can't be read by scripts: their .name / .style throw GFKU (issue #5: 8 entries of a variable
+  // Some installed fonts can't be read by scripts: their .name throws GFKU (issue #5: 8 entries of a variable
   // font on Illustrator 31). One guarded pass lists the readable ones; A.fontAt is the hook a live test overrides.
   A.fontAt = function (i) { return app.textFonts[i]; };
+  // PostScript name of a font (throws for an unreadable one; a hook like A.fontAt)
+  A.psName = function (f) { return String(f.name); };
+  // name to report for a font set on text: "Family Style" when its PostScript name can't be read (C37)
+  A.fontName = function (f) {
+    try { return A.psName(f); } catch (e) { return String(f.family) + ' ' + String(f.style); }
+  };
   A.fontList = function () {
     if (A.fontCacheList) return A.fontCacheList;
-    var out = [], bad = 0, badFam = {}, n = app.textFonts.length;
+    var out = [], bad = 0, badFam = {}, badFonts = {}, n = app.textFonts.length;
     for (var i = 0; i < n; i++) {
       try {
         var tf = A.fontAt(i);
-        out.push({ font: tf, name: String(tf.name), family: String(tf.family), style: String(tf.style) });
+        out.push({ font: tf, name: A.psName(tf), family: String(tf.family), style: String(tf.style) });
       } catch (e) {
         bad++;
         try { badFam[String(app.textFonts[i].family)] = true; } catch (e2) {}
+        try { var bf = app.textFonts[i]; badFonts[String(bf.family) + ' ' + String(bf.style)] = bf; } catch (e3) {}
       }
     }
     var fams = [];
     for (var f in badFam) if (badFam.hasOwnProperty(f)) fams.push(f);
-    A.skippedFonts = bad ? { count: bad, families: fams } : null;
+    A.skippedFonts = bad ? { count: bad, families: fams, fonts: badFonts } : null;
     if (bad) A.warn(bad + ' font entr' + (bad === 1 ? 'y' : 'ies') + ' skipped' + (fams.length ? ' (' + fams.join(', ') + ')' : '') + ': scripts cannot read ' + (bad === 1 ? 'it' : 'them') + ', the font still works in Illustrator.');
     A.fontCacheList = out;
     return out;
   };
   // installed font by exact PostScript name, or null (getByName throws for a missing font, and for every name when
-  // an unreadable entry is installed: then the guarded list decides)
+  // an unreadable entry is installed: then the guarded list decides). An unreadable font is found by its A.fontName
   A.fontByName = function (name) {
     try { return app.textFonts.getByName(name); } catch (e) {}
     var all = A.fontList();
     for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i].font;
+    if (A.skippedFonts && A.skippedFonts.fonts.hasOwnProperty(name)) return A.skippedFonts.fonts[name];
     return null;
   };
   function commonFamilies() {
@@ -1022,7 +1030,7 @@ $.global.AIA = (function () {
         else if (f === 'layer') { var L = A.layerOf(it); o.layer = L ? L.name : null; }
         else if (f === 'parent') { var p = it.parent; o.parent = p.typename === 'Layer' ? 'layer:' + p.name : (p.name ? p.name + ' ' : '') + '[' + A.kindOf(p.typename) + ' ' + p.uuid + ']'; }
         else if (f === 'text') { if (t === 'TextFrame') o.text = it.contents.length > 80 ? it.contents.slice(0, 80) + '...' : it.contents; }
-        else if (f === 'font') { if (t === 'TextFrame') { var ca = firstRun(it); if (ca) o.font = ca.textFont.name; } }
+        else if (f === 'font') { if (t === 'TextFrame') { var ca = firstRun(it); if (ca) o.font = A.fontName(ca.textFont); } }
         else if (f === 'size') { if (t === 'TextFrame') { var cs = firstRun(it); if (cs) o.size = cs.size; } }
         else if (f === 'fill') { var fl = A.fillOf(it); if (fl !== null) o.fill = fl; }
         else if (f === 'stroke') { var st = A.strokeOf(it); if (st !== null) o.stroke = st; }
@@ -1086,7 +1094,7 @@ $.global.AIA = (function () {
         if (!ca) return false;
         if (font !== null) {
           var fnm = '', ffs = '';
-          try { var tfo = ca.textFont; fnm = tfo.name; ffs = tfo.family + ' ' + tfo.style; } catch (e) {}
+          try { var tfo = ca.textFont; fnm = A.fontName(tfo); ffs = tfo.family + ' ' + tfo.style; } catch (e) {}
           if (lower(fnm).indexOf(font) < 0 && lower(ffs).indexOf(font) < 0) return false;
         }
         if (sizeMin !== null && (ca.size < sizeMin || ca.size > sizeMax)) return false;
@@ -1168,7 +1176,7 @@ $.global.AIA = (function () {
       var runs = [], tr = A.chars(tf), n = Math.min(tr.length, 500);
       for (var i = 0; i < n; i++) {
         var r = tr[i], ca = r.characterAttributes, run = { text: r.contents };
-        try { run.font = ca.textFont.name; } catch (e) {}
+        try { run.font = A.fontName(ca.textFont); } catch (e) {}
         try { run.size = ca.size; } catch (e) {}
         try { run.fill = A.colorStr(ca.fillColor); } catch (e) {}
         try { if (!ca.autoLeading) run.leading = ca.leading; } catch (e) {}
@@ -1482,7 +1490,7 @@ $.global.AIA = (function () {
           // textRanges holds one range per character (C12): count each font once per frame
           var runs = A.chars(it), rn = Math.min(runs.length, 50), seen = {};
           for (var j = 0; j < rn; j++) {
-            var ca = runs[j].characterAttributes, fn = ca.textFont.name;
+            var ca = runs[j].characterAttributes, fn = A.fontName(ca.textFont);
             if (!seen[fn]) { seen[fn] = true; fonts[fn] = (fonts[fn] || 0) + 1; }
             if (checks && ca.fillColor.typename === 'RGBColor') { rgb++; example('rgbInCmyk', it); }
           }
