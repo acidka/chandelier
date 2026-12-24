@@ -19,7 +19,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `query` | string |  | Substring of the PostScript or "Family Style" name. |
 | `family` | string |  | Exact family name. |
 | `families_only` | boolean |  | List family names only. |
-| `resolve` | string |  | Show which installed font a fuzzy name picks. |
+| `resolve` | string |  | Show which installed font a fuzzy name picks. A font whose PostScript name scripts cannot read (some variable-font weights on Illustrator 31) is listed as "Family Style"; use that as its name. |
 | `limit` | number 1–2000 |  | Most fonts to list (default 50). |
 | `install` | string or string[] |  | A font file (.otf, .ttf, .ttc, .otc) or a list of them that the user named (0.10): each is copied into the user's own font folder (macOS ~/Library/Fonts; Windows %LOCALAPPDATA%\Microsoft\Windows\Fonts plus the per-user registry entry), never system-wide and never downloaded; an existing file of the same name and size counts as `already`, a different one is not replaced. The reply lists the PostScript names, `illustrator_sees` and `not_seen_yet`: Illustrator reads its font list at start (quirk C43), so a new font needs `status {restart}`. Not a batch step. |
 

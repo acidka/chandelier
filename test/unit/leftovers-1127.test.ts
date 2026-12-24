@@ -54,9 +54,8 @@ describe('a font whose PostScript name scripts cannot read (C37)', () => {
   const setup = () => {
     const { ctx } = loadRuntime();
     vm.runInContext(`(function () {
-      var bad = { family: 'MiSans VF', style: 'Bold' };
-      Object.defineProperty(bad, 'name', { get: function () { throw new Error('GFKU'); } });
-      app.textFonts = [bad, { name: 'MiSansVF', family: 'MiSans VF', style: 'Regular' }];
+      var bad = function (st) { return Object.defineProperty({ family: 'MiSans VF', style: st }, 'name', { get: function () { throw new Error('GFKU'); } }); };
+      app.textFonts = [bad('Bold'), bad('Normal'), { name: 'MiSansVF', family: 'MiSans VF', style: 'Regular' }];
       app.textFonts.getByName = function () { throw new Error('GFKU'); };
     })()`, ctx);
     return (code: string) => vm.runInContext(code, ctx);
@@ -64,14 +63,23 @@ describe('a font whose PostScript name scripts cannot read (C37)', () => {
   it('is reported as "Family Style"', () => {
     const run = setup();
     expect(run('AIA.fontName(app.textFonts[0])')).toBe('MiSans VF Bold');
-    expect(run('AIA.fontName(app.textFonts[1])')).toBe('MiSansVF');
+    expect(run('AIA.fontName(app.textFonts[2])')).toBe('MiSansVF');
   });
   it('counts as installed, so preflight has no false missing_font', () => {
     const run = setup();
     run('AIA.warnings = []; AIA.fontCacheList = null');
     expect(run('AIA.fontByName("MiSans VF Bold") === app.textFonts[0]')).toBe(true);
-    expect(run('AIA.fontByName("MiSansVF") === app.textFonts[1]')).toBe(true);
+    expect(run('AIA.fontByName("MiSansVF") === app.textFonts[2]')).toBe(true);
     expect(run('AIA.fontByName("MiSans VF Black")')).toBe(null);
-    expect(run('AIA.skippedFonts.count')).toBe(1);
+    expect(run('AIA.skippedFonts')).toBe(null);
+  });
+  it('can be chosen by family and style, with a warning; the family alone is its Regular', () => {
+    const run = setup();
+    run('AIA.warnings = []; AIA.fontCacheList = null');
+    expect(run('AIA.font("MiSans VF") === app.textFonts[2]')).toBe(true);
+    expect(run('AIA.warnings.length')).toBe(0);
+    expect(run('AIA.font("MiSans VF Bold") === app.textFonts[0]')).toBe(true);
+    expect(run('AIA.warnings.join()')).toMatch(/"MiSans VF Bold" was chosen by family and style.*preview/);
+    expect(run('AIA.cmd.fonts({ resolve: "MiSans VF Normal" }).name')).toBe('MiSans VF Normal');
   });
 });

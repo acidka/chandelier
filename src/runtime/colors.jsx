@@ -353,7 +353,7 @@
     }
     if (a.resolve !== undefined) {
       var f = A.font(a.resolve);
-      return { asked: a.resolve, name: f.name, family: f.family, style: f.style };
+      return { asked: a.resolve, name: A.fontName(f), family: f.family, style: f.style };
     }
     var all = A.fontList();
     var q = a.query !== undefined ? String(a.query).toLowerCase().replace(/[\s\-_]+/g, '') : null;

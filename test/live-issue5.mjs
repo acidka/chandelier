@@ -29,6 +29,22 @@ await call('run_script', { code: 'AIA.psName = function (f) { var n = String(f.n
 await call('find_items', { font: 'Arial Bold', fields: ['name', 'font'] }, { check: (v) => assert(v.items.length === 2 && v.items[0].font === 'Arial Bold', JSON.stringify(v.items)) });
 await call('preflight', {}, { check: (v) => assert(!v.checks.missing_font, 'no false missing_font: ' + JSON.stringify(v.checks.missing_font)) });
 await call('edit_text', { refs: ['name:font-check', 'name:font-check-2'], join: 'all' });
+// such a font can be chosen by family and style; every reader and the PDF export's variable-font warning name it so
+let vf = null;
+await call('run_script', { code: `var v = null;
+  for (var i = 0; i < app.textFonts.length && !v; i++) { var f = app.textFonts[i]; try { if (f.axisVector && f.axisVector.length) v = f; } catch (e) {} }
+  var bad = { 'Arial-BoldMT': 1, 'Arial-BoldItalicMT': 1 }; if (v) bad[v.name] = 1;
+  AIA.psName = function (f) { var n = String(f.name); if (bad.hasOwnProperty(n)) throw new Error("GFKU"); return n; };
+  return v ? v.family + ' ' + v.style : null;` }, { check: (v) => { vf = v.result ?? null; } });
+await call('fonts', { resolve: 'Arial Bold Italic' }, { check: (v) => assert(v.name === 'Arial Bold Italic', 'resolved: ' + v.name) });
+await call('create_text', { text: 'Font check 3', x: 10, y: 80, font: 'Arial Bold Italic', size: 12, name: 'font-check-3' });
+await call('run_script', { code: 'return String(AIA.find("font-check-3").textRange.characterAttributes.textFont.name);' }, { check: (v) => assert(v.result === 'Arial-BoldItalicMT', 'the font really set: ' + v.result) });
+if (vf) await call('create_text', { text: 'Variable', x: 10, y: 100, font: vf, size: 12, name: 'font-check-4' });
+else console.log('skip: no variable font installed');
+await call('document_info', {}, { check: (v) => assert(v.fonts['Arial Bold Italic'] && (!vf || v.fonts[vf]), JSON.stringify(v.fonts)) });
+await call('preflight', {}, { check: (v) => assert(!v.checks.missing_font && (!vf || v.checks.variable_font), JSON.stringify(v.checks)) });
+if (vf) await call('export', { format: 'pdf', path: join(tmp, 'vf.pdf'), artboards: [0] }, { check: (v, r) => assert(txt(r).includes(`Variable fonts in use (${vf})`), txt(r).slice(0, 400)) });
+await call('delete_items', { refs: vf ? ['name:font-check-3', 'name:font-check-4'] : 'name:font-check-3' });
 await call('run_script', { code: 'AIA.psName = function (f) { return String(f.name); }; return true;' });
 
 // A2: a reply over 20 000 characters stays valid JSON

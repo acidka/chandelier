@@ -509,8 +509,8 @@ $.global.AIA = (function () {
   var COMMON = ['Helvetica Neue', 'Arial', 'Inter', 'Roboto', 'Open Sans', 'Montserrat', 'Poppins', 'Lato', 'Source Sans 3',
     'Source Sans Pro', 'Myriad Pro', 'Futura', 'Avenir Next', 'Gill Sans', 'Georgia', 'PT Serif', 'Times New Roman',
     'Minion Pro', 'Merriweather', 'Playfair Display', 'Garamond'];
-  // Some installed fonts can't be read by scripts: their .name throws GFKU (issue #5: 8 entries of a variable
-  // font on Illustrator 31). One guarded pass lists the readable ones; A.fontAt is the hook a live test overrides.
+  // The .name of some installed fonts throws GFKU (issue #5: 8 entries of a variable font on Illustrator 31): they are
+  // listed as "Family Style". Entries with no readable family and style are skipped. Live tests override A.fontAt.
   A.fontAt = function (i) { return app.textFonts[i]; };
   // PostScript name of a font (throws for an unreadable one; a hook like A.fontAt)
   A.psName = function (f) { return String(f.name); };
@@ -520,31 +520,29 @@ $.global.AIA = (function () {
   };
   A.fontList = function () {
     if (A.fontCacheList) return A.fontCacheList;
-    var out = [], bad = 0, badFam = {}, badFonts = {}, n = app.textFonts.length;
+    var out = [], bad = 0, badFam = {}, n = app.textFonts.length;
     for (var i = 0; i < n; i++) {
       try {
         var tf = A.fontAt(i);
-        out.push({ font: tf, name: A.psName(tf), family: String(tf.family), style: String(tf.style) });
+        out.push({ font: tf, name: A.fontName(tf), family: String(tf.family), style: String(tf.style) });
       } catch (e) {
         bad++;
         try { badFam[String(app.textFonts[i].family)] = true; } catch (e2) {}
-        try { var bf = app.textFonts[i]; badFonts[String(bf.family) + ' ' + String(bf.style)] = bf; } catch (e3) {}
       }
     }
     var fams = [];
     for (var f in badFam) if (badFam.hasOwnProperty(f)) fams.push(f);
-    A.skippedFonts = bad ? { count: bad, families: fams, fonts: badFonts } : null;
+    A.skippedFonts = bad ? { count: bad, families: fams } : null;
     if (bad) A.warn(bad + ' font entr' + (bad === 1 ? 'y' : 'ies') + ' skipped' + (fams.length ? ' (' + fams.join(', ') + ')' : '') + ': scripts cannot read ' + (bad === 1 ? 'it' : 'them') + ', the font still works in Illustrator.');
     A.fontCacheList = out;
     return out;
   };
   // installed font by exact PostScript name, or null (getByName throws for a missing font, and for every name when
-  // an unreadable entry is installed: then the guarded list decides). An unreadable font is found by its A.fontName
+  // an unreadable entry is installed: then the guarded list decides). Names are those of A.fontName
   A.fontByName = function (name) {
     try { return app.textFonts.getByName(name); } catch (e) {}
     var all = A.fontList();
     for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i].font;
-    if (A.skippedFonts && A.skippedFonts.fonts.hasOwnProperty(name)) return A.skippedFonts.fonts[name];
     return null;
   };
   function commonFamilies() {
@@ -567,7 +565,7 @@ $.global.AIA = (function () {
         var tf = all[i], st = tf.style, fam = norm(tf.family);
         if (norm(tf.family + st) === want || norm(tf.name) === want) { f = tf.font; break; }
         if (fam === want) {
-          var rank = /^(regular|roman|book|normal)$/i.test(st) ? 2 : (/^medium$/i.test(st) ? 1 : 0);
+          var rank = /^regular$/i.test(st) ? 3 : (/^(roman|book|normal)$/i.test(st) ? 2 : (/^medium$/i.test(st) ? 1 : 0));
           if (famRegular === null || rank > famRank) { famRegular = tf.font; famRank = rank; }
         }
         if (prefix === null && norm(tf.name).indexOf(want) === 0) prefix = tf.font;
@@ -577,6 +575,7 @@ $.global.AIA = (function () {
       if (!f) f = famRegular !== null ? famRegular : prefix;
     }
     if (!f) throw new Error('Font not found: "' + name + '".' + (close.length ? ' Installed with that name: ' + close.join(', ') + '.' : (' Installed families to choose from: ' + commonFamilies().join(', ') + '.')) + ' Try the PostScript name, e.g. "Arial-BoldMT", or fonts {query}.');
+    try { A.psName(f); } catch (e2) { A.warn('Font "' + A.fontName(f) + '" was chosen by family and style: scripts cannot read its name. Check its weight in a preview.'); }
     fontCache[name] = f;
     return f;
   };
@@ -728,7 +727,7 @@ $.global.AIA = (function () {
     for (i = 0; i < (a.pstyles || []).length; i++) if (!has(doc.paragraphStyles, a.pstyles[i])) out.missing.pstyles.push(a.pstyles[i]);
     for (i = 0; i < (a.cstyles || []).length; i++) if (!has(doc.characterStyles, a.cstyles[i])) out.missing.cstyles.push(a.cstyles[i]);
     for (i = 0; i < (a.fonts || []).length; i++) {
-      try { out.fonts[a.fonts[i]] = { name: String(A.font(a.fonts[i]).name) }; } catch (e) { out.fonts[a.fonts[i]] = { error: String(e.message || e) }; }
+      try { out.fonts[a.fonts[i]] = { name: A.fontName(A.font(a.fonts[i])) }; } catch (e) { out.fonts[a.fonts[i]] = { error: String(e.message || e) }; }
     }
     return out;
   };
