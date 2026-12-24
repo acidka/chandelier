@@ -4,7 +4,7 @@ Chandelier is an MCP server that lets AI agents work in Adobe Illustrator **fast
 ~5 ms per call), with **few calls** (batches, one-call checks and finishes) and with **full scripting power** when the
 tools aren't enough. The [README](../README.md) is the short tour; this folder is the source of truth.
 
-> Status: **0.11.0** (2026-12-23): npm `chandelier-mcp`, MCP Registry, Claude Code plugin, Cursor plugin, Claude
+> Status: **0.11.1** (2026-12-24): npm `chandelier-mcp`, MCP Registry, Claude Code plugin, Cursor plugin, Claude
 > Desktop bundle; macOS and Windows; 36 tools (37 with the panel's `events`), among them `scene` (an image → an
 > editable vector scene), print checks and trapping, stable error codes, a headless `run` CLI and a written [support policy and 1.0 contract](contract.md); the [Chandelier panel](panel-plan.md)
 > (out of experimental since 0.9.0). Releases: [CHANGELOG](../CHANGELOG.md); what's open: [roadmap](roadmap.md).

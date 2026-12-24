@@ -8,7 +8,7 @@ the [roadmap](roadmap.md#production-grade-before-10-owner-2026-12-15); tick them
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
 
-## Where it stands now (2026-12-23, 0.11.0)
+## Where it stands now (2026-12-24, 0.11.1)
 
 - CI is green and gates releases: unit tests on every push to `develop` (GitHub's macOS and Windows machines),
   and the live suite on the self-hosted Mac before a tag publishes. 625 unit tests (also on Windows in CI); 32 live suites on macOS; the typical-job budget (O4) checked before each release.

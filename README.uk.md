@@ -247,7 +247,7 @@ x64 Illustrator.
 <a id="status"></a>
 ## Статус
 
-Поточний реліз: **0.11.0** (2026-12-23) для macOS і Windows — npm, MCP Registry, плагін Claude Code і пакет Claude Desktop.
+Поточний реліз: **0.11.1** (2026-12-24) для macOS і Windows — npm, MCP Registry, плагін Claude Code і пакет Claude Desktop.
 Нове в 0.11: `documents {action: "package"}` збирає теку для друкарні (файл .ai, зв'язані файли, звіт); `modify_items {link}` перепідключає зображення; табуляція з лідерами й текст, що перетікає між фреймами; `path_ops` `simplify`, `blend`, `flatten`; текст із кількох рядків — один об'єкт (`edit_text {join}` з'єднує розбиті рядки).
 
 Усі релізи: [CHANGELOG](CHANGELOG.md); що далі: [roadmap](docs/roadmap.md); уся документація (англійською):

@@ -252,7 +252,7 @@ Entscheidungen: [plan](docs/plan.md).
 <a id="status"></a>
 ## Status
 
-Aktuelle Version: **0.11.0** (2026-12-23) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
+Aktuelle Version: **0.11.1** (2026-12-24) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
 Claude-Desktop-Paket.
 Neu in 0.11: `documents {action: "package"}` stellt einen Ordner für die Druckerei zusammen (Kopie der .ai-Datei, verknüpfte Dateien, Bericht); `modify_items {link}` verknüpft Bilder neu; Tabulatoren mit Füllzeichen und Text, der über mehrere Rahmen läuft; `path_ops` `simplify`, `blend` und `flatten`; ein mehrzeiliger Text ist ein Objekt (`edit_text {join}` fügt getrennte Zeilen zusammen).
 

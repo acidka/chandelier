@@ -237,7 +237,7 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="status"></a>
 ## 상태
 
-현재 릴리스: **0.11.0**(2026-12-23), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
+현재 릴리스: **0.11.1**(2026-12-24), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
 0.11의 새 기능: `documents {action: "package"}`가 인쇄소용 폴더(.ai 사본, 연결된 파일, 보고서)를 만듭니다. `modify_items {link}`로 이미지를 다시 연결합니다. 리더가 있는 탭과 여러 프레임으로 이어지는 텍스트. `path_ops`의 `simplify`, `blend`, `flatten`. 여러 줄 텍스트는 하나의 개체입니다(`edit_text {join}`이 나뉜 줄을 합칩니다).
 
 모든 릴리스: [CHANGELOG](CHANGELOG.md), 앞으로의 계획: [roadmap](docs/roadmap.md), 전체 문서(영어): [docs](docs/README.md).
