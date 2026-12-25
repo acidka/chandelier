@@ -251,7 +251,7 @@ chamada), e o painel envia ao servidor o que você seleciona e escreve. Arquitet
 <a id="status"></a>
 ## Status
 
-Versão atual: **0.11.1** (2026-12-24) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
+Versão atual: **0.11.2** (2026-12-25) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
 Claude Desktop.
 Novo na 0.11: `documents {action: "package"}` monta uma pasta para a gráfica (cópia do .ai, arquivos vinculados, relatório); `modify_items {link}` revincula imagens; tabulações com preenchimento e texto que continua em vários quadros; `path_ops` `simplify`, `blend` e `flatten`; um texto de várias linhas é um único objeto (`edit_text {join}` junta as linhas separadas).
 

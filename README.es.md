@@ -252,7 +252,7 @@ por llamada), y el panel envía al servidor lo que seleccionas y escribes. Arqui
 <a id="status"></a>
 ## Estado
 
-Versión actual: **0.11.1** (2026-12-24) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
+Versión actual: **0.11.2** (2026-12-25) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
 Claude Desktop.
 Novedades de la 0.11: `documents {action: "package"}` prepara una carpeta para la imprenta (copia del .ai, archivos vinculados, informe); `modify_items {link}` vuelve a vincular imágenes; tabulaciones con relleno y texto que continúa en varios marcos; `path_ops` `simplify`, `blend` y `flatten`; un texto de varias líneas es un solo objeto (`edit_text {join}` une las líneas separadas).
 

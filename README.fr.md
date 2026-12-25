@@ -258,7 +258,7 @@ runtime se recharge tout seul quand Illustrator redémarre. En mode panneau, les
 <a id="status"></a>
 ## État
 
-Version actuelle : **0.11.1** (2026-12-24) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
+Version actuelle : **0.11.2** (2026-12-25) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
 Desktop.
 Nouveau dans la 0.11 : `documents {action: "package"}` prépare un dossier pour l’imprimeur (copie du .ai, fichiers liés, rapport) ; `modify_items {link}` relie à nouveau les images ; tabulations avec points de suite et texte qui se poursuit dans plusieurs blocs ; `path_ops` `simplify`, `blend` et `flatten` ; un texte de plusieurs lignes est un seul objet (`edit_text {join}` réunit les lignes séparées).
 

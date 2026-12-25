@@ -243,7 +243,7 @@ Illustrator が必要です。
 <a id="status"></a>
 ## ステータス
 
-現在のリリース：**0.11.1**（2026-12-24）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
+現在のリリース：**0.11.2**（2026-12-25）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
 バンドル。
 0.11 の新機能：`documents {action: "package"}` が印刷所向けのフォルダー（.ai のコピー、リンクファイル、レポート）を作成。`modify_items {link}` で画像を再リンク。リーダー付きタブと、複数のフレームに続くテキスト。`path_ops` の `simplify`、`blend`、`flatten`。複数行のテキストは 1 つのオブジェクトに（`edit_text {join}` が分かれた行を結合）。
 
