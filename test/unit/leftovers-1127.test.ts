@@ -73,13 +73,36 @@ describe('a font whose PostScript name scripts cannot read (C37)', () => {
     expect(run('AIA.fontByName("MiSans VF Black")')).toBe(null);
     expect(run('AIA.skippedFonts')).toBe(null);
   });
-  it('can be chosen by family and style, with a warning; the family alone is its Regular', () => {
+  it('can be chosen by family and style without a warning; the family alone is its Regular', () => {
     const run = setup();
     run('AIA.warnings = []; AIA.fontCacheList = null');
     expect(run('AIA.font("MiSans VF") === app.textFonts[2]')).toBe(true);
-    expect(run('AIA.warnings.length')).toBe(0);
     expect(run('AIA.font("MiSans VF Bold") === app.textFonts[0]')).toBe(true);
-    expect(run('AIA.warnings.join()')).toMatch(/"MiSans VF Bold" was chosen by family and style.*preview/);
+    expect(run('AIA.warnings.length')).toBe(0);
     expect(run('AIA.cmd.fonts({ resolve: "MiSans VF Normal" }).name')).toBe('MiSans VF Normal');
+  });
+});
+
+describe('startupPreset on localised Illustrator (C50)', () => {
+  it('picks Print via getPresetFileOfType regardless of locale', () => {
+    const { ctx } = loadRuntime();
+    vm.runInContext(`(function () {
+      globalThis.DocumentPresetType = { Print: 1 };
+      app.startupPresetsList = ['胶片和视频', 'Web', '打印'];
+      app.getPresetFileOfType = function (t) { return t === 1 ? { name: encodeURI('打印.ai') } : null; };
+    })()`, ctx);
+    expect(vm.runInContext('AIA.startupPreset()', ctx)).toBe('打印');
+  });
+  it('falls back to localised Print names when getPresetFileOfType is absent or NFD-mismatched', () => {
+    const { ctx } = loadRuntime();
+    vm.runInContext(`(function () {
+      app.startupPresetsList = ['胶片和视频', '打印', 'Web'];
+      app.getPresetFileOfType = function () { throw new Error('no'); };
+    })()`, ctx);
+    expect(vm.runInContext('AIA.startupPreset()', ctx)).toBe('打印');
+    vm.runInContext(`app.startupPresetsList = ['フィルムとビデオ', 'プリント'];`, ctx);
+    expect(vm.runInContext('AIA.startupPreset()', ctx)).toBe('プリント');
+    vm.runInContext(`app.startupPresetsList = ['필름 및 비디오', '인쇄'];`, ctx);
+    expect(vm.runInContext('AIA.startupPreset()', ctx)).toBe('인쇄');
   });
 });

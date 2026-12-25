@@ -575,7 +575,6 @@ $.global.AIA = (function () {
       if (!f) f = famRegular !== null ? famRegular : prefix;
     }
     if (!f) throw new Error('Font not found: "' + name + '".' + (close.length ? ' Installed with that name: ' + close.join(', ') + '.' : (' Installed families to choose from: ' + commonFamilies().join(', ') + '.')) + ' Try the PostScript name, e.g. "Arial-BoldMT", or fonts {query}.');
-    try { A.psName(f); } catch (e2) { A.warn('Font "' + A.fontName(f) + '" was chosen by family and style: scripts cannot read its name. Check its weight in a preview.'); }
     fontCache[name] = f;
     return f;
   };
@@ -1330,12 +1329,27 @@ $.global.AIA = (function () {
       return o;
     });
   };
+  // Startup profile for new documents: Print, locale-independent (quirk C50).
+  // Falling back to startupPresetsList[0] on locales where Film & Video comes first (e.g. zh_CN) adds a 14400 pt 2nd artboard.
   function startupPreset() {
     var l = app.startupPresetsList, i;
-    // localised names: "Print" (en), "\u041f\u0435\u0447\u0430\u0442\u044c" (ru), ...
-    for (i = 0; i < l.length; i++) if (/^(Print|Impression|Drucken|Imprimir|Stampa|Afdrukken)$/.test(l[i]) || l[i] === '\u041f\u0435\u0447\u0430\u0442\u044c') return l[i];
+    try {
+      var pf = app.getPresetFileOfType(DocumentPresetType.Print);
+      if (pf && pf.name) {
+        var pn = decodeURI(pf.name).replace(/\.ai$/i, '');
+        for (i = 0; i < l.length; i++) if (l[i] === pn) return l[i];
+      }
+    } catch (e) {}
+    // fallback if getPresetFileOfType is unavailable or its filename differs (e.g. NFD): localised "Print" names
+    var PRINT = /^(Print|Impression|Drucken|Imprimir|Stampa|Afdrukken|Druk|Tisk|Utskrift|Udskriv)$/;
+    var PRINT_U = ['\u041f\u0435\u0447\u0430\u0442\u044c', '\u0414\u0440\u0443\u043a', '\u6253\u5370', '\u5217\u5370', '\u30d7\u30ea\u30f3\u30c8', '\uc778\uc1c4', 'Yazd\u0131r', 'Nyomtat\u00e1s'];
+    for (i = 0; i < l.length; i++) {
+      if (PRINT.test(l[i])) return l[i];
+      for (var j = 0; j < PRINT_U.length; j++) if (l[i] === PRINT_U[j]) return l[i];
+    }
     return l[0];
   }
+  A.startupPreset = startupPreset;
   var DOC = {};
   DOC.list = function () { return A.docList(); };
   // New document via DocumentPreset (never touches rulerOrigin, quirk B11). Sizes in session units.
@@ -1364,6 +1378,8 @@ $.global.AIA = (function () {
     }
     if (a.color !== 'rgb') p.rasterResolution = DocumentRasterResolution.HighResolution;
     var d = app.documents.addDocument(startupPreset(), p);
+    // safety net: if a fallback startup profile still added extra artboards (e.g. Film & Video's 14400 pt board), trim them
+    while (d.artboards.length > n) d.artboards.remove(d.artboards.length - 1);
     var names = a.artboard_names || [];
     for (var i = 0; i < d.artboards.length && i < names.length; i++) if (names[i]) d.artboards[i].name = names[i];
     d.artboards.setActiveArtboardIndex(0);
