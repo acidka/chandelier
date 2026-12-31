@@ -8,15 +8,15 @@ the [roadmap](roadmap.md#production-grade-before-10-owner-2026-12-15); tick them
 
 Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** ≤ 1 day · **M** a few days · **L** a week or more.
 
-## Where it stands now (2026-12-25, 0.11.2)
+## Where it stands now (2026-12-31, 0.12.0)
 
 - CI is green and gates releases: unit tests on every push to `develop` (GitHub's macOS and Windows machines),
-  and the live suite on the self-hosted Mac before a tag publishes. 625 unit tests (also on Windows in CI); 32 live suites on macOS; the typical-job budget (O4) checked before each release.
+  and the live suite on the self-hosted Mac before a tag publishes. 649 unit tests (also on Windows in CI); 33 live suites on macOS; the typical-job budget (O4) checked before each release.
 - `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
 - Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
   summary; the opt-in call log (O3) since 2026-12-17.
 - The panel is out of experimental; still unsigned (`PlayerDebugMode`) and not run on x64 Windows (V3, R6 skipped).
-- Tool list 60.3 of 62.5 KB (61.1 on `develop` with `doc`, 2026-12-31).
+- Tool list 61.1 of 62.5 KB.
 - Support policy and the 1.0 contract written ([contract.md](contract.md)); `docs/api/contract.json` + unit test `contract` catch a break.
 - Left before 1.0: R3, two Illustrator versions in one live run (runner ready; only one installed on the release Mac).
 

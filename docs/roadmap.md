@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-31 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.11.2** (2026-12-25). What each release added and the dated log of every change:
+Current release: **0.12.0** (2026-12-31). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their
@@ -40,7 +40,7 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 
 ### Several documents at once (owner, 2026-12-31)
 
-- [x] ✅ `doc` on every call (`src/tools/doc.ts`, not released yet): agents that share one server each work in their own document
+- [x] ✅ `doc` on every call (`src/tools/doc.ts`, 0.12.0): agents that share one server each work in their own document
 - [x] ✅ Live run of `test/live-parallel-docs.mjs` (2026-12-31, macOS): two documents built, saved and exported at the same time, nothing in the wrong one
 - [ ] ⏳ Field test: two subagents, one document each, against one after the other
 - [ ] 🧊 Real parallelism: one server per installed Illustrator version (`CHANDELIER_APP`), to try with R3's second version
@@ -50,10 +50,10 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 
 - [ ] ⏳ Recreate suite: case 03 waits for a better reference; the owner adds a logo, an illustration, a poster and a
   label (cases live in the git-ignored `tmp/recreate-suite/`)
-- [x] ✅ PerfectVector parity (owner, 2026-11-28; done 2026-12-31, not released yet): mean match 99.17 % on their 8-image
+- [x] ✅ PerfectVector parity (owner, 2026-11-28; done 2026-12-31, 0.12.0): mean match 99.17 % on their 8-image
   benchmark (target ≥ 99.0 %; 0.8.0: 98.81 %; theirs 99.13) with 7 399 anchors (≤ 8 000; theirs 7 751), by render and
   compare (`src/scene/agree.ts`, [journal](research/perfectvector.md#2026-12-31--render-and-compare-parity-reached)).
-  Live build the same (`tmp/perfectvector/out/pv-bench-live-agree.ai`). Open: the owner's look; the README's numbers change with the release that ships it
+  Live build the same (`tmp/perfectvector/out/pv-bench-live-agree.ai`). Open: the owner's look
 - [ ] 🧊 Fox eyes (owner: "not critical"): a brownish JPEG fringe sliver in an ink of its own under each eye, and the
   dark lower eyelid line drawn thinner than the original
 - [ ] 🧊 The lemon's lines are drawn thinner than the original and lose their faint tapered tails; a variable-width
@@ -126,6 +126,7 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 | 🎯 0.9.1 — for MCP clients | 2026-12-17 | From photoshop-mcp: tool annotations, `next` in errors, update notice, one-click install for Cursor and VS Code and a Cursor plugin; #5 re-test fixes (malformed ref `E_ARGS`, `{ok:false}` step `E_SCRIPT`); all 24 macOS live suites green |
 | 🎯 0.10 — toward 1.0 | 2026-12-17 | From photoshop-mcp: MCP prompts per recipe, `status {capabilities}`, `fonts {install}`, `preview` as an MCP App. Pre-1.0 P1 ([plan](production-plan.md)): server/panel compatibility test (R4), opt-in call log (O3), job budget in the live workflow (O4), `~/.chandelier` private on Windows by SID and a loopback-only panel socket (S2), write lock per document (F1), `batch {dry_run}` (F2), `chandelier-mcp run` (F3), `chandelier-mcp try` (P2), support policy and 1.0 contract with a snapshot test ([contract.md](contract.md), D2, D3). #5 leftovers: `duplicate_items {to_document}` (B11), `place {max_ppi}` (B10), one `status {call}` shape. R3 left |
 | 🎯 0.11 — print and layout jobs | 2026-12-23 | From other Adobe servers ([notes](research/adobe-mcp-servers.md)): `documents {package}`, relink, `tabs` and `flow`, `path_ops` `simplify` / `blend` / `flatten`, `menu_command` names, object-model lint; one text object for several lines (owner). Windows live run on hold |
+| 🎯 0.12 — several documents at once | 2026-12-31 | `doc` on every call ([D17](plan.md#d17--several-documents-at-once-doc-on-the-call--decided-owner-2026-12-31)); `scene` render and compare: PerfectVector's benchmark 98.81 → 99.17 % (theirs 99.13); the live runner for several Illustrator versions; quiet tests |
 
 ## Rejected ❌
 

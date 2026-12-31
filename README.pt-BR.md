@@ -37,7 +37,7 @@ Desktop, Cursor e outros clientes MCP) trabalhem no **Adobe Illustrator**: criar
 editá-los, ver o resultado e exportar. Ele mantém **uma conexão persistente** com o Illustrator, então uma chamada custa
 **~5 ms em vez de ~330 ms**, e uma página inteira é montada em **uma chamada**. `scene` transforma uma imagem em formas
 vetoriais editáveis (tintas, regiões, bordas compartilhadas suaves; folhas e caules como formas limpas) em uma chamada;
-novidade na 0.8: vetorização mais limpa de ilustrações JPEG, perto do PerfectVector no próprio benchmark dele (98,81 %
+novidade na 0.12: vetorização mais precisa, no nível do PerfectVector no próprio benchmark dele (99,17 %
 contra 99,13 % de correspondência de pixels, com menos pontos de ancoragem). Há também um
 [painel dentro do Illustrator](#chandelier-panel) para conversar com o agente sobre o que
 está selecionado.
@@ -149,7 +149,7 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
   compartilhada uma única vez e monta formas editáveis empilhadas com amostras globais em um só passo de desfazer;
   edições (mesclar, recolorir, remover, texto, degradês) e uma passada `refine` que compara o resultado com a imagem. No
   [benchmark público do PerfectVector](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 imagens, 2026-12-02): 7 399 âncoras e 98,81 % de correspondência na 0.8, contra 19 118 e 96,82 % na 0.6
+  (8 imagens, 2026-12-31): 7 399 âncoras e 99,17 % de correspondência na 0.12, contra 98,81 % na 0.8 e 19 118 e 96,82 % na 0.6
   (PerfectVector: 7 751, 99,13 %). Feito para ilustração orgânica; layouts e textos continuam sendo montados por medição.
 - **Pronto para gráfica.** Documentos CMYK com sangria real, amostras globais de escala e cores especiais, estilos de
   parágrafo e caractere, exportação PDF/X-4 com caixas de corte e sangria exatas e output intents (FOGRA39, GRACoL…),
@@ -251,7 +251,7 @@ chamada), e o painel envia ao servidor o que você seleciona e escreve. Arquitet
 <a id="status"></a>
 ## Status
 
-Versão atual: **0.11.2** (2026-12-25) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
+Versão atual: **0.12.0** (2026-12-31) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
 Claude Desktop.
 Novo na 0.11: `documents {action: "package"}` monta uma pasta para a gráfica (cópia do .ai, arquivos vinculados, relatório); `modify_items {link}` revincula imagens; tabulações com preenchimento e texto que continua em vários quadros; `path_ops` `simplify`, `blend` e `flatten`; um texto de várias linhas é um único objeto (`edit_text {join}` junta as linhas separadas).
 

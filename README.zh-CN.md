@@ -34,8 +34,8 @@
 **Chandelier** 是一个 [MCP](https://modelcontextprotocol.io) 服务器，让 AI 智能体（Claude Code、Claude Desktop、
 Cursor 及其他 MCP 客户端）在 **Adobe Illustrator** 中工作：制作可直接印刷的文档、编辑、查看结果并导出。它与
 Illustrator 保持**一个持久连接**，因此每次调用只需 **约 5 毫秒，而不是约 330 毫秒**，整页内容可在**一次调用**中完成。
-`scene` 一次调用即可把图像变成可编辑的矢量形状（色块、区域、平滑的共享边缘，叶子和茎干画成干净的形状）；0.8 新增：
-JPEG 插图的描摹更干净，在 PerfectVector 自己的基准上接近它（像素匹配 98.81 % 对 99.13 %，锚点更少）。另有一个
+`scene` 一次调用即可把图像变成可编辑的矢量形状（色块、区域、平滑的共享边缘，叶子和茎干画成干净的形状）；0.12 新增：
+描摹更精确，在 PerfectVector 自己的基准上与它持平（像素匹配 99.17 % 对 99.13 %，锚点更少）。另有一个
 [Illustrator 内置面板](#chandelier-panel)，可就选中的内容与智能体对话。
 
 > *Chandelier* 在乌克兰语中是 *люстра*（吊灯），而乌克兰设计师把 Illustrator 叫作「люстра」。这是一个悬挂在
@@ -137,7 +137,7 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 - **图像转矢量。** `scene` 读取图像（或其一部分），找出色块和区域，每条共享边只拟合一次，并在一个撤销步骤中构建
   带全局色板的可编辑叠放形状；支持编辑（合并、改色、删除、文字、渐变）以及把结果与图像对比的 `refine`。在
   [PerfectVector 的公开描摹基准](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  （8 张图，2026-12-02）上：0.8 为 7 399 个锚点、98.81 % 像素匹配，0.6 为 19 118 和 96.82 %（PerfectVector：7 751、
+  （8 张图，2026-12-31）上：0.12 为 7 399 个锚点、99.17 % 像素匹配，0.8 为 98.81 %，0.6 为 19 118 和 96.82 %（PerfectVector：7 751、
   99.13 %）。适用于有机插图；版式和文字仍按测量来构建。
 - **可直接印刷。** 带真实出血的 CMYK 文档，全局印刷色和专色色板，段落和字符样式，带精确裁切框、出血框和输出意图
   （FOGRA39、GRACoL…）的 PDF/X-4 导出，自动陷印（Illustrator 的陷印）和黑色叠印，颜色转换。`preflight` 检查要紧的问题（CMYK 中的 RGB、缺失字体、
@@ -226,7 +226,7 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 <a id="status"></a>
 ## 状态
 
-当前版本：**0.11.2**（2026-12-25），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
+当前版本：**0.12.0**（2026-12-31），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
 0.11 新增：`documents {action: "package"}` 为印刷厂打包文件夹（.ai 副本、链接文件、报告）；`modify_items {link}` 重新链接图片；带前导符的制表位，以及在多个文本框之间串接的文本；`path_ops` 的 `simplify`、`blend`、`flatten`；多行文本是一个对象（`edit_text {join}` 合并被拆开的行）。
 
 所有版本：[CHANGELOG](CHANGELOG.md)；后续计划：[roadmap](docs/roadmap.md)；全部文档（英文）：[docs](docs/README.md)。

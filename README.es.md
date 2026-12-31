@@ -37,8 +37,8 @@ Claude Desktop, Cursor y otros clientes MCP) trabajar en **Adobe Illustrator**: 
 editarlos, ver el resultado y exportarlo. Mantiene **una conexión persistente** con Illustrator, así que una llamada
 cuesta **~5 ms en lugar de ~330 ms**, y una página entera se construye en **una sola llamada**. `scene` convierte una
 imagen en formas vectoriales editables (tintas, regiones, bordes compartidos suaves; hojas y tallos como formas
-limpias) en una llamada; novedad en 0.8: un calco más limpio de ilustraciones JPEG, cerca de PerfectVector en su propio
-benchmark (98,81 % frente a 99,13 % de coincidencia de píxeles, con menos puntos de ancla). También hay un
+limpias) en una llamada; novedad en 0.12: un calco más preciso, a la par de PerfectVector en su propio
+benchmark (99,17 % frente a 99,13 % de coincidencia de píxeles, con menos puntos de ancla). También hay un
 [panel dentro de Illustrator](#chandelier-panel) para hablar con el agente sobre lo que
 tienes seleccionado.
 
@@ -150,7 +150,7 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
   compartido una sola vez y construye formas editables apiladas con muestras globales en un solo paso de deshacer;
   ediciones (unir, recolorear, eliminar, texto, degradados) y una pasada `refine` que compara el resultado con la imagen.
   En el [benchmark público de PerfectVector](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 imágenes, 2026-12-02): 7 399 anclas y 98,81 % de coincidencia en 0.8, desde 19 118 y 96,82 % en 0.6
+  (8 imágenes, 2026-12-31): 7 399 anclas y 99,17 % de coincidencia en 0.12, desde 98,81 % en 0.8 y 19 118 y 96,82 % en 0.6
   (PerfectVector: 7 751, 99,13 %). Pensado para ilustración orgánica; maquetas y textos se siguen construyendo midiendo.
 - **Listo para imprenta.** Documentos CMYK con sangrado real, muestras globales de cuatricromía y tintas planas, estilos
   de párrafo y carácter, exportación PDF/X-4 con cajas de corte y sangrado exactas e intents de salida (FOGRA39,
@@ -252,7 +252,7 @@ por llamada), y el panel envía al servidor lo que seleccionas y escribes. Arqui
 <a id="status"></a>
 ## Estado
 
-Versión actual: **0.11.2** (2026-12-25) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
+Versión actual: **0.12.0** (2026-12-31) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
 Claude Desktop.
 Novedades de la 0.11: `documents {action: "package"}` prepara una carpeta para la imprenta (copia del .ai, archivos vinculados, informe); `modify_items {link}` vuelve a vincular imágenes; tabulaciones con relleno y texto que continúa en varios marcos; `path_ops` `simplify`, `blend` y `flatten`; un texto de varias líneas es un solo objeto (`edit_text {join}` une las líneas separadas).
 

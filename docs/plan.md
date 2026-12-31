@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-25 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
+Last updated: 2026-12-31 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
 
 ## 1. Why this project exists
 
@@ -285,11 +285,11 @@ thinking time, not Illustrator's. `batch` steps, nested exports and `batch {file
 ## 6. Tool catalogue
 
 Every mutating tool can also be a `batch` step: `{"tool": "create_shape", "args": {...}}`.
-Status 2026-12-25 (0.11.2): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
+Status 2026-12-31 (0.12.0): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
 tool profile and `events` (37) only in panel mode. Every tool carries MCP annotations (0.9.1: read-only, additive,
 idempotent, local only; [API reference](api/README.md#talking-to-the-server)), and every error a stable `code`, `ran`
 and, for most codes, `next` ([errors](api/README.md#errors)). Crop marks are an `artboards` action.
-Every tool but `status`, `configure` and `fonts` takes `doc`, the open document to run in ([D17](#d17--several-documents-at-once-doc-on-the-call--decided-owner-2026-12-31); on `develop`, not released yet).
+Every tool but `status`, `configure` and `fonts` takes `doc`, the open document to run in ([D17](#d17--several-documents-at-once-doc-on-the-call--decided-owner-2026-12-31); since 0.12.0).
 MVP-0's `inspect` became `document_info`. Create tools also take `items:[…]` for many objects in one call.
 
 | # | Tool | Actions / what it does | Phase |

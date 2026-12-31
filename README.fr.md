@@ -37,8 +37,8 @@ Desktop, Cursor et autres clients MCP) de travailler dans **Adobe Illustrator** 
 l'impression, les modifier, regarder le résultat et l'exporter. Il garde **une connexion persistante** avec Illustrator :
 un appel coûte **~5 ms au lieu de ~330 ms**, et une page entière se construit en **un seul appel**. `scene` transforme
 une image en formes vectorielles modifiables (encres, zones, bords partagés lisses ; feuilles et tiges en formes nettes)
-en un appel ; nouveau en 0.8 : une vectorisation plus propre des illustrations JPEG, proche de PerfectVector sur son
-propre benchmark (98,81 % contre 99,13 % de pixels identiques, avec moins de points d'ancrage). Il y a aussi un
+en un appel ; nouveau en 0.12 : une vectorisation plus précise, au niveau de PerfectVector sur son
+propre benchmark (99,17 % contre 99,13 % de pixels identiques, avec moins de points d'ancrage). Il y a aussi un
 [panneau dans Illustrator](#chandelier-panel) pour discuter avec l'agent de votre sélection.
 
 > *Chandelier* se dit *люстра* (lustre) en ukrainien, et « люстра » est le surnom qu'ont les designers ukrainiens pour
@@ -150,7 +150,7 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
   d'annulation ; retouches (fusionner, recolorer, supprimer, texte, dégradés) et une passe `refine` qui compare le
   résultat à l'image. Sur le
   [benchmark public de PerfectVector](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 images, 2026-12-02) : 7 399 points d'ancrage et 98,81 % de pixels identiques en 0.8, contre 19 118 et 96,82 % en
+  (8 images, 2026-12-31) : 7 399 points d'ancrage et 99,17 % de pixels identiques en 0.12, contre 98,81 % en 0.8 et 19 118 et 96,82 % en
   0.6 (PerfectVector : 7 751, 99,13 %). Pensé pour l'illustration organique ; mises en page et textes restent construits
   à partir de mesures.
 - **Prêt pour l'impression.** Documents CMJN avec vrai fond perdu, nuances globales quadri et tons directs, styles de
@@ -258,7 +258,7 @@ runtime se recharge tout seul quand Illustrator redémarre. En mode panneau, les
 <a id="status"></a>
 ## État
 
-Version actuelle : **0.11.2** (2026-12-25) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
+Version actuelle : **0.12.0** (2026-12-31) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
 Desktop.
 Nouveau dans la 0.11 : `documents {action: "package"}` prépare un dossier pour l’imprimeur (copie du .ai, fichiers liés, rapport) ; `modify_items {link}` relie à nouveau les images ; tabulations avec points de suite et texte qui se poursuit dans plusieurs blocs ; `path_ops` `simplify`, `blend` et `flatten` ; un texte de plusieurs lignes est un seul objet (`edit_text {join}` réunit les lignes séparées).
 

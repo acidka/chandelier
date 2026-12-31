@@ -33,8 +33,8 @@
 Cursor and other MCP clients — work in **Adobe Illustrator**: build print-ready documents, edit them, look at the
 result and export. It keeps **one persistent connection** to Illustrator, so a call costs **~5 ms instead of
 ~330 ms**, and a whole page is built in **one call**. `scene` turns an image into editable vector shapes (inks,
-regions, smooth shared edges, leaves and stems drawn as clean shapes) in one call; new in 0.8: cleaner tracing of JPEG
-artwork, close to PerfectVector on its own benchmark (98.81 % vs 99.13 % pixel match, with fewer anchors). Also there: a [panel inside Illustrator](#chandelier-panel) where you chat with
+regions, smooth shared edges, leaves and stems drawn as clean shapes) in one call; new in 0.12: more accurate tracing,
+level with PerfectVector on its own benchmark (99.17 % vs 99.13 % pixel match, with fewer anchors). Also there: a [panel inside Illustrator](#chandelier-panel) where you chat with
 the agent about what you have selected.
 
 > *Chandelier* is *люстра* in Ukrainian, and «люстра» is what Ukrainian designers call Illustrator. A project that
@@ -184,7 +184,7 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   gradients) and a `refine` pass that compares the build with the image. Edges sit on sub-pixel positions, and shapes
   that look like a leaf, stem, capsule, rounded box or handle are drawn as that shape with few anchors. On
   [PerfectVector's public tracer benchmark](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 images, 2026-12-02): 7 399 anchors and 98.81 % pixel match in 0.8, from 19 118 and 96.82 % in 0.6
+  (8 images, 2026-12-31): 7 399 anchors and 99.17 % pixel match in 0.12, from 98.81 % in 0.8 and 19 118 and 96.82 % in 0.6
   (PerfectVector: 7 751, 99.13 %). Meant for organic artwork; layouts and type are still built from measurements.
 - **Print-ready.** CMYK documents with real bleed, global process and spot swatches, paragraph and character styles,
   PDF/X-4 export with exact trim and bleed boxes and output intents (FOGRA39, GRACoL…), automatic traps (Illustrator's Trap: spread or
@@ -308,13 +308,13 @@ behind them: [plan](docs/plan.md).
 
 ## Status
 
-Current release: **0.11.2** (2026-12-25) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
+Current release: **0.12.0** (2026-12-31) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
 
 | Release | Date | What it added |
 |---------|------|---------------|
+| **0.12.0** | 2026-12-31 | Several documents at once: every tool but `status`, `configure` and `fonts` takes `doc` (the name or path of an open document), so agents that share one server, such as subagents, can each work in their own document. A document that is not open is refused and nothing runs; Illustrator still runs one call at a time, and units are shared by the session. `scene` traces more accurately: after fitting, it compares its own render with the image and moves the outlines to match, with no extra anchors (99.17 % mean pixel match on PerfectVector's 8-image benchmark, from 98.81 %; theirs 99.13 %). Fixed: with the lean tool list, writes through `tools {call}` skipped the lock that keeps two servers from writing to one document |
 | **0.11.2** | 2026-12-25 | From a field report on Illustrator 31 (#5): fixed `documents {action: "new"}` creating an extra 14 400 × 14 400 pt artboard on localized Illustrators (e.g. `zh_CN`), where the Print startup profile wasn't matched and Illustrator fell back to Film & Video (now resolved locale-independently via `DocumentPresetType.Print`, with localized fallbacks and an extra-artboard guard). Confirmed live on Illustrator 31 that fonts with unreadable PostScript names (`MiSans VF`) render every weight distinctly and survive save/reopen and PDF/X-4 export; removed the per-call preview warning. |
 | **0.11.1** | 2026-12-24 | From a field report on Illustrator 31 (#5): fonts whose name scripts can't read (some weights of a variable font, e.g. `MiSans VF`) are listed and can be chosen by family and style (`font: "MiSans VF Bold"`), with a warning to check the weight in a preview; that Illustrator 31 renders each weight is not confirmed yet. Text already set in such a font no longer gets a false `missing_font` in `preflight`; `find_items {font}`, `document_info`, `edit_text {join}` and the PDF export's variable-font warning handle it too. A family name alone picks Regular first. ⚠ Breaking: a family name alone gives Regular where a Roman, Book or Normal listed earlier used to win; `fonts.skipped` counts only entries with no readable family and style |
-| **0.11.0** | 2026-12-23 | For print and layout jobs: `documents {action: "package"}` makes a folder for the printer (a copy of the .ai, its linked files relinked, a report on fonts, inks and preflight); `modify_items {link}` relinks images to a file or finds missing ones in a folder, and `"file:Logo*"` addresses every placement of a file; `tabs` (tab stops with leaders and decimal alignment) and `flow` (text running on through several frames); `path_ops` `simplify`, `blend` and `flatten` (transparency). A text of several lines is one object: `create_text` warns about stacked lines, `preflight` lists them (`split_text`), `edit_text {join}` joins them in place. Fixed: `get_items`, `preflight` and `swatches {recolor}` failed on documents with threaded text; `layers {template: true}` did nothing, now it locks the layer, makes it non-printing and dims its images; a wrong `menu_command` name now fails with the nearest known names. The new parts were not run on Windows with Illustrator. ⚠ Breaking: an unknown `menu_command` name is `E_ARGS` (was `E_MRAP`) |
 
 Earlier releases and the dated log of changes: [CHANGELOG](CHANGELOG.md). What's open and next: [roadmap](docs/roadmap.md).
 

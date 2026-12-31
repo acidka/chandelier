@@ -35,8 +35,8 @@
 작업하게 해 주는 [MCP](https://modelcontextprotocol.io) 서버입니다. 인쇄용 문서를 만들고, 편집하고, 결과를 보고,
 내보냅니다. Illustrator와 **하나의 지속 연결**을 유지하므로 호출 한 번에 **약 330 ms가 아니라 약 5 ms**가 걸리고, 한
 페이지 전체를 **한 번의 호출**로 만들 수 있습니다. `scene`은 이미지를 한 번의 호출로 편집 가능한 벡터 도형(잉크, 영역,
-매끄러운 공유 경계, 잎과 줄기는 깔끔한 도형으로)으로 바꿉니다. 0.8의 새 기능: JPEG 일러스트를 더 깔끔하게 트레이스하며,
-PerfectVector 자체 벤치마크에서 그에 근접합니다(픽셀 일치 98.81 % 대 99.13 %, 기준점은 더 적게). 선택한 대상에 대해
+매끄러운 공유 경계, 잎과 줄기는 깔끔한 도형으로)으로 바꿉니다. 0.12의 새 기능: 트레이스가 더 정확해져,
+PerfectVector 자체 벤치마크에서 그와 대등합니다(픽셀 일치 99.17 % 대 99.13 %, 기준점은 더 적게). 선택한 대상에 대해
 에이전트와 대화하는 [Illustrator 내 패널](#chandelier-panel)도 있습니다.
 
 > *Chandelier*는 우크라이나어로 *люстра*(샹들리에)이고, 우크라이나 디자이너들은 Illustrator를 「люстра」라고
@@ -140,7 +140,7 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
   쓰는 편집 가능한 도형을 실행 취소 한 단계로 만듭니다. 편집(병합, 색 변경, 삭제, 텍스트, 그레이디언트)과 결과를
   이미지와 비교하는 `refine`도 있습니다.
   [PerfectVector 공개 트레이스 벤치마크](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (이미지 8장, 2026-12-02)에서 0.8은 기준점 7 399개, 픽셀 일치 98.81 %(0.6은 19 118, 96.82 %; PerfectVector는 7 751,
+  (이미지 8장, 2026-12-31)에서 0.12는 기준점 7 399개, 픽셀 일치 99.17 %(0.8은 98.81 %, 0.6은 19 118, 96.82 %; PerfectVector는 7 751,
   99.13 %). 유기적인 일러스트용이며, 레이아웃과 글자는 여전히 측정해서 만듭니다.
 - **인쇄 준비 완료.** 실제 재단 여백이 있는 CMYK 문서, 전역 프로세스·별색 견본, 단락·문자 스타일, 정확한 재단 상자·
   재단 여백 상자와 출력 의도(FOGRA39, GRACoL…)가 있는 PDF/X-4 내보내기, 자동 트래핑(Illustrator 트랩)과 먹 중복 인쇄, 색상 변환. `preflight`는 중요한
@@ -237,7 +237,7 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="status"></a>
 ## 상태
 
-현재 릴리스: **0.11.2**(2026-12-25), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
+현재 릴리스: **0.12.0**(2026-12-31), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
 0.11의 새 기능: `documents {action: "package"}`가 인쇄소용 폴더(.ai 사본, 연결된 파일, 보고서)를 만듭니다. `modify_items {link}`로 이미지를 다시 연결합니다. 리더가 있는 탭과 여러 프레임으로 이어지는 텍스트. `path_ops`의 `simplify`, `blend`, `flatten`. 여러 줄 텍스트는 하나의 개체입니다(`edit_text {join}`이 나뉜 줄을 합칩니다).
 
 모든 릴리스: [CHANGELOG](CHANGELOG.md), 앞으로의 계획: [roadmap](docs/roadmap.md), 전체 문서(영어): [docs](docs/README.md).

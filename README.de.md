@@ -37,7 +37,7 @@ Cursor und andere MCP-Clients) in **Adobe Illustrator** arbeiten: druckfertige D
 Ergebnis ansehen und exportieren. Er hält **eine dauerhafte Verbindung** zu Illustrator, daher kostet ein Aufruf
 **~5 ms statt ~330 ms**, und eine ganze Seite entsteht in **einem Aufruf**. `scene` macht aus einem Bild in einem Aufruf
 bearbeitbare Vektorformen (Farben, Flächen, glatte gemeinsame Kanten; Blätter und Stiele als saubere Formen); neu in
-0.8: saubereres Nachzeichnen von JPEG-Illustrationen, nah an PerfectVector auf dessen eigenem Benchmark (98,81 % gegen
+0.12: genaueres Nachzeichnen, gleichauf mit PerfectVector auf dessen eigenem Benchmark (99,17 % gegen
 99,13 % Pixelübereinstimmung, mit weniger Ankerpunkten). Außerdem gibt es ein
 [Panel in Illustrator](#chandelier-panel), in dem du mit dem Agenten über deine Auswahl chattest.
 
@@ -149,7 +149,7 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
   Bearbeitungen (zusammenführen, umfärben, entfernen, Text, Verläufe) und ein `refine`-Durchgang, der das Ergebnis mit dem
   Bild vergleicht. Auf
   [PerfectVectors öffentlichem Benchmark](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 Bilder, 2026-12-02): 7 399 Ankerpunkte und 98,81 % Übereinstimmung in 0.8, von 19 118 und 96,82 % in 0.6
+  (8 Bilder, 2026-12-31): 7 399 Ankerpunkte und 99,17 % Übereinstimmung in 0.12, von 98,81 % in 0.8 und 19 118 und 96,82 % in 0.6
   (PerfectVector: 7 751, 99,13 %). Gedacht für organische Illustrationen; Layouts und Schrift werden weiter nach Maß gebaut.
 - **Druckfertig.** CMYK-Dokumente mit echtem Anschnitt, globale Prozess- und Volltonfarbfelder, Absatz- und
   Zeichenformate, PDF/X-4-Export mit exaktem Endformat- und Anschnittrahmen und Output-Intents (FOGRA39, GRACoL…),
@@ -252,7 +252,7 @@ Entscheidungen: [plan](docs/plan.md).
 <a id="status"></a>
 ## Status
 
-Aktuelle Version: **0.11.2** (2026-12-25) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
+Aktuelle Version: **0.12.0** (2026-12-31) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
 Claude-Desktop-Paket.
 Neu in 0.11: `documents {action: "package"}` stellt einen Ordner für die Druckerei zusammen (Kopie der .ai-Datei, verknüpfte Dateien, Bericht); `modify_items {link}` verknüpft Bilder neu; Tabulatoren mit Füllzeichen und Text, der über mehrere Rahmen läuft; `path_ops` `simplify`, `blend` und `flatten`; ein mehrzeiliger Text ist ein Objekt (`edit_text {join}` fügt getrennte Zeilen zusammen).
 
