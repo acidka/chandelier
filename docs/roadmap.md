@@ -54,7 +54,7 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 - [x] ✅ PerfectVector parity (owner, 2026-11-28; done 2026-12-31, 0.12.0): mean match 99.17 % on their 8-image
   benchmark (target ≥ 99.0 %; 0.8.0: 98.81 %; theirs 99.13) with 7 399 anchors (≤ 8 000; theirs 7 751), by render and
   compare (`src/scene/agree.ts`, [journal](research/perfectvector.md#2026-12-31--render-and-compare-parity-reached)).
-  Live build the same (`tmp/perfectvector/out/pv-bench-live-agree.ai`). Open: the owner's look
+  Live build the same (`tmp/perfectvector/out/pv-bench-live-agree.ai`). Owner's verdict (2026-12-31): "perfect - best of all times"
 - [ ] 🧊 Fox eyes (owner: "not critical"): a brownish JPEG fringe sliver in an ink of its own under each eye, and the
   dark lower eyelid line drawn thinner than the original
 - [ ] 🧊 The lemon's lines are drawn thinner than the original and lose their faint tapered tails; a variable-width
