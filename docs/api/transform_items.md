@@ -32,6 +32,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `as_group` | boolean |  | Use the bounds of all items together (rotate a selection as one). |
 | `copies` | number 1–1000 |  | Step and repeat: make this many copies, each transformed from the previous one. |
 | `scale_strokes` | boolean |  | Scale stroke widths too. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "transform_items", "args": {…}}`.
 
@@ -200,6 +201,9 @@ Response (`isError: true`):
     },
     "scale_strokes": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["refs"],

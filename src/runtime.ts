@@ -67,7 +67,17 @@ export class Runtime {
    * status {call} can be matched to a timed-out call (issue #5) */
   calls = 0;
   readonly prefix = randomBytes(3).toString('hex');
-  newId(): string { return `${this.prefix}-${++this.calls}`; }
+  newId(): string { return `${this.prefix}-${++this.root.calls}`; }
+  /** the runtime itself, also from a view of it (at) */
+  private readonly root: Runtime = this;
+  /** the document is given by the call (`doc`), not the session's: gone = refused, not "work in the active one" */
+  private pin = false;
+  /** This runtime for one call that names its document (its docKey): what other calls do to `doc` doesn't reach it. */
+  at(key: string): Runtime {
+    const v = Object.create(this) as Runtime;
+    v.doc = key; v.pin = true;
+    return v;
+  }
   /** the document this session works in (key of the active document after the last call); sent with every call so
    * the runtime brings it back to the front if the user switched windows in between */
   doc: string | null = null;
@@ -85,7 +95,7 @@ export class Runtime {
   async load(): Promise<void> {
     const m = await this.T.js(RUNTIME, 60);
     if (!m.ok) throw new RuntimeError({ ok: false, error: 'Could not load the runtime: ' + m.error, bridge: true });
-    this.loads++;
+    this.root.loads++;
   }
 
   /** The source sent for one command (exported for tests). */
@@ -100,7 +110,8 @@ export class Runtime {
     const { timeout: defTimeout, reply: _reply, ...settings } = { ...this.settings, ...o.settings };
     const timeout = o.timeout;
     const call = o.call ?? this.newId();
-    const src = Runtime.wrap({ cmd, args: scriptPaths(args), settings, call, ...(this.doc && cmd !== 'ping' ? { doc: this.doc } : {}) });
+    const free = cmd === 'ping' || cmd === 'resolve_doc'; // about no document: neither sends nor moves the working one
+    const src = Runtime.wrap({ cmd, args: scriptPaths(args), settings, call, ...(this.doc && !free ? { doc: this.doc, ...(this.pin ? { pin: true } : {}) } : {}) });
     for (let attempt = 0; attempt < 2; attempt++) {
       const m = await this.T.js(src, timeout ?? defTimeout);
       if (!m.ok) {
@@ -115,9 +126,10 @@ export class Runtime {
       }
       if (r.charCodeAt(0) === 1) {
         const env = JSON.parse(r.slice(1)) as Envelope<T>;
-        if (env.docKey !== undefined && cmd !== 'ping') this.doc = env.docKey;
+        // a pinned call follows its own save under another name; a refused one stays where it was pinned
+        if (env.docKey !== undefined && !free && (!this.pin || env.ok)) this.doc = env.docKey;
         delete env.docKey;
-        if (env.session) this.session = env.session;
+        if (env.session) this.root.session = env.session;
         delete env.session;
         return env;
       }

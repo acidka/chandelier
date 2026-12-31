@@ -37,6 +37,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `dy` | number |  | Offset of each copy, y. |
 | `layer` | string |  | Put the copies on this layer (default the originals' container). |
 | `parent` | string or number |  | Container for new items: a group ref or "layer:Name" (instead of layer). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "duplicate_items", "args": {…}}`.
 
@@ -161,6 +162,9 @@ units: pt
     "parent": {
       "description": "group ref or \"layer:Name\"",
       "type": ["string", "number"]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["refs"],

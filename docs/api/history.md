@@ -18,6 +18,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 |------|------|----------|---------|
 | `action` | `"undo"` \| `"redo"` |  | undo (default) or redo. |
 | `count` | number 1–100 |  | Number of steps (default 1). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "history", "args": {…}}`.
 
@@ -84,6 +85,9 @@ Response:
       "type": "number",
       "minimum": 1,
       "maximum": 100
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

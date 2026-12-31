@@ -1,4 +1,5 @@
 // Shared helpers for the live suites: one MCP session to the built server, checked calls, a summary.
+import './quiet.mjs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { join, dirname } from 'node:path';

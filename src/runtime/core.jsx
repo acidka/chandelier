@@ -772,7 +772,9 @@ $.global.AIA = (function () {
   A.docKey = docKey;
   // The document this session works in (key from the server): when another one is in front (the user switched
   // windows between calls), bring it back first, so a call never lands in the wrong document
-  function keepDoc(key) {
+  // pin: the call itself named the document (doc): gone = an error; no word about the switch, it was asked for
+  function keepDoc(key, pin) {
+    if (pin && !app.documents.length) throw { message: 'doc: ' + key.replace(/^name:/, '') + ' is not open any more. Nothing ran.' };
     if (!key || !app.documents.length) return;
     var act = app.activeDocument;
     if (docKey(act) === key) return;
@@ -780,13 +782,32 @@ $.global.AIA = (function () {
       var d = app.documents[i];
       if (docKey(d) === key) {
         var was = act.name;
+        var ours = pin || (A.pinned && docKey(act) === A.pinned);
         app.activeDocument = d;
-        A.warnings.push('Illustrator showed "' + was + '" (switched since the last call); went back to "' + d.name + '", the document this session works in. To work in another document, documents activate or open it.');
+        if (!ours) A.warnings.push('Illustrator showed "' + was + '" (switched since the last call); went back to "' + d.name + '", the document this session works in. To work in another document, documents activate or open it.');
         return;
       }
     }
+    if (pin) throw { message: 'doc: ' + key.replace(/^name:/, '') + ' is not open any more. Nothing ran.' };
     A.warnings.push('The document this session worked in (' + key.replace(/^name:/, '') + ') is closed; working in the active one, "' + act.name + '".');
   }
+  // the open document a call names (doc): by path, by name, or by name without its extension ("Poster" once saved as
+  // Poster.ai). Two of one name need the path
+  A.cmd.resolve_doc = function (a) {
+    var norm = function (p) { p = String(p).replace(/\\/g, '/'); return /^win/i.test($.os) ? p.toLowerCase() : p; };
+    var all = [], byName = [], byStem = [], i, d, k;
+    for (i = 0; i < app.documents.length; i++) {
+      d = app.documents[i]; k = docKey(d);
+      if (norm(k) === norm(a.doc)) return { key: k, name: d.name };
+      all.push('"' + d.name + '"');
+      if (d.name === a.doc) byName.push(k);
+      else if (String(d.name).replace(/\.[a-z]+$/i, '') === a.doc) byStem.push(k);
+    }
+    var hit = byName.length ? byName : byStem;
+    if (hit.length > 1) throw { message: 'doc needs a path: ' + hit.length + ' open documents are named "' + a.doc + '" (' + hit.join(', ') + '). Nothing ran.' };
+    if (!hit.length) throw { message: 'doc: "' + a.doc + '" is not open. Open documents: ' + (all.join(', ') || 'none') + '. Nothing ran.' };
+    return { key: hit[0] };
+  };
   function setSettings(s) {
     var o = {}, k;
     for (k in DEFAULTS) if (DEFAULTS.hasOwnProperty(k)) o[k] = DEFAULTS[k];
@@ -851,7 +872,7 @@ $.global.AIA = (function () {
       } catch (e) {}
     }
   };
-  var READ_ONLY = { ping: 1, status: 1, calls: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
+  var READ_ONLY = { ping: 1, resolve_doc: 1, status: 1, calls: 1, document_info: 1, find_items: 1, get_items: 1, get_tree: 1, preflight: 1, fonts: 1, export_prep: 1, items_at: 1 };
   // req = {cmd, args, settings}
   A.dispatch = function (req) {
     var env, lvl = null, docAtStart, countsAtStart = null;
@@ -868,7 +889,7 @@ $.global.AIA = (function () {
     try { lvl = app.userInteractionLevel; app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS; } catch (e) {}
     try {
       setSettings(req.settings);
-      keepDoc(req.doc);
+      keepDoc(req.doc, req.pin);
       if (req.cmd === 'script' || req.cmd === 'batch') { try { docAtStart = docLabel(); } catch (e) {} }
       // C14 opt-in: item counts before and after, so a pipeline sees what a script changed
       if ((req.cmd === 'script' || req.cmd === 'batch') && req.args && req.args.check_doc) { try { countsAtStart = docCounts(); } catch (e) {} }
@@ -909,6 +930,8 @@ $.global.AIA = (function () {
     // what the document looks like after a script or a batch: its file and whether it has unsaved changes
     if (req.cmd === 'script' || req.cmd === 'batch') { try { env.docState = A.docState(); } catch (e) {} }
     try { env.docKey = app.documents.length ? docKey(app.activeDocument) : null; } catch (e) { env.docKey = null; }
+    // left in front by a call with doc: the next call without one goes back without calling it the user's switch
+    if (req.pin) A.pinned = env.docKey; else if (req.cmd !== 'ping' && req.cmd !== 'resolve_doc') A.pinned = null;
     if (A.warnings.length) env.warnings = A.warnings;
     env.session = { min: Math.round((new Date().getTime() - A.since) / 60000), calls: A.count };
     var out;

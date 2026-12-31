@@ -15,6 +15,9 @@ The server's own instructions carry the conventions; this skill is how to use th
 - **Never launch Illustrator yourself** unless the user asks; any tool says when it isn't running.
 - Coordinates everywhere: `[x, y, w, h]` from the artboard's top-left, y down, in the session's units
   (`documents new {units: "mm"}` sets them). Point text: `y` is the baseline.
+- Several documents at once, or subagents that share this server: give **every** call `doc: "<name or path>"` (from `documents new`; after a save under
+  another name, the new one). Without it calls go to the session's one working document. Use the same units in all: `configure` and
+  `documents new {units}` set them for the whole session. Calls take turns, so it saves thinking time, not Illustrator time.
 - Colours: `"cmyk(100,85,30,25)"`, `"gray(60)"`, `"#1e2a44"` (avoid RGB in CMYK documents), `"swatch:Name"`.
 - Load only the tools you need: a build needs `documents`, `batch` (or `run_script`) and `preview`.
 

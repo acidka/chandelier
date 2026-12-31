@@ -210,7 +210,7 @@ differs, no step runs and the call fails naming what it found. `timings: true` a
 **Several clients.** Each server runs its own calls one at a time, and the panel runs scripts one at a time for every
 server connected to it. Since 0.10 two Chandelier servers on one machine don't interleave writes in one document
 (F1, advisory): after a call that writes, a server holds a lease on its working document (`~/.chandelier/locks/`,
-30 s after its last write); another server's write to that document waits up to 10 s, then is refused with
+30 s after its last write; with `doc`, on the named one); another server's write to that document waits up to 10 s, then is refused with
 `E_LOCKED` (`ran: "no"`, `holder: {pid, tool, since}`). Reads never wait; a lease of a process that is gone is free;
 a call refused before it ran takes none. `CHANDELIER_LOCK=0` turns it off, `CHANDELIER_LOCK_LEASE` and
 `CHANDELIER_LOCK_WAIT` (seconds) tune it. Other programs are not covered: let one client write to a document;
@@ -241,6 +241,15 @@ while the panel is connected, else `bridge` (the OS bridge), and in panel mode `
 - **Which document.** Tools work on the active document. The server remembers the documents it created and returns to
   the one it was working on if the user switched in between. `run_script` refuses to run on a document with unsaved
   changes that this session didn't make (a crash would lose them) unless `unsaved_ok: true`.
+- **Several documents at once.** `doc: "<name or path>"` on a call (every tool but `status`, `configure` and `fonts`) runs it
+  in that open document and leaves the session's working document as it was, so agents that share one server (subagents
+  of one session) can each build their own document. Give it on **every** call; `documents` takes it for `save`, `save_as`,
+  `close` and `package`; a `batch` takes it for the whole batch, not per step or with `files`. A document that isn't open
+  is refused (`E_NO_DOCUMENT`, `ran: "no"`); two open documents of one name need the path (`E_ARGS`). Illustrator still
+  runs one call at a time: calls take turns, a long export holds the others up, and the document in front keeps changing.
+  `configure` settings (units, pinned artboard) are shared by the whole session, and `documents new {units}` sets them too:
+  use the same units everywhere. For real parallelism, run a server per installed Illustrator (`CHANDELIER_APP`; not tested
+  with two versions yet).
 - **No launch.** Tools never start Illustrator, except `status {launch: true}`.
 
 ## Tools

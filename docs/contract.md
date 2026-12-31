@@ -26,8 +26,8 @@ How long:
   refuses to start on an unsupported Node and says which version it needs (`chandelier-mcp doctor` shows the same).
 - **Security fixes** go into the latest release only, and are not backported before 1.0. Report them as [SECURITY.md](../SECURITY.md) says.
 
-Not yet covered by a test: two Illustrator versions in the same live run (R3). Only 29.1 is installed on the release
-Mac, so other versions rest on users' reports.
+Not yet covered by a test: two Illustrator versions in the same live run (R3). `test/live-versions.mjs` runs the live
+suite on every version that is open, but only 29.1 is installed on the release Mac, so other versions rest on users' reports.
 
 ## The contract (D3)
 

@@ -266,6 +266,22 @@ they check every key.
 brief `build` reply leaves out `anchors`, `bytes`, `calls`, `ms`. Its inner `batch` calls always run `full`, since the
 build records every created uuid (a brief create step lists 20). Sizes: [benchmarks § Reply size](research/benchmarks.md#reply-size).
 
+### D17 — Several documents at once: `doc` on the call ✅ decided (owner, 2026-12-31)
+
+A server has one working document and the agents of a session (subagents included) share the server, so two of them
+building two documents pulled each other's calls into the wrong one.
+
+| Option | Pros | Cons |
+|--------|------|------|
+| A server per agent | Works today, each with its own working document, units and lock | Subagents inherit the session's server; every client needs a second entry |
+| `documents activate` before each call | Nothing to build | Two calls: another agent's call can come in between |
+| **`doc` on every call** (chosen, `src/tools/doc.ts`) | One argument; safe when calls overlap; the working document stays as it was | 0.8 KB of tool list; one extra lookup per call; units and the pinned artboard are still per session |
+
+How it works: the call looks the document up (`resolve_doc`) and runs on its own view of the runtime (`Runtime.at`), pinned
+to that document's key; the write lock (F1) uses the same key. A pinned document that is not open is an error
+(`E_NO_DOCUMENT`), never "the active one instead". Illustrator still runs one script at a time, so this saves the agents'
+thinking time, not Illustrator's. `batch` steps, nested exports and `batch {files}` run in their call's document.
+
 ## 6. Tool catalogue
 
 Every mutating tool can also be a `batch` step: `{"tool": "create_shape", "args": {...}}`.
@@ -273,6 +289,7 @@ Status 2026-12-25 (0.11.2): every tool below is built. The default list has 36 t
 tool profile and `events` (37) only in panel mode. Every tool carries MCP annotations (0.9.1: read-only, additive,
 idempotent, local only; [API reference](api/README.md#talking-to-the-server)), and every error a stable `code`, `ran`
 and, for most codes, `next` ([errors](api/README.md#errors)). Crop marks are an `artboards` action.
+Every tool but `status`, `configure` and `fonts` takes `doc`, the open document to run in ([D17](#d17--several-documents-at-once-doc-on-the-call--decided-owner-2026-12-31); on `develop`, not released yet).
 MVP-0's `inspect` became `document_info`. Create tools also take `items:[…]` for many objects in one call.
 
 | # | Tool | Actions / what it does | Phase |

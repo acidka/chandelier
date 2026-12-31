@@ -978,6 +978,8 @@ Their 8 public images (JPEG q45 inputs, clean originals; `bench/pv-fetch.sh`), s
 | + hidden joints smoothed, thin dark pieces kept (fox outline, bakery "1") — 2026-12-02 | 8 034 | 67 | 98.67 % |
 | + 0.8 steps 8–15: fringe and strip inks dissolve, dark clusters fold, stems whole, small dots kept (0.8.0) — 2026-12-02 | 7 399 | 60 | 98.81 % |
 | same, built live in Illustrator 29.1.0 → SVG export — 2026-12-02 | 7 395 | 60 | 98.81 % |
+| + render and compare (`agree.ts`; offline, not released yet; macOS, Node 22.23.3) — 2026-12-31 | 7 399 | 60 | 99.17 % |
+| same, built live in Illustrator 29.1.0 → SVG export — 2026-12-31 | 7 395 | 60 | 99.17 % |
 | PerfectVector (their figures, 2026-11-17) | 7 751 | 65 | 99.13 % |
 | VTracer tuned (their figures) | 10 207 | 419 | 96.7 % |
 

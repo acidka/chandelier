@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-23 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2026-12-31 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
 Current release: **0.11.2** (2026-12-25). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
@@ -15,8 +15,9 @@ checklists are in git history (this file held them in full until 2026-11-27, and
 The plan with reasons, priorities and sizes: [production-plan.md](production-plan.md); tick items in both places. The
 P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#done)).
 
-- [ ] ⏳ P1 item left: R3 two Illustrator versions in one live run (needs a second Illustrator version on the release
-  Mac; the other P1 items shipped in 0.10.0)
+- [ ] ⏳ P1 item left: R3 two Illustrator versions in one live run. The runner is ready (`test/live-versions.mjs`, used by
+  `live.yml`, 2026-12-31): it needs a second Illustrator version installed and open on the release Mac, then
+  `node test/live-versions.mjs --min 2` (the other P1 items shipped in 0.10.0)
 - [ ] 🧊 P2 items: R5 long-session watchdog, S5 signed panel option, T2 scene cache, F4 pipeline mode, F5 events out,
   P3 results gallery
 
@@ -37,13 +38,22 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 - [ ] ⏳ Cursor plugin (0.9.1): try `plugin/` in a real Cursor (icon, skill, commands, server), then submit it to the
   Cursor Marketplace; check the one-click `npx` install on Windows
 
+### Several documents at once (owner, 2026-12-31)
+
+- [x] ✅ `doc` on every call (`src/tools/doc.ts`, not released yet): agents that share one server each work in their own document
+- [x] ✅ Live run of `test/live-parallel-docs.mjs` (2026-12-31, macOS): two documents built, saved and exported at the same time, nothing in the wrong one
+- [ ] ⏳ Field test: two subagents, one document each, against one after the other
+- [ ] 🧊 Real parallelism: one server per installed Illustrator version (`CHANDELIER_APP`), to try with R3's second version
+- [ ] 🧊 Units and pinned artboard per document (`configure` is shared by the session today): when a job needs two units at once
+
 ### Recreation and `scene`
 
 - [ ] ⏳ Recreate suite: case 03 waits for a better reference; the owner adds a logo, an illustration, a poster and a
   label (cases live in the git-ignored `tmp/recreate-suite/`)
-- [ ] ⏳ PerfectVector parity (owner, 2026-11-28): mean match ≥ 99.0 % on their 8-image benchmark (0.8.0: 98.81 %;
-  theirs 99.13) — anchors ≤ 8 000 met (7 399; theirs 7 751). Plan and history: [perfectvector.md](research/perfectvector.md);
-  score with `node bench/pv-bench.mjs`
+- [x] ✅ PerfectVector parity (owner, 2026-11-28; done 2026-12-31, not released yet): mean match 99.17 % on their 8-image
+  benchmark (target ≥ 99.0 %; 0.8.0: 98.81 %; theirs 99.13) with 7 399 anchors (≤ 8 000; theirs 7 751), by render and
+  compare (`src/scene/agree.ts`, [journal](research/perfectvector.md#2026-12-31--render-and-compare-parity-reached)).
+  Live build the same (`tmp/perfectvector/out/pv-bench-live-agree.ai`). Open: the owner's look; the README's numbers change with the release that ships it
 - [ ] 🧊 Fox eyes (owner: "not critical"): a brownish JPEG fringe sliver in an ink of its own under each eye, and the
   dark lower eyelid line drawn thinner than the original
 - [ ] 🧊 The lemon's lines are drawn thinner than the original and lose their faint tapered tails; a variable-width
@@ -66,7 +76,7 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 
 ### Constraints
 
-- **Tool-list budget:** 60.3 of 62.5 KB in 0.11.0 (58.6 in 0.10.0; 57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
+- **Tool-list budget:** 61.1 of 62.5 KB with `doc` (2026-12-31); 60.3 KB in 0.11.0 (58.6 in 0.10.0; 57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
   list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 

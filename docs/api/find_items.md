@@ -42,6 +42,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `limit` | number 0–1000 |  | Most items to list (default 50). |
 | `offset` | number ≥ 0 |  | Skip this many matches (paging). |
 | `count_only` | boolean |  | Return only total and by_type. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "find_items", "args": {…}}`.
 
@@ -305,6 +306,9 @@ units: pt
     },
     "count_only": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

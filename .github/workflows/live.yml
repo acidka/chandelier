@@ -24,8 +24,9 @@ jobs:
       - name: Illustrator is running
         run: |
           pgrep -qf "Adobe Illustrator.app/Contents/MacOS" || { echo "::error::Illustrator is not running on the runner Mac: open it and re-run this job"; exit 1; }
-      - name: live suite (OS bridge)
-        run: npm run test:live
+      - name: live suite (OS bridge, each running version)
+        # every Illustrator that is open, one after another (R3); one is enough for a release, two or more are better
+        run: npm run build && node test/live-versions.mjs
       - name: typical job budget (tokens and time, O4)
         run: node scripts/job-budget.mjs --check
       - name: live suite (panel)

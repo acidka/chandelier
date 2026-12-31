@@ -28,6 +28,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `release_clip` | boolean |  | ungroup of a clipped group: true removes the mask and ungroups, false keeps the group whole (listed in kept_clipped). Required when a group is clipped (since 0.8.12: refused without it). |
 | `target` | string or number |  | move_into: "layer:Name" or a group. move_above / move_below: the item to stack against. |
 | `position` | `"front"` \| `"back"` |  | move_into: front (default) or back of the target. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "arrange_items", "args": {…}}`.
 
@@ -179,6 +180,9 @@ Response:
     "position": {
       "type": "string",
       "enum": ["front", "back"]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["action", "refs"],

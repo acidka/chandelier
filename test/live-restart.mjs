@@ -5,6 +5,7 @@
 // "not running" answers, relaunches it with status {launch:true}, and checks the runtime reloads by itself.
 // Windows: run it in the desktop session (scripts/windows/run-interactive.ps1).
 //   npm run build && node test/live-restart.mjs
+import './quiet.mjs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { execFileSync } from 'node:child_process';

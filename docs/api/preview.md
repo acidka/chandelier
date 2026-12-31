@@ -50,6 +50,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `sample` | number[] (≤ 4)[] (≤ 24) |  | Sample colours at [x, y] points or [x, y, w, h] areas → hex, rgb, cmyk. |
 | `plate` | `"all"` \| `"C"` \| `"M"` \| `"Y"` \| `"K"` |  | Render separations: C, M, Y, K or all, with ink coverage. |
 | `profile` | boolean or {step, min, rows} |  | image: edge tracks from tone profiles (true or {step, min, rows}) for create_path fit. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Not available as a `batch` step.
 
@@ -330,6 +331,9 @@ An image item: `{"type": "image", "mimeType": "image/png", "data": "<base64, 17 
           "additionalProperties": false
         }
       ]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

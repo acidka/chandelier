@@ -21,6 +21,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `limit` | number 1–1000 |  | Children shown per container (default 50; then {more: N}). |
 | `max_nodes` | number 1–5000 |  | Most nodes in the whole answer (default 300). |
 | `boxes` | boolean |  | Add [x, y, w, h] to every node. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "get_tree", "args": {…}}`.
 
@@ -127,6 +128,9 @@ units: pt
     },
     "boxes": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

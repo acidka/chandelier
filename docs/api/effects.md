@@ -21,6 +21,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
 | `add` | {type, xml}[] (≤ 20) |  | Effects to add, in order: [{type, …options}] or [{xml}]. |
 | `clear` | boolean |  | Remove all effects first. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "effects", "args": {…}}`.
 
@@ -116,6 +117,9 @@ Response:
     },
     "clear": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["refs"],

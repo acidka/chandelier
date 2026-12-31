@@ -39,6 +39,8 @@ export interface Params {
   soft?: boolean;
   /** internal: pieces drawn as shape models where as accurate as the trace (default on; false = off) */
   models?: boolean;
+  /** internal: outlines moved to where the render agrees with the image (agree.ts; default on; false = off) */
+  agree?: boolean;
   /** a crop is read with this margin around it (fraction of its longer side, default 0.2; 0 = off) */
   margin?: number;
 }

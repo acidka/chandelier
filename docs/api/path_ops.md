@@ -43,6 +43,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `stroke` | string |  | contour: the outline's stroke colour (default black). |
 | `stroke_width` | number ≥ 0 |  | contour: the outline's stroke width in pt (default 1). |
 | `name` | string |  | Name the result (when there is one). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "path_ops", "args": {…}}`.
 
@@ -293,6 +294,9 @@ Response:
       "exclusiveMinimum": 0
     },
     "name": {
+      "type": "string"
+    },
+    "doc": {
       "type": "string"
     }
   },

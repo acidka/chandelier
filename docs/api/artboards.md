@@ -38,6 +38,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `move_art` | boolean |  | update / grid_layout: move the art on the artboard along. |
 | `refs` | string or number or list of (string or number) |  | fit_to_art / crop_marks: fit to or mark around these items. |
 | `pad` | number |  | fit_to_art: margin around the art. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "artboards", "args": {…}}`.
 
@@ -227,6 +228,9 @@ units: pt
     },
     "pad": {
       "type": "number"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

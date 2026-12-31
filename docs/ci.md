@@ -8,7 +8,7 @@ Since 2026-12-16 (production plan [R1, R2](production-plan.md#1-reliability)).
 |---|---|---|---|
 | `ci.yml` | every push (not `main`, not tags), pull requests, by hand | GitHub: `macos-26-intel` and `windows-latest` | typecheck, build, ES3 lint, unit tests (with `compat`: this build against the last release's panel and server, R4), Codex-bridge test |
 | `ci-rerun.yml` | after a `ci` run that did not pass | `ubuntu-latest` | starts a job again that never got a machine |
-| `live.yml` | each release tag (called by `release.yml`), by hand (Actions → live → Run workflow, once the file is on `main`), a tag `live-*` on any commit (`git tag live-x <sha> && git push origin live-x`, delete it after) | the self-hosted Mac only | `npm run test:live` through the OS bridge, the typical job budget (`scripts/job-budget.mjs --check`: tokens and time against `bench/job-budget.json`, O4), then `test:live` through the panel when it is open |
+| `live.yml` | each release tag (called by `release.yml`), by hand (Actions → live → Run workflow, once the file is on `main`), a tag `live-*` on any commit (`git tag live-x <sha> && git push origin live-x`, delete it after) | the self-hosted Mac only | `test/live-versions.mjs`: `npm run test:live` through the OS bridge on each Illustrator version that is open (R3), the typical job budget (`scripts/job-budget.mjs --check`: tokens and time against `bench/job-budget.json`, O4), then `test:live` through the panel when it is open |
 | `release.yml` | a tag `vX.Y.Z` | `ubuntu-latest` (gate), the Mac (live; then checks, tests, the `.mcpb`), `ubuntu-latest` (publish the Mac's `dist/` and `.mcpb` as built and tested: npm provenance needs a GitHub-hosted runner, and its global npm and `~/.npmrc` token would change the Mac) | publishes only when `ci` passed on the tagged commit **and** the live suite passed |
 | `github-packages.yml` | a GitHub release made by hand | GitHub | GitHub Packages (the fallback release path) |
 
@@ -29,6 +29,12 @@ The Mac keeps what GitHub can't do: the live suite (Illustrator) and the release
 with it the Mac swaps. The unit tests have one limit of 60 s, meant only to catch hangs (`vitest.config.ts`; don't give a
 test a shorter one; `ci.yml` and `release.yml` stretch it ×4 with `CHANDELIER_TEST_SLOW`), and the speed tests measure CPU
 time, not the clock.
+
+## Quiet output
+
+Agents read these logs, so tests print only what did not pass (2026-12-31): failures with their console output, skips,
+refusals and notes, then one summary per suite. Everything: `npx vitest run --reporter=verbose --silent=false`, and
+`CHANDELIER_TEST_VERBOSE=1` for the live suites (`test/quiet.mjs`; `SHOW=1` does it too).
 
 ## Safety
 

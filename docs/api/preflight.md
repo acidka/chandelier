@@ -40,6 +40,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `trap` | boolean or number ≥ 0 |  | Find untrapped edges (true, or the trap width). |
 | `limits` | {ink, reversed, reversed_line, safe, tints} |  | Print limits {ink, reversed, reversed_line, safe, tints}. |
 | `tokens` | {colors, fonts, sizes} |  | Brand tokens {colors, fonts, sizes}: anything else is reported as off_token. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "preflight", "args": {…}}`.
 
@@ -346,6 +347,9 @@ Response:
         }
       },
       "additionalProperties": false
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

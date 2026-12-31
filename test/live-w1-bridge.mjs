@@ -3,6 +3,7 @@
 // start, attach, per-call latency, script size, Unicode, a long call and activation. Windows only; run it in the
 // desktop session (over SSH: scripts/windows/run-interactive.ps1), Illustrator already running.
 //   node test/live-w1-bridge.mjs [--long 70]   (seconds of the long call; 0 skips it)
+import './quiet.mjs';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { join, dirname } from 'node:path';

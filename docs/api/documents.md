@@ -44,6 +44,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `discard` | boolean |  | close: drop unsaved changes. |
 | `export` | object[] (≤ 20) |  | save: after saving, run these exports ([{format, path, artboards, …export args}]). Not in batch. |
 | `close` | boolean |  | save: close the document after saving and exporting. Not in batch. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "documents", "args": {…}}`.
 
@@ -306,6 +307,9 @@ Response:
     },
     "close": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["action"],

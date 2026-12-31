@@ -5,4 +5,7 @@ import { defineConfig } from 'vitest/config';
 // be 10× slower when busy (2026-12-23). The limit only catches hangs, so tests set no shorter one of their own.
 const slow = Number(process.env.CHANDELIER_TEST_SLOW) || 1;
 // CHANDELIER_LOCK=0: test servers share no write lock in ~/.chandelier (unit test doclock uses its own folder).
-export default defineConfig({ test: { env: { CHANDELIER_LOCK: '0' }, include: ['test/unit/**/*.test.ts'], testTimeout: 60_000 * slow, hookTimeout: 10_000 * slow } });
+// Quiet (owner, 2026-12-31: agents read this output): only failures, their console output and the totals; everything:
+// npx vitest run --reporter=verbose --silent=false
+const reporters = process.env.GITHUB_ACTIONS ? ['minimal', 'github-actions'] : ['minimal'];
+export default defineConfig({ test: { reporters, silent: 'passed-only', env: { CHANDELIER_LOCK: '0' }, include: ['test/unit/**/*.test.ts'], testTimeout: 60_000 * slow, hookTimeout: 10_000 * slow } });

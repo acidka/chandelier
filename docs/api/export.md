@@ -49,6 +49,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `variants` | {name, show, hide}[] |  | [{name, show: [layers], hide: [layers]}] → one export per variant. |
 | `each` | boolean |  | png with refs: one file per item, named after it. |
 | `scales` | number ≥ 0[] |  | png with refs: also write name@2x… files for these scales. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Not available as a `batch` step.
 
@@ -278,6 +279,9 @@ Illustrator has taken scripts for 0.1 h (1000 calls) since it started: long sess
         "type": "number",
         "exclusiveMinimum": 0
       }
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["format", "path"],

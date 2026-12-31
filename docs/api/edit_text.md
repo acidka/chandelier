@@ -51,6 +51,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `right_indent` | number |  | Right indent, pt. |
 | `hyphenation` | boolean |  | Turn hyphenation on or off. |
 | `tabs` | object[] |  | Tab stops for "\t" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap ("."); decimal = the character decimal stops line up on (default "."). An empty list is refused: to remove stops apply a paragraph_style without them. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "edit_text", "args": {…}}`.
 
@@ -359,6 +360,9 @@ Response:
         },
         "additionalProperties": {}
       }
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

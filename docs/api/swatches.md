@@ -46,6 +46,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `tolerance` | number ≥ 0 |  | recolor: largest ΔE to a target swatch (default 20). |
 | `dry_run` | boolean |  | Report what would happen; change nothing. |
 | `mode` | `"cmyk"` \| `"rgb"` \| `"gray"` |  | convert: cmyk, rgb or gray (cmyk / rgb also switch the document mode). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "swatches", "args": {…}}`.
 
@@ -267,6 +268,9 @@ Response:
     "mode": {
       "type": "string",
       "enum": ["cmyk", "rgb", "gray"]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

@@ -62,6 +62,7 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
       if (!tool) return fail(`step ${i}: unknown tool "${s.tool}"`);
       if (!tool.step || tool.name === 'batch') return fail(`step ${i}: ${s.tool} cannot be a batch step`);
       if (s.artboard !== undefined && !(Number.isInteger(s.artboard) && s.artboard >= 0)) return fail(`step ${i}: artboard must be an artboard index (0, 1, …)`);
+      if ((s.args as any)?.doc !== undefined) return fail(`step ${i}: doc goes with the batch, not with a step (one batch works in one document)`);
       const r = z.object(tool.shape).strict().safeParse(s.args ?? {});
       if (!r.success) return fail(`step ${i} (${s.tool}): ` + r.error.issues.map((x) => `${x.path.join('.') || 'args'}: ${x.message}`).join('; '));
       try {

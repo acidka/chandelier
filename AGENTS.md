@@ -16,6 +16,7 @@ npm test            # unit tests (no Illustrator needed)
 npm run lint:jsx    # ES3 lint of the runtime and the recipes; property names against Illustrator's object model (scripts/illustrator-names.txt; --names <omv.xml> rewrites it)
 npm run typecheck
 npm run test:live   # needs a running Illustrator; works only in a document it creates
+node test/live-versions.mjs [--min 2]  # after npm run build: test:live on each Illustrator version that is open (R3)
 npm run test:codex-bridge  # after npm run build; fake panel and Codex process, no Illustrator needed
 node test/live-layout.mjs         # multi-artboard spacing/bleed, batch step artboard, AIA.at, non-printing renders
 node test/live-finish.mjs         # documents new {units}, preview {more, preflight, info}, documents save {export, close}
@@ -30,6 +31,7 @@ node test/live-impose.mjs          # export {impose: "saddle", marks}: 8-page bo
 node test/live-issue5.mjs         # issue #5 (0.8.12): unreadable fonts, JSON-safe truncation, clipped ungroup, PDF preset, PNG alpha, blank export, point text past the artboard, data_merge warnings, preflight missing_glyph, ES3 check, retry breaker
 node test/live-090.mjs            # 0.9.0: error code/ran, guide <tool>, find_items filters, place ppi/cover (bug #44), contour, check_doc, max_width
 node test/live-menu-command.mjs   # menu_command: a wrong name's error with the nearest known ones (quirk C45)
+node test/live-parallel-docs.mjs   # doc on every call: two documents built, saved and exported at the same time from one server (SHOW=1: time)
 node test/live-relink.mjs         # modify_items {link}: file or folder, "file:" refs, broken links by their old name (quirk C46)
 node test/live-package.mjs        # documents {action: "package"}: copy + Links/ + Report.txt, locks kept, original untouched
 node test/live-tabs-threads.mjs   # tabs (tab stops, leaders) and flow (threaded frames), reads of threaded text (quirk C47)
@@ -71,6 +73,9 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 ```
 
 ## Rules
+- **Tests are quiet** (owner, 2026-12-31): they print only failures, skips, warnings and one summary line. A new suite uses
+  `test/live-lib.mjs` (or imports `test/quiet.mjs`) and starts passed lines with `ok `; measurements and renders print
+  only with `SHOW=1`. All output: `CHANDELIER_TEST_VERBOSE=1`, `npx vitest run --reporter=verbose --silent=false`.
 - **Docs are always current.** Any change to design, tools or process updates the docs in the same commit
   (tick or remove the roadmap item, add a row at the end of the development log in `CHANGELOG.md`, keep tool tables
   in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status (its table keeps the last 3); a release that

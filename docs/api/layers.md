@@ -32,6 +32,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `opacity` | number 0–100 |  | Layer opacity 0–100. |
 | `activate` | boolean |  | add: make it the active layer (default true). |
 | `force` | boolean |  | remove: also remove a layer that has items. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "layers", "args": {…}}`.
 
@@ -155,6 +156,9 @@ Response:
     },
     "force": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

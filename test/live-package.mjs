@@ -45,7 +45,7 @@ try {
     assert(v.fonts.some((f) => /Arial-BoldMT/.test(f)), 'fonts: ' + v.fonts);
   } });
   assert(sha(SRC) === before, 'the original file changed');
-  console.log(readFileSync(join(OUT, 'Report.txt'), 'utf8'));
+  if (process.env.SHOW) console.log(readFileSync(join(OUT, 'Report.txt'), 'utf8'));
   await call('documents', { action: 'list' }, { check: (v) => assert(v.length === 1 && v[0].path === SRC && v[0].saved, JSON.stringify(v)) });
   await call('documents', { action: 'package', path: OUT }, { expectError: true, check: (v) => assert(v.code === 'E_ARGS' && /new or empty/.test(v), v) });
   await call('documents', { action: 'close', name: open });

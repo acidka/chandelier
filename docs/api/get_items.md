@@ -21,6 +21,7 @@ MCP annotations: read-only, local only (closed world) — `{"readOnlyHint":true,
 | `runs` | boolean |  | Text style runs: on by default in the full reply; false skips them; brief replies include them only with runs:true. |
 | `limit` | number 1–1000 |  | Most items to return (default 100). |
 | `fields` | string[] |  | Exactly these keys per item (default uuid, type, name, box, geo). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "get_items", "args": {…}}`.
 
@@ -172,6 +173,9 @@ Response (`isError: true`):
       "items": {
         "type": "string"
       }
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["refs"],

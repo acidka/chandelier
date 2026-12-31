@@ -42,6 +42,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `export` | object |  | files: one export per row {format, path with {field}/{n}, …}. |
 | `remove_template` | boolean |  | Delete the template and its artboard at the end. |
 | `dry_run` | boolean |  | Report what would happen; change nothing. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Not available as a `batch` step.
 
@@ -228,6 +229,9 @@ Response:
     },
     "dry_run": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

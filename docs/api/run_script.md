@@ -53,6 +53,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `unsaved_ok` | boolean |  | Run even on a document with unsaved changes this session didn't make. |
 | `check_doc` | boolean |  | true: the reply gets doc_delta, the change in the active document's item counts (items, paths, groups, text, rasters, placed, symbols, artboards, layers; only the ones that changed, {} when none), or {document_changed: true} when the call switched documents. |
 | `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "run_script", "args": {…}}`.
 
@@ -250,6 +251,9 @@ Response:
       "type": "string",
       "minLength": 1,
       "maxLength": 200
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

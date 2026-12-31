@@ -9,6 +9,7 @@ import { PanelTransport } from './transport/panel.js';
 import { events } from './tools/events.js';
 import { Runtime } from './runtime.js';
 import { TOOLS } from './tools/index.js';
+import { pinDoc } from './tools/doc.js';
 import { fail, ArgError, J, type Ctx, type ToolDef } from './tools/types.js';
 import { respond, runStep } from './tools/respond.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -37,6 +38,7 @@ Build a document (aim for ~8 Illustrator calls; no status call first):
 3. One batch of create_text / create_shape / create_path with items[] or grid (many objects per step; step artboard for other pages), duplicate_items to_artboards for repeated parts — or one run_script builder (.jsx file + args) when logic is easier in code; start it with AIA.fresh(layer) so a re-run replaces instead of adding.
 4. One check call: preview {reference (when rebuilding from an image), more: [other artboards], preflight: true}; fix what content_box, differences and preflight show (one batch), check once more.
 5. One finish call: documents save {path, export: [{format, path, …}]}.
+Several documents at once, or several agents in this session (they share one working document and the session units): pass doc (name or path) on every call; calls still run one at a time.
 Only touch documents you created or were asked to change. Leave a finished document open for the user to look at; close it only when asked or when a job opens many files (batch files closes each itself).
 No Illustrator skill loaded? Read status {guide: "main"} once before a job (recreating from an image: also guide "recreate").`;
 
@@ -47,8 +49,22 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   const t = performance.now();
   const bk = breaker?.key(tool.name, args) ?? null, refused = breaker?.check(tool.name, bk);
   if (refused) return addCode(fail(refused));
+  // doc: from here on the call sees its own document (the lock too), also when it comes through tools {call} (lean)
+  const inner = tool.name === 'tools' && args?.call ? ctx.tools.get(args.call) : undefined;
+  if (inner ? args.args?.doc !== undefined : (args?.doc !== undefined && tool.shape.doc)) {
+    const bad = inner ? null : unknownArgs(tool, args);
+    if (bad) return addCode(fail(bad));
+    try {
+      const p = await pinDoc(inner ?? tool, inner ? args.args : args, ctx);
+      args = inner ? { ...args, args: p.args } : p.args; ctx = p.ctx;
+    } catch (e) {
+      const r = addCode(fail(String((e as Error)?.message ?? e)));
+      breaker?.record(bk, false, firstText(r));
+      return r;
+    }
+  }
   // F1: wait for another server's lease on the working document before a write, then hold one
-  const lock = NO_LOCK.has(tool.name) ? null : ctx.lock ?? null;
+  const lock = NO_LOCK.has((inner ?? tool).name) ? null : ctx.lock ?? null;
   const key = ctx.rt.doc;
   if (lock && key) {
     const h = await lock.acquire(key);
@@ -56,7 +72,7 @@ export async function callTool(tool: ToolDef, args: any, ctx: Ctx): Promise<Call
   }
   const r = addCode(await callToolInner(tool, args, ctx));
   // a call refused before anything ran (ran: no) changed nothing: no lease for it
-  if (lock && ctx.rt.doc && !(r.isError && firstText(r).includes('"ran":"no"'))) lock.hold(ctx.rt.doc, tool.name);
+  if (lock && ctx.rt.doc && !(r.isError && firstText(r).includes('"ran":"no"'))) lock.hold(ctx.rt.doc, (inner ?? tool).name);
   // T1: after an argument error that stopped the call, point to the part of the description kept out of tools/list
   // (not for a bad value met while running: a batch step or a script got that far)
   if (r.isError && tool.details && /"code":"E_ARGS","ran":"no"/.test((r.content[0] as { text?: string })?.text ?? '')) r.content.push({ type: 'text', text: `${tool.name}'s full reference: status {guide: "${tool.name}"}` });

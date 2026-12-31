@@ -143,6 +143,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   step lists its first 20 items (2 178 → 271 tokens for 100), `get_items` and `document_info` return a short head, and
   `fields` asks for more ([benchmarks](docs/research/benchmarks.md#reply-size)). `configure {reply: "full"}` or
   `CHANDELIER_REPLY=full` brings back every key.
+- **Several documents at once:** agents of one session can each work in their own document: every call takes `doc` (a
+  name or path). Illustrator runs the calls in turn ([details](docs/api/README.md#conventions)).
 - **Several Illustrator versions installed:** `CHANDELIER_APP` sends every call to one install — macOS: the app,
   `CHANDELIER_APP="/Applications/Adobe Illustrator 2025/Adobe Illustrator.app"`; Windows: its `Illustrator.exe`.
 - **Call log:** `CHANDELIER_LOG_FILE=/path/to/file` appends one JSON line per tool call (time, tool, action, call id, ms,

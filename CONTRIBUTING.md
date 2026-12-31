@@ -28,7 +28,7 @@ npm run build        # tsc + copies the bridges and the runtime into dist/
 npm run lint:jsx     # the runtime and the recipes are ES3 (ExtendScript); misspelled property names
 npm test             # unit tests
 npm run test:codex-bridge
-npm run test:live    # needs a running Illustrator; works only in a document it creates
+npm run test:live    # needs a running Illustrator; works only in a document it creates (CHANDELIER_TEST_VERBOSE=1: print passed checks too)
 ```
 
 `AGENTS.md` lists the other live suites by area (print checks, trapping, the panel, Windows). CI runs the unit tests

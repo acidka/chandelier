@@ -5,6 +5,7 @@
       "artboard": "number",
       "bounds": "enum(geometric|visible)",
       "distribute": "enum(horizontal|vertical)",
+      "doc": "string",
       "horizontal": "enum(center|left|right)",
       "key": "any",
       "refs": "any | array<any>",
@@ -14,6 +15,7 @@
     },
     "arrange_items": {
       "action": "enum(back|backward|clip|compound|forward|front|group|move_above|move_below|move_into|release_compound|ungroup)",
+      "doc": "string",
       "mask": "any",
       "name": "string",
       "position": "enum(back|front)",
@@ -25,6 +27,7 @@
       "action": "enum(activate|add|crop_marks|fit_to_art|grid_layout|list|remove|update)",
       "all": "boolean",
       "columns": "number",
+      "doc": "string",
       "h": "number",
       "index": "number",
       "layer": "string",
@@ -43,6 +46,7 @@
     },
     "batch": {
       "check_doc": "boolean",
+      "doc": "string",
       "dry_run": "boolean",
       "expect_doc": "object{name,path,saved}",
       "export": "array<object>",
@@ -74,6 +78,7 @@
       "closed": "boolean",
       "d": "string",
       "dash": "array<number>",
+      "doc": "string",
       "extend": "array<number> | number",
       "fill": "string",
       "fill_rule": "enum(evenodd|nonzero)",
@@ -103,6 +108,7 @@
       "blend": "string",
       "cap": "enum(butt|round|square)",
       "dash": "array<number>",
+      "doc": "string",
       "fill": "string",
       "graphic_style": "string",
       "h": "number",
@@ -137,6 +143,7 @@
       "caps": "enum(all|all_small|normal|small)",
       "character_style": "string",
       "color": "string",
+      "doc": "string",
       "fill": "string",
       "first_indent": "number",
       "flow": "array<any>",
@@ -179,6 +186,7 @@
       "artboard": "number",
       "columns": "number",
       "data": "string",
+      "doc": "string",
       "dry_run": "boolean",
       "export": "object",
       "grid": "object{cols,dx,dy,rows}",
@@ -192,6 +200,7 @@
       "spacing": "number"
     },
     "delete_items": {
+      "doc": "string",
       "force": "boolean",
       "refs": "any | array<any>"
     },
@@ -210,6 +219,7 @@
       "color": "enum(cmyk|rgb)",
       "columns": "number",
       "discard": "boolean",
+      "doc": "string",
       "export": "array<object>",
       "format": "enum(ai|eps|pdf|svg)",
       "height": "number",
@@ -225,6 +235,7 @@
     "duplicate_items": {
       "cols": "number",
       "count": "number",
+      "doc": "string",
       "dx": "number",
       "dy": "number",
       "from_artboard": "number",
@@ -247,6 +258,7 @@
       "character_style": "string",
       "color": "string",
       "contents": "string",
+      "doc": "string",
       "fill": "string",
       "first_indent": "number",
       "flow": "array<any>",
@@ -275,6 +287,7 @@
     "effects": {
       "add": "array<object{type,xml}>",
       "clear": "boolean",
+      "doc": "string",
       "refs": "any | array<any>"
     },
     "events": {
@@ -290,6 +303,7 @@
       "artboards": "array<number> | const(\"all\")",
       "background": "enum(transparent|white)",
       "bleed": "array<number> | const(\"document\") | number",
+      "doc": "string",
       "dpi": "number",
       "each": "boolean",
       "format": "enum(jpg|pdf|png|svg|webp)",
@@ -311,6 +325,7 @@
       "clipped": "boolean",
       "clipping": "boolean",
       "count_only": "boolean",
+      "doc": "string",
       "fields": "array<enum(artboard|box|fill|font|hidden|layer|locked|name|opacity|parent|selected|size|stroke|sw|text|type|uuid)>",
       "fill": "string",
       "filled": "boolean",
@@ -341,6 +356,7 @@
       "resolve": "string"
     },
     "get_items": {
+      "doc": "string",
       "fields": "array<string>",
       "limit": "number",
       "points": "boolean",
@@ -350,19 +366,22 @@
     "get_tree": {
       "boxes": "boolean",
       "depth": "number",
+      "doc": "string",
       "limit": "number",
       "max_nodes": "number",
       "root": "any"
     },
     "history": {
       "action": "enum(redo|undo)",
-      "count": "number"
+      "count": "number",
+      "doc": "string"
     },
     "layers": {
       "action": "enum(activate|add|list|remove|reorder|update)",
       "activate": "boolean",
       "color": "string",
       "dim_images": "boolean",
+      "doc": "string",
       "force": "boolean",
       "locked": "boolean",
       "name": "string",
@@ -376,6 +395,7 @@
     },
     "menu_command": {
       "command": "string",
+      "doc": "string",
       "refs": "any | array<any>"
     },
     "modify_items": {
@@ -384,6 +404,7 @@
       "bounds": "enum(geometric|visible)",
       "cap": "enum(butt|round|square)",
       "dash": "array<number>",
+      "doc": "string",
       "fill": "string",
       "graphic_style": "string",
       "h": "number",
@@ -407,6 +428,7 @@
     },
     "path_ops": {
       "distance": "number",
+      "doc": "string",
       "joins": "enum(bevel|miter|round)",
       "keep_original": "boolean",
       "miter_limit": "number",
@@ -422,6 +444,7 @@
       "tint": "number"
     },
     "place": {
+      "doc": "string",
       "editable": "boolean",
       "embed": "boolean",
       "fit": "enum(contain|cover)",
@@ -441,6 +464,7 @@
     "preflight": {
       "artboard": "number",
       "contrast": "boolean",
+      "doc": "string",
       "hairline_pt": "number",
       "ignore": "array<enum(barcode|black_knockout|broken_link|default_text|empty_group|empty_text|hairline|image_profile|ink_limit|live_text|low_contrast|low_res|missing_font|missing_glyph|multi_ink|no_bleed|off_artboard|off_token|overprint|overset_text|registration_color|reversed|rgb_in_cmyk|rich_black|small_text|special_plate|split_text|spot_color|spot_duplicate|tint|transparency|trap|unsafe|variable_font|white_overprint)>",
       "include_non_printing": "boolean",
@@ -455,6 +479,7 @@
     "preview": {
       "artboard": "number",
       "background": "enum(transparent|white)",
+      "doc": "string",
       "grid": "boolean | number",
       "image": "string",
       "info": "boolean",
@@ -478,6 +503,7 @@
       "args": "array<any>",
       "check_doc": "boolean",
       "code": "string",
+      "doc": "string",
       "file": "string",
       "key": "string",
       "recipe": "string",
@@ -494,6 +520,7 @@
       "crop": "array<number>",
       "detail": "enum(high|low|normal)",
       "dir": "string",
+      "doc": "string",
       "edits": "array<string>",
       "id": "string",
       "image": "string",
@@ -511,6 +538,7 @@
     "selection": {
       "action": "enum(add|all|clear|get|remove|set)",
       "artboard": "number",
+      "doc": "string",
       "fields": "array<enum(artboard|box|fill|font|hidden|layer|locked|name|opacity|parent|selected|size|stroke|sw|text|type|uuid)>",
       "layer": "string",
       "limit": "number",
@@ -530,6 +558,7 @@
       "caps": "enum(all|all_small|normal|small)",
       "clear_overrides": "boolean",
       "color": "string",
+      "doc": "string",
       "fill": "string",
       "first_indent": "number",
       "font": "string",
@@ -556,6 +585,7 @@
     "swatches": {
       "action": "enum(add|clean_defaults|convert|import|list|recolor|remove|update)",
       "color": "string",
+      "doc": "string",
       "dry_run": "boolean",
       "group": "string",
       "keep": "array<string>",
@@ -575,6 +605,7 @@
     },
     "symbols": {
       "action": "enum(create|expand|list|place|remove|replace)",
+      "doc": "string",
       "force": "boolean",
       "h": "number",
       "keep": "boolean",
@@ -594,6 +625,7 @@
     "transform_items": {
       "as_group": "boolean",
       "copies": "number",
+      "doc": "string",
       "dx": "number",
       "dy": "number",
       "origin": "array<number> | enum(bottom|bottom_left|bottom_right|center|left|right|top|top_left|top_right)",

@@ -22,6 +22,7 @@ MCP annotations: additive (not destructive), idempotent, local only (closed worl
 | `artboard` | number ≥ 0 |  | all: only items on this artboard. |
 | `fields` | list of (`"uuid"` \| `"type"` \| `"name"` \| `"box"` \| `"layer"` \| `"parent"` \| `"text"` \| `"font"` \| `"size"` \| `"fill"` \| `"stroke"` \| `"sw"` \| `"opacity"` \| `"hidden"` \| `"locked"` \| `"selected"` \| `"artboard"`) |  | Keys per item (default uuid, type, name, box). |
 | `limit` | number 0–1000 |  | Most items to list (default 50). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "selection", "args": {…}}`.
 
@@ -156,6 +157,9 @@ Response:
       "type": "number",
       "minimum": 0,
       "maximum": 1000
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

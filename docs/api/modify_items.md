@@ -45,6 +45,7 @@ MCP annotations: may change or remove content, idempotent, local only (closed wo
 | `overprint` | `"fill"` \| `"stroke"` \| `"both"` \| `"none"` |  | Set overprint on the fill, the stroke, both, or none. |
 | `link` | string (length 1–∞) |  | Linked images (also inside groups): a file replaces each one, fitted inside its old box and centred, rotation kept; a folder (searched with its subfolders) gives each one the file with its own name, for moved or broken links (preflight `broken_link` lists their uuids). In folder mode, images without exactly one match stay as they are and are listed in the reply's `not_linked` [{uuid, name, file, why}]. A relinked image gets a new uuid: use the reply's. |
 | `items` | object[] (≤ 5000) |  | Per-item values: [{ref, …props}]; top-level props are shared defaults. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "modify_items", "args": {…}}`.
 
@@ -272,6 +273,9 @@ units: pt
         },
         "additionalProperties": {}
       }
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

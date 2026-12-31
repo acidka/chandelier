@@ -188,7 +188,6 @@ Response:
   "type": "object",
   "properties": {
     "doc": {
-      "description": "document name, default active",
       "type": "string"
     },
     "checks": {

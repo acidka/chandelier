@@ -28,6 +28,7 @@ MCP annotations: may change or remove content, idempotent, local only (closed wo
 | `distribute` | `"horizontal"` \| `"vertical"` |  | Spread the items horizontally or vertically with equal gaps. |
 | `spacing` | number |  | distribute: fixed gap instead of equal gaps. |
 | `bounds` | `"geometric"` \| `"visible"` |  | Measure geometric (default) or visible bounds (stroke included). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "align_items", "args": {…}}`.
 
@@ -115,6 +116,9 @@ units: pt
     "bounds": {
       "type": "string",
       "enum": ["geometric", "visible"]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["refs"],

@@ -18,6 +18,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 |------|------|----------|---------|
 | `command` | string (length 1–∞) | yes | Illustrator's internal menu command name, exact also in case, e.g. "group", "expandStyle". A name Illustrator doesn't know fails with E_ARGS and the nearest known names. |
 | `refs` | string or number or list of (string or number) |  | Items to select before running the command. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "menu_command", "args": {…}}`.
 
@@ -68,6 +69,9 @@ Response:
           }
         }
       ]
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "required": ["command"],

@@ -332,6 +332,8 @@ New:
 - `src/scene/fitedges.ts`: `corners`, `pairJunctions`, `fitEdges`.
 - `src/scene/subpixel.ts`: `edgeOffsets`, `subpixelEdges` (P2: edge points at the 0.5 crossing between the inks,
   [perfectvector.md](perfectvector.md)); `analyze.ts` `refinePrim` puts circle/ellipse primitives on them.
+- `src/scene/agree.ts`: `agree` (render and compare: outlines moved to where the render has the image's ink, last step
+  before the scene's own render, [perfectvector.md](perfectvector.md)).
 - `src/scene/stack.ts`: `zOrder`, `stacked`, `inkGroups` (P3: same-ink pieces as one shape at their group's z), `splitPieces` (one path per piece).
 - `src/scene/raster.ts`: `rasterize(shapes, w, h, {evenodd, ids?})`.
 - `src/scene/overlay.ts`, `summary.ts`, `edits.ts` (`parseEdit`, `applyEdits`), `store.ts` (`put`, `get`, `save`,

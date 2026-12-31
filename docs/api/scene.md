@@ -52,6 +52,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `position` | string |  | build: a new layer's place: "top" (default), "bottom", "below:Name". |
 | `threshold` | number ≥ 0 |  | refine: ΔE threshold (default 6). |
 | `dir` | string |  | Where scene.json is kept (default a temp folder). |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Not available as a `batch` step.
 
@@ -233,6 +234,9 @@ Response:
       "exclusiveMinimum": 0
     },
     "dir": {
+      "type": "string"
+    },
+    "doc": {
       "type": "string"
     }
   },

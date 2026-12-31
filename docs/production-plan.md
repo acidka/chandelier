@@ -16,9 +16,9 @@ Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** �
 - Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
   summary; the opt-in call log (O3) since 2026-12-17.
 - The panel is out of experimental; still unsigned (`PlayerDebugMode`) and not run on x64 Windows (V3, R6 skipped).
-- Tool list 60.3 of 62.5 KB.
+- Tool list 60.3 of 62.5 KB (61.1 on `develop` with `doc`, 2026-12-31).
 - Support policy and the 1.0 contract written ([contract.md](contract.md)); `docs/api/contract.json` + unit test `contract` catch a break.
-- Left before 1.0: R3, two Illustrator versions in one live run (one installed on the release Mac).
+- Left before 1.0: R3, two Illustrator versions in one live run (runner ready; only one installed on the release Mac).
 
 ## Where it stood when the plan started (2026-12-15)
 
@@ -48,7 +48,7 @@ What still reads as a pet project:
 |---|---|---|---|---|
 | R1 | ✅ **Green CI as a release gate** (2026-12-16). Cause: GitHub's arm64 macOS pool never assigned the job ("not acquired by Runner … capacity constraints", every cancel since 2026-12-03); macOS `ci` moved to the self-hosted Mac for pushes (since 2026-12-23: GitHub's Intel Macs), and `release.yml` publishes only after `ci` passed on the tagged commit ([ci.md](ci.md)) | A red CI that everyone ignores hides real failures | P0 | S |
 | R2 | ✅ **Self-hosted live runner** (2026-12-16): the owner's Mac (`chandelier-mac`) runs `npm run test:live` (OS bridge, then the panel when open) on each release tag and the release waits for it; never for pull requests ([ci.md](ci.md)) | Today "tested live" means "someone remembered" | P0 | M |
-| R3 | **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
+| R3 | 🔄 (runner ready 2026-12-31, `test/live-versions.mjs`; waits for a second version on the release Mac) **Two Illustrator versions** (29.x and 31.x) in the live run | Issue #2 was 31-only and could only be confirmed by the reporter | P1 | M |
 | R4 | ✅ (2026-12-17, unit test `compat` against 0.9.1; snapshot `scripts/compat-snapshot.mjs`) **Server/panel compatibility test**: old server + new panel and the reverse at `protocol: 1`, in CI with the fake panel | Staged upgrades (issue #5) rely on it; today only a user report covers it | P1 | S |
 | R5 | **Long-session watchdog**: opt-in save-and-`status {restart}` at a pause once the session passes the C30/C35 thresholds | Long sessions crash Illustrator and lose work; today we only warn | P2 | M |
 | R6 | ⏭ skipped for 0.9.0 (owner, 2026-12-16) **Windows x64 run** (roadmap item, closes V3) | Half the market; the panel has never run there | P0 | M |
@@ -84,7 +84,7 @@ What still reads as a pet project:
 
 | | Item | Why | Pri. | Size |
 |---|---|---|---|---|
-| F1 | ✅ (2026-12-17, `src/doclock.ts`, `E_LOCKED`) **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
+| F1 | ✅ (2026-12-17, `src/doclock.ts`, `E_LOCKED`; 2026-12-31: follows `doc`, and covers writes through the lean profile's `tools {call}`) **Write lock per document across processes** (advisory, in `~/.chandelier`): a second writer waits or is refused | Nothing orders two servers' writes today | P1 | M |
 | F2 | ✅ (2026-12-17, `src/tools/dryrun.ts`) **`batch {dry_run}` without `files`**: check every step against the current document (refs exist, fonts installed, artboards exist) and change nothing | Catch a bad job before it half-runs | P1 | M |
 | F3 | ✅ (2026-12-17, `src/run-cli.ts`) **Headless CLI**: `chandelier-mcp run job.json` runs a batch (with `key`, `expect_doc`) without an MCP client | Print shops and CI jobs want a command, not an agent | P1 | M |
 | F4 | **Pipeline mode**: one setting that turns on what a pipeline needs (receipts with keys, no auto-retry of writes, the lock, error codes) | One switch instead of five conventions | P2 | S |

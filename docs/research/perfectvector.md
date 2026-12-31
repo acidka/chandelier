@@ -1189,3 +1189,38 @@ top) — offline 98.81 %, 7 399, 1 820 (1 583). Illustrator 29.1.0, macOS 27.2.
 Owner on the step 15 artboards (2026-12-03): "perfect — I can see only a few artifacts on the fox's eyes; not critical"
 (on the labels). Looked at: a brownish fringe sliver in an ink of its own (`#d5783b`) under each eye and a thinner
 lower eyelid line, both already in the step 9 build; left as a later item.
+
+### 2026-12-31 · Render and compare: parity reached
+
+What was left was the fit, not the input: the lemon's raw JPEG matches its clean original at 99.61 %, our drawing of it
+at 97.17 %. `detail: "high"` gave only +0.10 (still life) and +0.15 % (lemon) for 2 804 more anchors on the two. Taken: `src/scene/agree.ts`, the last
+geometry step. The scene is rendered (our rasterizer) and compared with the image (never the clean original): along
+each visible outline, about every pixel, the summed difference across the edge (±1.25 px) over the contrast of its two
+sides is how far the curve is off. One least-squares step over the scene moves anchors and handles, twice. No
+anchor is added; a smooth joint has one turn for both handles; a straight side stays straight. Left alone:
+primitives, shape models, strokes, photos, tiled scenes, edges next to what is not drawn (dropped, text, outside a crop).
+
+| | anchors | match | defects |
+|---|---:|---:|---:|
+| 0.8.0–0.11.2 | 7 399 | 98.81 % | 1 820 |
+| handles free of each other (SVG prototype, 5 rounds) | 7 399 | 99.22 % | 2 093 (kinks 534 → 1 251) |
+| one turn per smooth joint, each shape on its own | 7 399 | 99.12 % | 1 408 |
+| a curve shared by stacked shapes moved as one | 7 399 | 99.17 % | 1 306 |
+| **+ curves along a shape that stays are held (kept)** | **7 399** | **99.17 %** | **1 309** |
+| PerfectVector | 7 751 | 99.13 % | 652 |
+
+Per image (before → after; theirs): coffee 99.75 → 99.88 (99.71), bakery 98.96 → 99.31 (99.17), wordmark 99.35 → 99.54
+(99.57), weather 99.44 → 99.64 (99.67), fox 99.12 → 99.43 (99.29), lighthouse 99.27 → 99.48 (99.55), still life 97.45 →
+98.06 (98.24), lemon 97.17 → 98.01 (97.83). Recreate suite est_rmse: 01 0.064 → 0.041, 02 0.084 → 0.071, 05 0.031 →
+0.025, 07 0.082 → 0.062, 08 0.049 → 0.043, 09 0.038 → 0.032; the photos (03, 04, 06) are not touched. Time: up to about
+1 s per analysis (still life 10.2 → 11.1 s on 2 threads).
+
+**The score missed a visible fault:** with each shape moved on its own, match and defects both improved while orange
+hairlines appeared round the fox's nose and mouth — a lower shape often shares its outline with the one above, and only
+the upper copy had moved. Close-ups showed it. Measured since as stray ink (at 4 ×, ink showing with no region of that
+ink within 2 px): with the final step as before it (lighthouse 20.1 → 19.3 px², still life 319.0 → 314.6, fox 2.9, weather
+1.0) but for the bakery (1.6 → 4.4). Unit test `scene-agree` covers both cases.
+
+Live build (after `/mcp`): `tmp/perfectvector/out/pv-bench-live-agree.ai`, 16 labelled artboards (input beside build), 2 calls
+per image, analyze 1.3–6.8 s. SVG export scored with `pv-bench --svg tmp/perfectvector/out/live-agree`: match 99.17 %, 7 395
+anchors, 1 309 defects (1 108 own path on top) — as offline, on every image. Illustrator 29.1.0, macOS, Node 22.23.3. Open: the owner's look.

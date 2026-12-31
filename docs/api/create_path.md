@@ -50,6 +50,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `layer` | string |  | Layer for new items: a name (created if missing; it does not become active) or "@active". |
 | `parent` | string or number |  | Container for new items: a group ref or "layer:Name" (instead of layer). |
 | `items` | object[] (≤ 2000) |  | Many objects in one call: each entry takes the same props as the top level; top-level props are shared defaults. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "create_path", "args": {…}}`.
 
@@ -451,6 +452,9 @@ units: pt
         },
         "additionalProperties": {}
       }
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

@@ -33,7 +33,12 @@ and `documents save {export}` exports, so `preflight` and `export` need not be l
 2. Font names match fuzzily; when unsure, `fonts {query}` or `fonts {resolve: "Montserrat SemiBold"}` shows what a
    name becomes.
 3. `documents new {units: "mm"}` also sets the session units (no separate `configure`).
-4. Decide where files go (product files vs scratch); never save over files you weren't asked to change.
+4. **Several documents at once** (two jobs, or subagents that share this server): give every call `doc: "<name or path>"`.
+   The name comes from `documents new`; after a save under another name, use the new one. Without `doc` a call goes to the
+   session's one working document, which another agent may have changed. Tell each subagent its `doc`, use the same units
+   in all of them (`configure` and `documents new {units}` are shared), and set coordinates with a step `artboard`, not with
+   `configure {artboard}`. Calls take turns, so a long export makes the others wait.
+5. Decide where files go (product files vs scratch); never save over files you weren't asked to change.
 
 ## 3. Building a document
 
@@ -149,6 +154,7 @@ does preflight + export.
 | `MRAP` (1346458189) | Transient Illustrator error. Swatches, styles, text styling and reads already retry inside Illustrator (`status` shows `mrap`); if one still reaches you, retry once (`run_script {retries}` does it). If it repeats, save your documents and call `status {restart: true}`: it quits and relaunches Illustrator and reopens them (refused while one is unsaved); the runtime reloads by itself |
 | "Timed out …" (`E_TIMEOUT`) | The error says whether Illustrator answers again (the call probably finished) or not (a dialog may be open, or it is still busy). Call `status {call: "<id>"}` (the id is in the error and in `next`): finished, ok, the uuids it created. Never repeat non-idempotent work before that; a `key` on `run_script` / `batch` makes a repeat safe |
 | `E_LOCKED` | Another Chandelier server is writing to this document (another agent or a pipeline). Don't retry in a loop: tell the user, wait for that job, or work in another document |
+| "doc: … is not open" (`E_NO_DOCUMENT`) | Nothing ran. The error lists the open documents; the name changes at the first save under another name. Two of one name: give the path |
 | "not running" | `status {launch: true}` |
 | Unsure what this Illustrator can do (a localized PDF/X preset, export formats, the panel on this machine) | `status {capabilities: true}` once, instead of trying and failing |
 | "… has unsaved changes and was not made in this session" (`run_script`) | A crash inside a script would lose the user's edits ([quirk C35](research/illustrator-quirks.md)). Ask the user to save; save it yourself only if they agree; or `unsaved_ok: true` once they accept the risk |

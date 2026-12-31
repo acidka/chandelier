@@ -26,6 +26,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `layer` | string |  | place: layer for the instance. |
 | `keep` | boolean |  | create: leave the original items in place too. |
 | `force` | boolean |  | remove: also delete the symbol's instances. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "symbols", "args": {…}}`.
 
@@ -171,6 +172,9 @@ Response:
     },
     "force": {
       "type": "boolean"
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

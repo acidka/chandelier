@@ -1,6 +1,7 @@
 {
   "_comment": "One-line meaning of every tool parameter, for the API reference (scripts/api-docs.mjs). _shared applies to every tool that has the parameter unless the tool's own entry gives one. A parameter without a meaning fails the unit test api-docs.",
   "_shared": {
+    "doc": "Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once.",
     "refs": "Items to act on: a uuid, \"selection\", \"name:Glob*\", \"file:Glob*\" (linked images by file name), \"layer:Name\", \"artboard:N\", \"@n\" (a batch step's items), or a list of these.",
     "fill": "Fill colour (\"cmyk(…)\", \"#rrggbb\", \"gray(60)\", \"swatch:Name\", \"swatch:Name@50\", \"gradient:Name@45\", \"none\").",
     "stroke": "Stroke colour, same forms as fill; \"none\" removes the stroke.",

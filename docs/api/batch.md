@@ -44,6 +44,7 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | `timings` | boolean |  | true adds each step's ms to its result (off by default: a few tokens per step). |
 | `check_doc` | boolean |  | true: the reply gets doc_delta, the change in the active document's item counts (items, paths, groups, text, rasters, placed, symbols, artboards, layers; only the ones that changed, {} when none), or {document_changed: true} when the call switched documents. |
 | `key` | string (length 1–200) |  | Run once: a repeat with the same key returns the first reply (already_done) instead of running again; the call is logged in ~/.chandelier/calls.json. A failed call with that key runs again; one whose outcome nobody knows is refused. |
+| `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Not available as a `batch` step.
 
@@ -399,6 +400,9 @@ Response (`isError: true`):
       "type": "string",
       "minLength": 1,
       "maxLength": 200
+    },
+    "doc": {
+      "type": "string"
     }
   },
   "additionalProperties": false

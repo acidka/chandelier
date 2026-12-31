@@ -56,7 +56,8 @@ only adds an artboard and layers.
 3. **Add the artboard** to the right of the last one: `artboards {add, rect: [x, 0, w, h], name: "Front panel vN"}`
    with `x = previous x + w + 20 mm` (the same size as the baseline).
 4. **Give the agent a clean folder** (`scratchpad/agent-vN/`) and note the start time.
-5. **Start a fresh subagent** (background) with the prompt template below.
+5. **Start a fresh subagent** (background) with the prompt template below. Runs at the same time in different documents:
+   tell each one to pass its `doc` on every call (all share this session's server); for timings, still run one at a time.
 6. When it reports: **complete its label**, look at its artboard next to the reference and the others (preview each artboard at the same
    size), check its numbers (§ Evaluate), and record the run.
 

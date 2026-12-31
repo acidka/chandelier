@@ -16,6 +16,7 @@ import { partPts } from './planar.js';
 import { detectPrimitive, primSegs, fitCircleRobust, type Prim } from './primitives.js';
 import { bez, type Seg } from '../fitcurve.js';
 import { rasterize, rmse, type RShape } from './raster.js';
+import { agree } from './agree.js';
 import { subpixelEdges } from './subpixel.js';
 import { centreline, strokeOutline } from './stroke.js';
 import { drawnOf, finishParts, fitModelsTask, inKindOrder, kindGroups, partOptionsTask, pieceKinds, splitPiece, type Drawn, type ModelsIn, type PartIn, type PieceIn } from './piece.js';
@@ -558,6 +559,13 @@ export function recompute(s: Scene): void {
   for (const sh of shapes) dotByCoverage(s, sh);
   s.shapes = shapes;
   s.ramps = s.seg.regions.map((r, id) => (r.area && s.meta[id].ramp ? rampOf(s.seg.map, w, h, s.lab, id) : null));
+  if (!s.tile && !s.photo && s.params.agree !== false) {
+    // primitives, shape models and strokes stay exact
+    const rs = renderShapes(s), off = skipped(s), map = s.seg.map;
+    const free = (i: number) => { const sh = shapes[i]; return !sh.stroke && !rs[i].blend && !s.prims[sh.region] && !s.models?.[sh.region]; };
+    agree(rs, s.work, { free, known: (i) => map[i] >= 0 && !off.has(map[i]), render: () => rasterize(rs, w, h, { bg: [255, 255, 255] }).img });
+    rs.forEach((r, i) => { shapes[i].loops = r.loops; });
+  }
   const out = rasterize(renderShapes(s), w, h, { ids: true, bg: [255, 255, 255] });
   // a group shape is drawn under its first member's id: its other members' pixels are theirs (IoU, refine, conf)
   if (groups && out.ids) for (let i = 0; i < w * h; i++) { const d = out.ids[i], r = s.seg.map[i]; if (d >= 0 && r >= 0 && d !== r && groups[r] === groups[d]) out.ids[i] = r; }
