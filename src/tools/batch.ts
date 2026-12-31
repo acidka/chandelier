@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, extname, join } from 'node:path';
+import { unknownArgs } from './args.js';
 import type { ToolDef, Step, Ctx } from './types.js';
 import { fail, J, ArgError } from './types.js';
 import { clip, errorText, runStep } from './respond.js';
@@ -63,6 +64,8 @@ files: run the steps on each file (paths, folders, globs "jobs/*.ai"): open → 
       if (!tool.step || tool.name === 'batch') return fail(`step ${i}: ${s.tool} cannot be a batch step`);
       if (s.artboard !== undefined && !(Number.isInteger(s.artboard) && s.artboard >= 0)) return fail(`step ${i}: artboard must be an artboard index (0, 1, …)`);
       if ((s.args as any)?.doc !== undefined) return fail(`step ${i}: doc goes with the batch, not with a step (one batch works in one document)`);
+      const bad = unknownArgs(tool, s.args ?? {});
+      if (bad) return fail(`step ${i} (${s.tool}): ${bad}`);
       const r = z.object(tool.shape).strict().safeParse(s.args ?? {});
       if (!r.success) return fail(`step ${i} (${s.tool}): ` + r.error.issues.map((x) => `${x.path.join('.') || 'args'}: ${x.message}`).join('; '));
       try {

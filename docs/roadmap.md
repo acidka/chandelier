@@ -42,7 +42,8 @@ P0 items shipped in 0.9.0 and the P1 items but R3 in 0.10.0 (rows in [Done](#don
 
 - [x] ✅ `doc` on every call (`src/tools/doc.ts`, 0.12.0): agents that share one server each work in their own document
 - [x] ✅ Live run of `test/live-parallel-docs.mjs` (2026-12-31, macOS): two documents built, saved and exported at the same time, nothing in the wrong one
-- [ ] ⏳ Field test: two subagents, one document each, against one after the other
+- [x] ✅ Field test (2026-12-31): two subagents, a menu and a poster: 86 s at the same time, 196 s one after the other,
+  nothing in the wrong document ([benchmarks § 2n](research/benchmarks.md#2n-two-documents-at-once-doc-against-one-after-the-other--2026-12-31))
 - [ ] 🧊 Real parallelism: one server per installed Illustrator version (`CHANDELIER_APP`), to try with R3's second version
 - [ ] 🧊 Units and pinned artboard per document (`configure` is shared by the session today): when a job needs two units at once
 

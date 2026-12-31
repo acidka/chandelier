@@ -7,7 +7,7 @@
 What an agent reads in `tools/list`:
 
 ```text
-Create shapes. rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it); line takes x1, y1, x2, y2.
+Create shapes. shape: rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it); line takes x1, y1, x2, y2.
 Default paint: no fill + 1 pt black stroke when neither fill nor stroke is given (lines: black stroke).
 Appearance: fill, stroke (colour or "none"), stroke_width (pt), dash (pt; [] = solid), cap, join, opacity, blend, graphic_style (applied first); name, note, hidden, locked.
 Placement: layer (created if missing) or parent (group ref / "layer:Name"). Many at once: items:[{…}] (top-level props shared).

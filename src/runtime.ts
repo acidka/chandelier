@@ -127,7 +127,11 @@ export class Runtime {
       if (r.charCodeAt(0) === 1) {
         const env = JSON.parse(r.slice(1)) as Envelope<T>;
         // a pinned call follows its own save under another name; a refused one stays where it was pinned
-        if (env.docKey !== undefined && !free && (!this.pin || env.ok)) this.doc = env.docKey;
+        if (env.docKey !== undefined && !free && (!this.pin || env.ok)) {
+          // the session's working document saved under another name by a call with doc: it is still the working one
+          if (this.pin && cmd === 'documents' && /^save/.test(String((args as { action?: unknown }).action)) && this.root.doc === this.doc) this.root.doc = env.docKey;
+          this.doc = env.docKey;
+        }
         delete env.docKey;
         if (env.session) this.root.session = env.session;
         delete env.session;

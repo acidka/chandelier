@@ -37,7 +37,8 @@ and `documents save {export}` exports, so `preflight` and `export` need not be l
    The name comes from `documents new`; after a save under another name, use the new one. Without `doc` a call goes to the
    session's one working document, which another agent may have changed. Tell each subagent its `doc`, use the same units
    in all of them (`configure` and `documents new {units}` are shared), and set coordinates with a step `artboard`, not with
-   `configure {artboard}`. Calls take turns, so a long export makes the others wait.
+   `configure {artboard}`. Calls take turns, so a long export makes the others wait. Measured: two
+   print pages by two subagents took 86 s together, 196 s one after the other ([benchmarks](research/benchmarks.md#2n-two-documents-at-once-doc-against-one-after-the-other--2026-12-31)).
 5. Decide where files go (product files vs scratch); never save over files you weren't asked to change.
 
 ## 3. Building a document

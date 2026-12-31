@@ -161,6 +161,10 @@ describe('server', () => {
 
   it('batch validates steps before touching Illustrator', async () => {
     expect((await call('batch', { steps: [{ tool: 'preview', args: {} }] })).texts[0]).toMatch(/cannot be a batch step/);
+    // a wrong argument in a step: the same hints as in a single call, and an argument error (doc field test, 2026-12-31)
+    const wrong = JSON.parse((await call('batch', { steps: [{ tool: 'create_shape', args: { type: 'rect' } }] })).texts[0]);
+    expect(wrong).toMatchObject({ code: 'E_ARGS', ran: 'no', error: expect.stringMatching(/^step 0 \(create_shape\): unknown argument "type" \(did you mean shape\?\)/) });
+    expect(JSON.parse((await call('batch', { steps: [{ tool: 'create_shape', args: { shape: 'blob' } }] })).texts[0])).toMatchObject({ code: 'E_ARGS', ran: 'no' });
     expect((await call('batch', { steps: [{ tool: 'nope' }] })).texts[0]).toMatch(/unknown tool/);
     expect((await call('batch', { steps: [{ tool: 'documents', args: { action: 'fly' } }] })).texts[0]).toMatch(/step 0 \(documents\): action/);
     expect((await call('batch', { steps: [{ tool: 'run_script', args: {} }] })).texts[0]).toMatch(/give code, file or recipe/);

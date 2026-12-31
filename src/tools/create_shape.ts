@@ -15,7 +15,7 @@ const shapeProps = {
 
 export const create_shape: ToolDef = {
   name: 'create_shape',
-  description: `Create shapes. rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it); line takes x1, y1, x2, y2.
+  description: `Create shapes. shape: rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it); line takes x1, y1, x2, y2.
 Default paint: no fill + 1 pt black stroke when neither fill nor stroke is given (lines: black stroke).
 ${STYLE_HELP}
 Placement: layer (created if missing) or parent (group ref / "layer:Name"). Many at once: items:[{…}] (top-level props shared).

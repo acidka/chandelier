@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DocLock } from '../../src/doclock.js';
 import { callTool, createServer } from '../../src/server.js';
+import { Runtime } from '../../src/runtime.js';
 import { toolsTool } from '../../src/tools/tools_meta.js';
 import { makeContext } from './shim.mjs';
 
@@ -56,6 +57,20 @@ describe('doc: a call names its document', () => {
     const rs = await Promise.all(Array.from({ length: 24 }, (_, i) => where(i % 2 ? 'A.ai' : 'B')));
     rs.forEach((r, i) => expect(r.j.result).toBe(i % 2 ? 'A.ai' : 'B'));
     expect(new Set(rs.map((r) => r.j.call)).size).toBe(24);
+  });
+  it('the session\'s own document saved under another name by a call with doc stays the working one; another does not become it', async () => {
+    await where(); // the session works in A.ai
+    const save = (d: any, name: string) => async () => { d.name = name; d.fullName = { fsName: `${at('/jobs')}/${name}` }; d.path = { fsName: at('/jobs') }; };
+    const T2: any = { js: async (src: string) => { const r = await T.js(src); if (/"action":"save_as"/.test(src)) { await pending!(); return { ok: true, result: '\u0001' + JSON.stringify({ ok: true, data: {}, docKey: world.app.activeDocument.fullName.fsName }) }; } return r; } };
+    let pending: (() => Promise<void>) | undefined;
+    const rt = new Runtime(T2);
+    const D = mk('D'), E = mk('E'); open(D, E);
+    await rt.cmd('document_info');
+    expect(rt.doc).toBe('name:D');
+    pending = save(E, 'E.ai'); await rt.at('name:E').cmd('documents', { action: 'save_as' });
+    expect(rt.doc).toBe('name:D');
+    pending = save(D, 'D.ai'); await rt.at('name:D').cmd('documents', { action: 'save_as' });
+    expect(rt.doc).toBe(at('/jobs/D.ai'));
   });
   it('not open, or two of one name: refused, nothing runs', async () => {
     world.ran = 0;

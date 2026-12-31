@@ -269,7 +269,7 @@ response) and the full JSON Schema of the arguments.
 | [`get_items`](get_items.md) | Full detail of items by refs: box (visible) and geo (geometric) [x,y,w,h], layer, parent, opacity, blend, hidden/locked; paths: closed, points count, area, fill |
 | [`get_tree`](get_tree.md) | Outline of the active document: layers → sublayers → groups → items, as {tree:[{layer, count, sublayers?, children:[{type, uuid, name, text?, count?, children?} |
 | [`selection`](selection.md) | Read or change the selection in the active document. action: "get" (default) \| "set" (refs) \| "add" (refs) \| "remove" (refs) \| "clear" \| "all" (top-level items; |
-| [`create_shape`](create_shape.md) | Create shapes. rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed in it) |
+| [`create_shape`](create_shape.md) | Create shapes. shape: rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed |
 | [`create_path`](create_path.md) | Create a path from points, several point lists (compound path), SVG path data "d" (y down, session units; scale and x, y place it) or measured points (fit). |
 | [`create_text`](create_text.md) | Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one obje |
 | [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). In order: join → |

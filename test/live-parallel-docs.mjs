@@ -35,6 +35,15 @@ for (const doc of names) {
   ok(own.total === N && stray.total === 0, `${doc}: ${own.total} of its own, ${stray.total} of the other`);
   ok(existsSync(file) && existsSync(join(dir, `${doc}.png`)), `${doc}: saved and exported`);
 }
+// field test 2026-12-31: the session's own document saved by a call with doc is renamed, not closed
+const next = await at('find_items', { count_only: true });
+ok(!next.isError && !/is closed/.test(txt(next)), 'no false "closed" warning after a save with doc: ' + txt(next));
+// a text's first and last characters give one preflight finding, not two
+const one = join(dir, `${names[0]}.ai`);
+await at('create_text', { doc: one, text: 'Overprint', x: 60, y: 60, size: 9, fill: 'cmyk(0,0,0,100)', name: 'op text' });
+await at('modify_items', { doc: one, refs: 'name:op text', overprint: 'fill' });
+const op = JSON.parse((await at('preflight', { doc: one })).content[0].text).checks?.overprint;
+ok(op?.count === 1, 'one overprint finding for one text: ' + JSON.stringify(op));
 const gone = await at('create_shape', { doc: 'live-par-none', shape: 'rect', x: 0, y: 0, w: 5, h: 5 });
 ok(gone.isError && /E_NO_DOCUMENT/.test(txt(gone)), 'a document that is not open is refused: ' + txt(gone));
 for (const doc of names) { const r = await at('documents', { doc: join(dir, `${doc}.ai`), action: 'close', discard: true }); ok(!r.isError, 'closed ' + txt(r)); }

@@ -1034,6 +1034,22 @@ Files: `bench/results/calendar/C2t1-1/` (runner: `tmp/bench-t1/run.sh`, not comm
   ≈ 2 k tokens per request; one run can't separate that from how this agent chose to work.
 - Verdict: short descriptions don't hurt quality on this job; keep them.
 
+## 2n. Two documents at once (`doc`) against one after the other — 2026-12-31
+
+Illustrator 29.1.0, macOS, Node 22, Chandelier 0.12.0 through one MCP server; four fresh subagents (Opus 5.6), one document
+each, blank start, the same instructions: an A4 menu (4 colours, 3 × 4 dishes) and an A3 poster (vector illustration, title,
+line-up), CMYK with bleed; each checks with preflight, then saves `.ai`, PDF/X-4 and PNG. Files: git-ignored `tmp/field-doc/`.
+
+| Round | Menu | Poster | Both jobs, start to end |
+|---|---|---|---:|
+| At the same time | 76 s · 10 calls · 91 k tokens | 86 s · 9 calls · 88 k tokens | **86 s** |
+| One after the other | 116 s · 15 calls · 93 k tokens | 80 s · 7 calls · 87 k tokens | **196 s** (idle time between them left out) |
+
+Nothing landed in the wrong document (50 and 32 items, all their own), no errors in the parallel round, final preflight
+0 errors and 0 warnings in all four, designs of the same quality (looked at). One run per arm: agents vary, and the
+sequential menu lost time to two wrong argument names and five extra guide reads. Against the parallel round's own job times
+(161 s together) the gain is 1.9×. Tokens are the same: working in parallel saves time, not tokens.
+
 ## 3. Targets
 
 | Metric | Target | Status |

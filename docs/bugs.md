@@ -30,6 +30,9 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2026-12-31 | 🟡 (`doc` field test) a wrong argument in a `batch` step came back as `E_INTERNAL` with the validator's text; now `E_ARGS` with the same hints as a single call ("did you mean shape?"). `create_shape` and `styles` descriptions name the parameters | unit `server.test.ts` |
+| 2026-12-31 | 🟡 (`doc` field test) after a call with `doc` saved the session's own document under a new name, the next call without `doc` warned that the document "is closed"; it follows the new name now | unit `doc-param.test.ts`, live `test/live-parallel-docs.mjs` |
+| 2026-12-31 | 🟡 (`doc` field test) `preflight` counted findings on a text's colours and overprint twice (its first and last characters are both checked) | live `test/live-parallel-docs.mjs` |
 | 2026-12-31 | 🟡 Lean profile (`CHANDELIER_TOOLS=lean`): writes through `tools {call}` skipped the document lock (`tools` counts as read-only), so two servers could interleave there. The lock now looks at the tool being called | unit `doc-param.test.ts` |
 | 2026-12-23 | 🟠 `layers {template: true}` did nothing and reported success: the layer still printed and was not locked. It now locks the layer, makes it non-printing and dims its placed images | quirk [C49](research/illustrator-quirks.md), `test/live-edit.mjs` |
 | 2026-12-23 | Documents with threaded text: `get_items`, `preflight` and `swatches {recolor}` failed with "The specified text range is invalid", `find_items {font}` missed the later frames, `edit_text {contents}` garbled the story | quirk [C47](research/illustrator-quirks.md), `test/live-tabs-threads.mjs` |

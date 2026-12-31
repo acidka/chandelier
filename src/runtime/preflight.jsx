@@ -177,10 +177,14 @@
     function off(what) { for (var q = 0; q < offs.length; q++) if (offs[q] === what) return; offs.push(what); }
     // transparency is one line per layer + blend + opacity with a count, not one per item (bug #17: 645 shade lines)
     var tgroups = {};
+    var last = {};
     function hit(cat, it, detail) {
       if (ignore[cat]) return;
       var c = checks[cat];
       if (!c) c = checks[cat] = { severity: SEV[cat], count: 0, items: [] };
+      // a text's first and last characters are both looked at: the same finding on both is one
+      if (last[cat] && last[cat].it === it && last[cat].detail === detail) return;
+      last[cat] = { it: it, detail: detail };
       c.count++;
       if (cat === 'transparency') {
         var ly = ''; try { ly = A.layerOf(it).name; } catch (e) {}
