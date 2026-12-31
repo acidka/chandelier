@@ -1,5 +1,21 @@
 # Rules for agents working in this repo
 
+## Priority 1: ALWAYS keep ALL docs up to date (owner, 2026-12-31)
+**Required for every change, with no exceptions. Work whose docs are out of date is not done:** don't report it as finished,
+commit it or release it. Update the docs in the same change, without being asked. Before saying "done", go through this list:
+
+1. **Search for what changed.** `git grep` the old name, number, version, behaviour and "not released yet" / "not run yet"
+   wording in every `*.md`, and fix each hit (dated log and release rows stay as they were).
+2. **What users and agents read:** `README.md` and its 8 translations, `docs/agent-guide.md`, the skill
+   (`plugin/skills/illustrator/`), the server's `INSTRUCTIONS` (`src/server.ts`), `docs/README.md`.
+3. **API reference:** `docs/api/` (params, examples, generated pages, contract).
+4. **State of the project:** `docs/roadmap.md`, `docs/plan.md`, `docs/production-plan.md`, `docs/bugs.md`, `docs/research/`
+   (measurements), and a row at the end of the log in `CHANGELOG.md`.
+5. **How to work here:** this file's commands and rules, `CONTRIBUTING.md`, `docs/ci.md`.
+6. **Results that come later** (a live run, a release, the owner's verdict) go into the docs as soon as they are known.
+
+The details of each are in [Rules](#rules) below.
+
 ## What this is
 **Chandelier** (люстра — Ukrainian slang for Illustrator): an MCP server that drives Adobe Illustrator fast: a persistent bridge (JXA `src/bridge/bridge-mac.js` on macOS, PowerShell/COM `src/bridge/bridge-win.ps1` on Windows, picked in `src/platform.ts`), an
 ExtendScript runtime loaded once into Illustrator (`src/runtime/core.jsx` + one module per tool family, sent as one source; `$.global.AIA`), ready builders in `src/recipes/` (`run_script {recipe}`), and a
@@ -76,7 +92,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
 - **Tests are quiet** (owner, 2026-12-31): they print only failures, skips, warnings and one summary line. A new suite uses
   `test/live-lib.mjs` (or imports `test/quiet.mjs`) and starts passed lines with `ok `; measurements and renders print
   only with `SHOW=1`. All output: `CHANDELIER_TEST_VERBOSE=1`, `npx vitest run --reporter=verbose --silent=false`.
-- **Docs are always current.** Any change to design, tools or process updates the docs in the same commit
+- **Docs are always current** ([priority 1](#priority-1-always-keep-all-docs-up-to-date-owner-2026-12-31)). Any change to design, tools or process updates the docs in the same commit
   (tick or remove the roadmap item, add a row at the end of the development log in `CHANGELOG.md`, keep tool tables
   in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status (its table keeps the last 3); a release that
   changes something callers depend on ends its row with "⚠ Breaking: …" (until 1.0; D4).
