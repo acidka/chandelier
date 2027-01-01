@@ -110,6 +110,9 @@
     A.lastList = items;
     var o = [], n = Math.min(items.length, max || 100);
     for (var i = 0; i < n; i++) o.push(A.out(items[i]));
+    var lost = []; // a moved fade group leaves its mask behind (quirk C54)
+    for (i = 0; i < items.length; i++) if (items[i].typename === 'GroupItem' && A.fadeMoved(items[i])) lost.push(items[i].uuid);
+    if (lost.length) A.warn(lost.length + ' faded item(s) moved or changed size, their masks did not, so the art can look cut off or be invisible. Make the masks again: effects {refs: ' + A.json(lost) + ', add: [{type: "fade"}]} (keeps the options).');
     var r = { count: items.length, items: o };
     if (items.length > n) r.more = (items.length - n) + ' more not listed';
     return r;

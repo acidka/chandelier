@@ -98,6 +98,9 @@ constructed), [recreate-freeform.md](recreate-freeform.md) (free-form shapes by 
   — live and editable in Illustrator; `clear: true` removes them; `path_ops {op: "expand"}` bakes them; when a printer refuses transparency, `path_ops {op: "flatten", refs}` on a copy, with all the art below in refs. Effects
   can't be read back, so keep track of what you applied. Raster effects (shadows, glows, blur, feather) print at the
   document's raster resolution.
+- Warp text or shapes: `{type: "warp", style: "arc", bend: 30}` (15 styles). Fade an image, text or group out to one side:
+  `{type: "fade", to: "right", start: 30}` — **as the last step**: the mask stays behind when the "Fade" group is moved, resized
+  or copied, and the art can vanish. After a move: the same call on `name:Fade`; `clear: true` takes it off.
 - Traps (only when the printer asks for them: many trap in their RIP): `preflight {trap: true}` lists the edges that
   need one; `path_ops {op: "trap", refs: "artboard:0", distance}` runs Illustrator's Trap on a copy and puts the bands
   on layer "Traps" (spread or choke picked for you; a re-run replaces them; the art is not changed). Width: printer's

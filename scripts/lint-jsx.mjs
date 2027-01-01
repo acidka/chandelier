@@ -64,7 +64,7 @@ export function lint(src, file = '<input>') {
 
 const NAMES = new URL('./illustrator-names.txt', import.meta.url);
 // Real names Adobe's omv.xml leaves out: ElementPlacement, WebP export, File/Folder, $, XMP.
-const NOT_IN_OMV = ('PLACEBEFORE PLACEAFTER PLACEATBEGINNING PLACEATEND SE_WEBP fsName exists getFiles displayName encoding sleep ' +
+const NOT_IN_OMV = ('PLACEBEFORE PLACEAFTER PLACEATBEGINNING PLACEATEND SE_WEBP fsName exists getFiles displayName encoding lineFeed sleep ' +
   'AdobeXMPScript registerNamespace getProperty setProperty serialize').split(' ');
 // Our reply fields set on an object another function returned.
 const OUR_FIELDS = ['existed', 'kept_clipped'];

@@ -165,8 +165,8 @@ Node-Version, kleinere Werkzeugliste, Debug-Log, Build aus dem Quellcode: [Setup
   dieselben Schritte auf einen Ordner an. `swatches {recolor}` richtet jede Farbe an der Markenpalette aus, auch aus einer
   `.ase`-Bibliothek. Ohne Agent: `npx chandelier-mcp run job.json` führt einen gespeicherten Job aus einem Skript
   oder CI aus, mit Exit-Codes.
-- **Effekte und mehr.** Live bearbeitbare Effekte (Schlagschatten, Schein, abgerundete Ecken, Weichzeichnen…), Symbole,
-  Bildnachzeichner.
+- **Effekte und mehr.** Live bearbeitbare Effekte (Schlagschatten, Schein, abgerundete Ecken, Weichzeichnen, Verkrümmen…),
+  Verläufe ins Transparente per Deckkraftmaske, Symbole, Bildnachzeichner. Arabischer, hebräischer und indischer Text wird von selbst richtig gesetzt.
 - **Sicher gebaut.** Startet Illustrator nie ungefragt, fasst keine Dokumente an, die es nicht erstellt hat oder ändern
   soll, räumt auf, was ein fehlgeschlagener Aufruf erzeugt hat, wiederholt vorübergehende Illustrator-Fehler und erklärt
   Abstürze und Zeitüberschreitungen in klaren Worten.
@@ -252,7 +252,7 @@ Entscheidungen: [plan](docs/plan.md).
 <a id="status"></a>
 ## Status
 
-Aktuelle Version: **0.12.2** (2027-01-01) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
+Aktuelle Version: **0.13.0** (2027-01-01) für macOS und Windows — npm, MCP Registry, Claude-Code-Plugin und
 Claude-Desktop-Paket.
 Neu in 0.11: `documents {action: "package"}` stellt einen Ordner für die Druckerei zusammen (Kopie der .ai-Datei, verknüpfte Dateien, Bericht); `modify_items {link}` verknüpft Bilder neu; Tabulatoren mit Füllzeichen und Text, der über mehrere Rahmen läuft; `path_ops` `simplify`, `blend` und `flatten`; ein mehrzeiliger Text ist ein Objekt (`edit_text {join}` fügt getrennte Zeilen zusammen).
 

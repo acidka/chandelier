@@ -201,7 +201,8 @@ Then ask your agent for something (see [what you can ask](#what-you-can-ask)).
   `.ase` library. Exports per layer set (with and without the dieline) and screen assets at 1x/2x/3x.
   Without an agent: `npx chandelier-mcp run job.json` runs a saved job from a script or CI, with exit codes.
 - **Effects and more.** Live, editable effects (drop shadow, glows, round corners, feather, blur, offset, roughen,
-  zigzag, transform copies…), symbols, image trace.
+  zigzag, warp, transform copies…), fades with an opacity mask, symbols, image trace. Arabic, Hebrew and Indic text is
+  set right by itself.
 - **Safe by design.** Never launches Illustrator unless asked, never touches documents it didn't create or wasn't
   asked to change, removes what a failed call created, retries Illustrator's transient errors, and explains crashes
   and timeouts in plain words (and whether the timed-out call finished).
@@ -309,13 +310,13 @@ behind them: [plan](docs/plan.md).
 
 ## Status
 
-Current release: **0.12.2** (2027-01-01) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
+Current release: **0.13.0** (2027-01-01) on macOS and Windows — npm, MCP Registry, Claude Code plugin and Claude Desktop bundle.
 
 | Release | Date | What it added |
 |---------|------|---------------|
+| **0.13.0** | 2027-01-01 | New looks and right text. `effects` can **warp** (Illustrator's 15 styles: arc, flag, wave, fish…) and **fade** an image, text or group out to one side with an opacity mask; a faded item that was moved is reported, since its mask stays behind, and one call makes the mask again. Arabic, Hebrew and Indic text is set with the world-ready composer by itself (the default one reversed it or left letters unjoined); `composer` in `create_text` and `edit_text` overrides it |
 | **0.12.2** | 2027-01-01 | Files and text keep what you gave them. Saving an `.ai` file keeps its embedded colour (ICC) profile: a plain save, `close {save: true}` and `package` used to strip it, and the first save never embedded it. Gradients with more than two stops keep every stop in its place, also on a hard edge and when the last stop is below 100. Setting centred text back to left, or its spacing back to 0, now works (Illustrator ignored it silently). SVG saves are UTF-8 |
 | **0.12.1** | 2026-12-31 | Fixes from a field test of `doc` (two agents, one document each: 86 s at the same time, 196 s one after the other). A wrong argument in a `batch` step now comes back as `E_ARGS` with a hint at the right name, not as `E_INTERNAL`. No false warning that the document "is closed" after a call with `doc` saved the session's document under a new name. `preflight` no longer counts the same finding on a text twice |
-| **0.12.0** | 2026-12-31 | Several documents at once: every tool but `status`, `configure` and `fonts` takes `doc` (the name or path of an open document), so agents that share one server, such as subagents, can each work in their own document. A document that is not open is refused and nothing runs; Illustrator still runs one call at a time, and units are shared by the session. `scene` traces more accurately: after fitting, it compares its own render with the image and moves the outlines to match, with no extra anchors (99.17 % mean pixel match on PerfectVector's 8-image benchmark, from 98.81 %; theirs 99.13 %). Fixed: with the lean tool list, writes through `tools {call}` skipped the lock that keeps two servers from writing to one document |
 
 Earlier releases and the dated log of changes: [CHANGELOG](CHANGELOG.md). What's open and next: [roadmap](docs/roadmap.md).
 

@@ -168,8 +168,8 @@ Node, liste d'outils réduite, journal de débogage, compilation depuis les sour
   imposition ou un PDF/PNG par ligne. `batch {files}` applique les mêmes étapes à tout un dossier.
   `swatches {recolor}` aligne chaque couleur sur la palette de la marque, y compris depuis une bibliothèque `.ase`.
   Sans agent : `npx chandelier-mcp run job.json` lance un travail enregistré depuis un script ou la CI, avec des codes de sortie.
-- **Effets et plus.** Effets dynamiques modifiables (ombre portée, lueur, angles arrondis, flou…), symboles,
-  vectorisation d'image.
+- **Effets et plus.** Effets dynamiques modifiables (ombre portée, lueur, angles arrondis, flou, déformation…),
+  fondus par masque d'opacité, symboles, vectorisation d'image. Le texte arabe, hébreu et indien est composé correctement tout seul.
 - **Sûr par conception.** Ne lance jamais Illustrator sans qu'on le demande, ne touche jamais à un document qu'il n'a pas
   créé ou qu'on ne lui a pas demandé de modifier, retire ce qu'un appel raté a créé, relance les erreurs passagères
   d'Illustrator et explique plantages et délais dépassés en termes simples.
@@ -258,7 +258,7 @@ runtime se recharge tout seul quand Illustrator redémarre. En mode panneau, les
 <a id="status"></a>
 ## État
 
-Version actuelle : **0.12.2** (2027-01-01) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
+Version actuelle : **0.13.0** (2027-01-01) sur macOS et Windows — npm, MCP Registry, plugin Claude Code et paquet Claude
 Desktop.
 Nouveau dans la 0.11 : `documents {action: "package"}` prépare un dossier pour l’imprimeur (copie du .ai, fichiers liés, rapport) ; `modify_items {link}` relie à nouveau les images ; tabulations avec points de suite et texte qui se poursuit dans plusieurs blocs ; `path_ops` `simplify`, `blend` et `flatten` ; un texte de plusieurs lignes est un seul objet (`edit_text {join}` réunit les lignes séparées).
 

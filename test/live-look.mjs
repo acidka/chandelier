@@ -33,6 +33,31 @@ if (part('effects')) {
   await call('effects', { refs: 'name:blur', add: [{ xml: '<LiveEffect name="Adobe Nope"' }] }, { expectError: true });
   await call('effects', { refs: 'name:blur', add: [{ type: 'drop_shadow', color: 'gradient:Nope' }] }, { expectError: true });
   await call('export', { format: 'png', path: join(dir, 'effects.png'), scale: 2 }, { check: (v) => assert(existsSync(v.files[0].path), 'render') });
+  // warp: every style (numbers outside 1-15 crash Illustrator: names only)
+  const styles = ['arc', 'arc_lower', 'arc_upper', 'arch', 'bulge', 'shell_lower', 'shell_upper', 'flag', 'wave', 'fish', 'rise', 'fisheye', 'inflate', 'squeeze', 'twist'];
+  await call('create_shape', { w: 15, h: 15, stroke: 'none', fill: 'gray(50)', items: styles.map((s, i) => ({ x: 5 + i * 26, y: 235, name: 'w_' + s })) });
+  await call('batch', { steps: styles.map((s) => ({ tool: 'effects', args: { refs: 'name:w_' + s, add: [{ type: 'warp', style: s, bend: 60 }] } })) }, { check: (v) => assert(v.completed === 15 && v.failed_step === undefined && v.results[0].data.items[0].box[2] > 16, 'warp styles') });
+  await call('effects', { refs: 'name:w_arc', add: [{ type: 'warp', style: 'none' }] }, { expectError: true });
+  // fade: the mask is there (pixels), a move warns, a second fade makes it again, clear takes it off, rollback keeps the art
+  await call('documents', { action: 'new', width: 400, height: 260, title: 'aia-look-fade' });
+  await call('create_shape', { items: [{ x: 100, y: 100, w: 100, h: 50, name: 'Fd' }, { x: 250, y: 100, w: 100, h: 50, name: 'Keep' }], fill: 'cmyk(100,70,0,0)', stroke: 'none' });
+  const light = async (x, y) => {
+    const p = join(dir, `fade-${x}.png`);
+    await call('preview', { width: 400, save_to: p });
+    return J(await call('preview', { image: p, sample: [[x + 5, y], [x + 50, y], [x + 95, y]] })).samples.map((s) => s.rgb[0]);
+  };
+  const ramp = (v) => v[0] < 60 && v[1] > v[0] + 40 && v[2] > v[1] + 40;
+  await call('effects', { refs: 'name:Fd', add: [{ type: 'fade' }] }, { check: (v) => assert(v.items[0].name === 'Fade' && v.items[0].type === 'group' && v.items[0].box.join() === '100,100,100,50', 'fade group ' + JSON.stringify(v.items)) });
+  const at0 = await light(100, 125);
+  await call('transform_items', { refs: 'name:Fade', dx: -90, dy: 0 }, { check: (v, r) => assert(/masks? did not/.test(JSON.stringify(r.content)), 'a moved fade warns') });
+  await call('effects', { refs: 'name:Fade', add: [{ type: 'fade' }] }, { check: (v, r) => assert(!/did not/.test(JSON.stringify(r.content)) && v.items[0].box[0] === 10, 'mask made again') });
+  const at1 = await light(10, 125);
+  await call('status', {}, { check: () => assert(ramp(at0) && ramp(at1), `fade ramps ${at0} / ${at1}`) });
+  await call('effects', { refs: 'name:Fade', clear: true }, { check: (v) => assert(v.items[0].name === 'Fd' && v.items[0].type === 'path', 'clear takes the fade off') });
+  await call('batch', { steps: [{ tool: 'effects', args: { refs: 'name:Keep', add: [{ type: 'fade' }] } }, { tool: 'modify_items', args: { refs: 'name:nope', opacity: 50 } }], rollback: true }, { expectError: true });
+  await call('find_items', { name: 'Keep' }, { check: (v) => assert(v.total === 1, 'rollback keeps the faded item') });
+  await call('documents', { action: 'close', discard: true });
+  await call('documents', { action: 'activate', name: 'aia-look-fx' });
   // expand bakes them
   await call('path_ops', { op: 'expand', refs: 'name:round_corners' }, { check: (v) => assert(v.count >= 1, 'expanded') });
   await call('documents', { action: 'close', discard: true });

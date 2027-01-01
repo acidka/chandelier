@@ -107,7 +107,9 @@
           it.name = f;
         }
       }
-      if (it.typename === 'TextFrame' && !whole) { try { fillText(it, row, miss); } catch (e) { probs.push({ row: n, error: 'text: ' + e.message }); } }
+      if (it.typename === 'TextFrame') {
+        try { if (!whole) fillText(it, row, miss); A.composer(it.textRange, it.contents); } catch (e) { probs.push({ row: n, error: 'text: ' + e.message }); }
+      }
     });
     for (var i = 0; i < locked.length; i++) { try { locked[i].locked = true; } catch (e) {} }
   }

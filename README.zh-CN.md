@@ -148,7 +148,7 @@ Chandelier 已收录在官方 [MCP Registry](https://registry.modelcontextprotoc
 - **批量生产。** `data_merge` 用 CSV 或 JSON 填充模板（任意文本中的 `{{name}}`、替换照片、颜色、可选部分）：每行一个
   画板、拼版或每行一个 PDF/PNG。`batch {files}` 对整个文件夹执行相同步骤。`swatches {recolor}` 把每种颜色对齐到品牌
   色板，也可来自 `.ase` 库。不用智能体时，`npx chandelier-mcp run job.json` 可从脚本或 CI 运行保存好的任务，并返回退出码。
-- **效果及更多。** 实时可编辑的效果（投影、发光、圆角、羽化、模糊…）、符号、图像描摹。
+- **效果及更多。** 实时可编辑的效果（投影、发光、圆角、羽化、模糊、变形…）、用不透明蒙版实现的渐隐、符号、图像描摹。阿拉伯文、希伯来文和印度系文字自动正确排版。
 - **安全设计。** 除非要求，绝不启动 Illustrator；绝不碰它没创建或没被要求修改的文档；清理失败调用创建的内容；
   重试 Illustrator 的临时错误；用平实的话解释崩溃和超时。
 - **在你身边** *（自 0.5 起；0.9 起不再是实验性功能）*。[Chandelier 面板](#chandelier-panel)把聊天放进 Illustrator：选中某物，
@@ -226,7 +226,7 @@ Illustrator 内的面板，让你和智能体并肩处理同一个文档。macOS
 <a id="status"></a>
 ## 状态
 
-当前版本：**0.12.2**（2027-01-01），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
+当前版本：**0.13.0**（2027-01-01），支持 macOS 和 Windows — npm、MCP Registry、Claude Code 插件和 Claude Desktop 包。
 0.11 新增：`documents {action: "package"}` 为印刷厂打包文件夹（.ai 副本、链接文件、报告）；`modify_items {link}` 重新链接图片；带前导符的制表位，以及在多个文本框之间串接的文本；`path_ops` 的 `simplify`、`blend`、`flatten`；多行文本是一个对象（`edit_text {join}` 合并被拆开的行）。
 
 所有版本：[CHANGELOG](CHANGELOG.md)；后续计划：[roadmap](docs/roadmap.md)；全部文档（英文）：[docs](docs/README.md)。

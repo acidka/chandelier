@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.12.2** (2027-01-01). What each release added and the dated log of every change:
+Current release: **0.13.0** (2027-01-01). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their
@@ -80,13 +80,10 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
 Ideas gathered from [competitors.md](research/competitors.md) (bugs #88 ICC profile save and #75/#74 paragraph-default
 reset fixed directly in the runtime on 2027-01-01). New options go on existing tools (tool-list budget below):
 
-- [ ] ⏳ `effects`: **warp** live effects (15 styles: Arc, Arch, Bulge, Flag, Wave, Fish, Rise, Fisheye, Inflate,
-  Squeeze, Twist, etc.; IDs `1..15` only — `0` and `16` crash Illustrator)
-- [ ] ⏳ `effects`: **fade** gradient opacity mask (via a minimal temporary PDF with `/SMask`, avoiding `doScript`
-  action hangs and leaving no gradient swatches; works on images, text, shapes and groups, with a `refresh` or note
-  since the mask does not follow `translate`)
-- [ ] ⏳ `create_text` / `edit_text`: auto **South Asian / Middle Eastern composer** (`ComposerEngineType.optycaComposer`)
-  when text contains Indic scripts (U+0900–U+0DFF; plus Arabic/Hebrew), with an optional `composer` override
+- [x] ✅ `effects`: **warp**, 15 styles (0.13.0, quirk C56)
+- [x] ✅ `effects`: **fade**, an opacity mask through a small PDF; a moved one warns and can be made again (0.13.0, quirk C54)
+- [ ] 🧊 Fade many items at once from one PDF: each takes ~1.5 s today
+- [x] ✅ `create_text` / `edit_text`: world-ready **composer** by itself for Arabic, Hebrew and Indic text, `composer` to override (0.13.0, quirk C55)
 - [ ] 🧊 `artboards`: **extract** and **replace** a single artboard (`action: "extract" | "replace"`) for huge
   multi-artboard `.ai` files (edit one artboard in a standalone `.ai`, splice back into a new `.ai` with size / color
   mode / spillover checks and rollback)
@@ -96,7 +93,7 @@ reset fixed directly in the runtime on 2027-01-01). New options go on existing t
 
 ### Constraints
 
-- **Tool-list budget:** 61.1 of 62.5 KB with `doc` (2026-12-31); 60.3 KB in 0.11.0 (58.6 in 0.10.0; 57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
+- **Tool-list budget:** 61.7 of 62.5 KB with `warp`, `fade`, `composer` (2027-01-01); 61.1 KB with `doc` (2026-12-31); 60.3 KB in 0.11.0 (58.6 in 0.10.0; 57.6 with the tool annotations in 0.9.1; 54.8 KB after T1, 2026-12-16): a tool whose description grows long gets a short one in the
   list and its full text in `details` (`status {guide: "<tool>"}`); `CHANDELIER_TOOLS=lean` stays for clients that load every
   schema.
 

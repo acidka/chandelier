@@ -190,6 +190,7 @@
     "w": "area: frame width.",
     "h": "area: frame height.",
     "on_path": "path: the path ref to set the text on.",
+    "composer": "Text engine: auto (default: world-ready when the text has Arabic, Hebrew or Indic letters, else left as it is), world (always) or latin (back to the default one).",
     "keep_path": "path: set the text on a copy and leave the original path.",
     "fill": "Text colour.",
     "stroke": "Text stroke colour.",
@@ -205,6 +206,7 @@
     "fill": "Text colour.",
     "stroke": "Text stroke colour.",
     "stroke_width": "Text stroke width, pt.",
+    "composer": "Text engine: auto (default: world-ready when the text has Arabic, Hebrew or Indic letters, else left as it is), world (always) or latin (back to the default one).",
     "max_width": "Point text wider than this (session units) shrinks to fit: each run's horizontal scale first, down to 80 % of what it was, then its size. The reply lists fitted [{uuid, hscale, size (percent of before), width}]; a warning below 70 % of the size."
   },
   "modify_items": {
@@ -490,8 +492,8 @@
     "remove_template": "Delete the template and its artboard at the end."
   },
   "effects": {
-    "add": "Effects to add, in order: [{type, …options}] or [{xml}].",
-    "clear": "Remove all effects first."
+    "add": "Effects to add, in order: [{type, …options}] or [{xml}]. warp: style, bend, distort_x, distort_y (-100–100), vertical. fade (an opacity mask, not a live effect): to, start, end, opacity.",
+    "clear": "Remove all effects, and the fade, first."
   },
   "scene": {
     "action": "analyze, edit, build or refine.",

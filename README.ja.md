@@ -160,7 +160,8 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
   任意パーツ）、1 行 1 アートボード、面付けシート、1 行 1 PDF/PNG に出力。`batch {files}` はフォルダー全体に同じ手順を
   実行。`swatches {recolor}` はすべての色をブランドパレット（`.ase` も可）に合わせます。
   エージェントなしでも、`npx chandelier-mcp run job.json` で保存したジョブをスクリプトや CI から実行できます（終了コード付き）。
-- **効果ほか。** 編集可能なライブ効果（ドロップシャドウ、光彩、角丸、ぼかし…）、シンボル、画像トレース。
+- **効果ほか。** 編集可能なライブ効果（ドロップシャドウ、光彩、角丸、ぼかし、ワープ…）、不透明マスクによるフェード、シンボル、画像トレース。アラビア
+  文字、ヘブライ文字、インド系文字も自動で正しく組まれます。
 - **安全な設計。** 頼まれない限り Illustrator を起動せず、自分が作っていない・変更を頼まれていないドキュメントには
   触れず、失敗した呼び出しが作ったものは片付け、Illustrator の一時的なエラーは再試行し、クラッシュやタイムアウトを
   わかりやすく説明します。
@@ -243,7 +244,7 @@ Illustrator が必要です。
 <a id="status"></a>
 ## ステータス
 
-現在のリリース：**0.12.2**（2027-01-01）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
+現在のリリース：**0.13.0**（2027-01-01）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
 バンドル。
 0.11 の新機能：`documents {action: "package"}` が印刷所向けのフォルダー（.ai のコピー、リンクファイル、レポート）を作成。`modify_items {link}` で画像を再リンク。リーダー付きタブと、複数のフレームに続くテキスト。`path_ops` の `simplify`、`blend`、`flatten`。複数行のテキストは 1 つのオブジェクトに（`edit_text {join}` が分かれた行を結合）。
 

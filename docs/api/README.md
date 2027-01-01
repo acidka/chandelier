@@ -23,7 +23,7 @@ checkout). Any MCP client works: the official SDKs, or plain JSON lines.
   "clientInfo":{"name":"my-client","version":"1.0"}}}
                                                                {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",
                                                                  "capabilities":{"tools":{…},"prompts":{…},"resources":{…}},
-                                                                 "serverInfo":{"name":"chandelier","version":"0.12.2"},
+                                                                 "serverInfo":{"name":"chandelier","version":"0.13.0"},
                                                                  "instructions":"chandelier drives Adobe Illustrator…"}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
@@ -238,6 +238,7 @@ while the panel is connected, else `bridge` (the OS bridge), and in panel mode `
 - **Many at once.** The create tools and `modify_items` take `items: [{…}, …]`; top-level props are shared defaults.
   `batch` runs many tool calls in one round trip; `@n` refs link its steps.
 - **Undo.** Each tool call is one undo step in Illustrator (a whole `batch` too); `history {undo}` goes back by calls.
+  One exception: a `fade` (`effects`) is two steps; `effects {clear: true}` takes it off in one call.
 - **Which document.** Tools work on the active document. The server remembers the documents it created and returns to
   the one it was working on if the user switched in between. `run_script` refuses to run on a document with unsaved
   changes that this session didn't make (a crash would lose them) unless `unsaved_ok: true`.

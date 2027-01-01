@@ -154,7 +154,8 @@ Windows에서는 `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"
   행마다 대지 하나, 여러 장 배치 시트, 또는 행마다 PDF/PNG. `batch {files}`는 폴더 전체에 같은 단계를 실행합니다.
   `swatches {recolor}`는 모든 색을 브랜드 팔레트(`.ase` 포함)에 맞춥니다.
   에이전트 없이도 `npx chandelier-mcp run job.json`으로 저장된 작업을 스크립트나 CI에서 실행합니다(종료 코드 포함).
-- **효과 등.** 편집 가능한 라이브 효과(그림자, 광선, 둥근 모서리, 흐림…), 심볼, 이미지 추적.
+- **효과 등.** 편집 가능한 라이브 효과(그림자, 광선, 둥근 모서리, 흐림, 변형…), 불투명도 마스크로 만드는 페이드, 심볼, 이미지 추적. 아랍어, 히브리어,
+  인도계 문자도 자동으로 올바르게 조판합니다.
 - **안전한 설계.** 요청 없이 Illustrator를 실행하지 않고, 직접 만들지 않았거나 변경을 요청받지 않은 문서는 건드리지
   않으며, 실패한 호출이 만든 것은 치우고, Illustrator의 일시적 오류는 다시 시도하고, 충돌과 시간 초과를 쉬운 말로
   설명합니다.
@@ -237,7 +238,7 @@ Illustrator 안의 패널로, 당신과 에이전트가 같은 문서를 나란�
 <a id="status"></a>
 ## 상태
 
-현재 릴리스: **0.12.2**(2027-01-01), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
+현재 릴리스: **0.13.0**(2027-01-01), macOS와 Windows — npm, MCP Registry, Claude Code 플러그인, Claude Desktop 번들.
 0.11의 새 기능: `documents {action: "package"}`가 인쇄소용 폴더(.ai 사본, 연결된 파일, 보고서)를 만듭니다. `modify_items {link}`로 이미지를 다시 연결합니다. 리더가 있는 탭과 여러 프레임으로 이어지는 텍스트. `path_ops`의 `simplify`, `blend`, `flatten`. 여러 줄 텍스트는 하나의 개체입니다(`edit_text {join}`이 나뉜 줄을 합칩니다).
 
 모든 릴리스: [CHANGELOG](CHANGELOG.md), 앞으로의 계획: [roadmap](docs/roadmap.md), 전체 문서(영어): [docs](docs/README.md).

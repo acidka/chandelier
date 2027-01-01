@@ -614,6 +614,7 @@ $.global.AIA = (function () {
         }
         applyChar(tf.textRange.characterAttributes, o);
         if (o.align) tf.textRange.paragraphAttributes.justification = Justification[JUST[o.align]];
+        A.composer(tf.textRange, str, o.composer);
         if (o.name) tf.name = o.name;
       });
     } catch (e) { try { tf.remove(); } catch (e2) {} throw e; }

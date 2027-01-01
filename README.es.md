@@ -166,8 +166,8 @@ lista de herramientas reducida, registro de depuración, compilar desde el códi
   fila. `batch {files}` aplica los mismos pasos a una carpeta. `swatches {recolor}` ajusta cada color a la paleta de
   marca, también desde una biblioteca `.ase`. Sin agente: `npx chandelier-mcp run job.json` ejecuta un trabajo
   guardado desde un script o CI, con códigos de salida.
-- **Efectos y más.** Efectos vivos y editables (sombra, resplandor, esquinas redondeadas, desenfoque…), símbolos,
-  calco de imagen.
+- **Efectos y más.** Efectos vivos y editables (sombra, resplandor, esquinas redondeadas, desenfoque, deformación…),
+  fundidos con máscara de opacidad, símbolos, calco de imagen. El texto árabe, hebreo e índico se compone bien por sí solo.
 - **Seguro por diseño.** Nunca abre Illustrator si no se le pide, nunca toca documentos que no creó o que no se le
   pidió cambiar, elimina lo que creó una llamada fallida, reintenta los errores transitorios de Illustrator y explica
   los cierres y tiempos de espera con palabras sencillas.
@@ -252,7 +252,7 @@ por llamada), y el panel envía al servidor lo que seleccionas y escribes. Arqui
 <a id="status"></a>
 ## Estado
 
-Versión actual: **0.12.2** (2027-01-01) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
+Versión actual: **0.13.0** (2027-01-01) en macOS y Windows — npm, MCP Registry, plugin de Claude Code y paquete de
 Claude Desktop.
 Novedades de la 0.11: `documents {action: "package"}` prepara una carpeta para la imprenta (copia del .ai, archivos vinculados, informe); `modify_items {link}` vuelve a vincular imágenes; tabulaciones con relleno y texto que continúa en varios marcos; `path_ops` `simplify`, `blend` y `flatten`; un texto de varias líneas es un solo objeto (`edit_text {join}` une las líneas separadas).
 

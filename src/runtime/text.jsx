@@ -100,6 +100,26 @@
     if (s.hyphenation !== undefined) pa.hyphenation = s.hyphenation;
     if (s.tabs !== undefined) pa.tabStops = tabStops(s.tabs);
   };
+  // Illustrator's default composer doesn't join or reorder complex scripts (quirk C55): Arabic and Hebrew come out
+  // reversed, Indic letters unjoined. want: "auto" (default; world-ready for such text, else left as it is) | "world" | "latin".
+  function complexScript(s) {
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 0x590 && (c <= 0xDFF || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFE))) return true; }
+    return false;
+  }
+  A.composer = function (r, text, want) {
+    if (want === undefined || want === 'auto') { if (!complexScript(String(text))) return; want = 'world'; }
+    if (want !== 'world' && want !== 'latin') throw new Error('composer must be auto, world or latin, not "' + want + '".');
+    var eng = want === 'world' ? ComposerEngineType.optycaComposer : ComposerEngineType.latinCJKComposer;
+    r.paragraphAttributes.composerEngine = eng;
+    if (want === 'world') return;
+    // latin is the default: ignored where every other attribute is at its default too (C52)
+    for (var i = 0; i < r.paragraphs.length; i++) {
+      var pa = r.paragraphs[i].paragraphAttributes;
+      try { if (pa.composerEngine === eng) continue; } catch (e) { continue; } // an empty paragraph can't be read
+      if (pa.spaceAfter === 0) pa.spaceAfter = 0.01;
+      pa.composerEngine = eng;
+    }
+  };
   function textOf(s) {
     var t = s.text !== undefined ? s.text : s.contents;
     if (t === undefined || t === null) throw new Error('text is required.');
@@ -175,6 +195,7 @@
       A.retry(function () {
         A.paraStyle(tf.textRange, s);
         A.charStyle(tf.textRange, s);
+        A.composer(tf.textRange, text, s.composer);
       });
       if (s.name) tf.name = s.name;
       var more = s.flow ? flow(tf, s.flow) : [];
@@ -471,6 +492,12 @@
             n++;
           }
         }
+      }
+      // new text, and a paragraph style (it clears overrides), need the composer set again
+      if (a.composer !== undefined || a.contents !== undefined || a.replace || a.ranges || a.paragraph_style || joined.length) {
+        var whole = threaded(tf) ? tf.story.textRange : tf.textRange;
+        A.retry(function () { A.composer(whole, whole.contents, a.composer); });
+        if (a.composer !== undefined) n++;
       }
       // B8 (issue #5): point text wider than max_width shrinks: horizontal scale first (to 80 % of each run's), then size
       if (a.max_width !== undefined && tf.kind === TextType.POINTTEXT) {

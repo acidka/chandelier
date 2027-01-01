@@ -28,6 +28,24 @@ describe('effects XML', () => {
     expect(A.effectXml({ type: 'transform', y: 10, rotate: 90, copies: 2 })).toMatch(/R moveV_Pts -10 .*R rotate_Degrees 90 R rotate_Radians 1.5708 I numCopies 2 /);
     expect(A.effectXml({ xml: '<LiveEffect name="X"/>' })).toBe('<LiveEffect name="X"/>');
   });
+  it('warp: style by name to its number, % to -1..1; out of range refused (0 and 16 crash Illustrator)', () => {
+    expect(A.effectXml({ type: 'warp', style: 'arc' })).toBe('<LiveEffect name="Adobe Deform"><Dict data="I DeformStyle 1 B Rotate 0 R DeformValue 0.5 R DeformVert 0 R DeformHoriz 0 "/></LiveEffect>');
+    expect(A.effectXml({ type: 'warp', style: 'twist', bend: -25, distort_x: 10, distort_y: -100, vertical: true })).toContain('I DeformStyle 15 B Rotate 1 R DeformValue -0.25 R DeformVert -1 R DeformHoriz 0.1 ');
+    expect(() => A.effectXml({ type: 'warp', style: 'none' })).toThrow(/warp needs style: arc, .*twist/);
+    expect(() => A.effectXml({ type: 'warp', style: 'arc', bend: 101 })).toThrow(/bend must be -100 to 100/);
+    expect(() => A.effectXml({ type: 'warp', style: 'arc', bend: 'x' })).toThrow(/bend/);
+  });
+  it('fade: the mask PDF is valid, its gradient runs the asked way', async () => {
+    const axis = (o: object) => /Coords\[([^\]]+)\]/.exec(A.fadePdf([100, 300, 200, 250], { to: 'right', start: 0, end: 100, opacity: 0, ...o }, true))![1];
+    expect([axis({}), axis({ to: 'left', start: 20 }), axis({ to: 'down', end: 50 }), axis({ to: 'up' })]).toEqual(['100 0 200 0', '180 0 100 0', '0 300 0 275', '0 250 0 300']);
+    const pdf: string = A.fadePdf([100, 300, 200, 250], { to: 'right', start: 0, end: 100, opacity: 30 }, false);
+    expect(pdf).toContain('/C1[0.3]');
+    expect(pdf).toContain('/CS/DeviceRGB');
+    const start = +/startxref\n(\d+)/.exec(pdf)![1];
+    expect(pdf.slice(start, start + 4)).toBe('xref');
+    for (const [i, m] of [...pdf.matchAll(/^(\d{10}) 00000 n /gm)].entries()) expect(pdf.slice(+m[1]).startsWith(`${i + 1} 0 obj`)).toBe(true);
+    expect((await PDFDocument.load(Buffer.from(pdf, 'latin1'))).getPageCount()).toBe(1);
+  });
   it('explains unknown effects and blends', () => {
     expect(() => A.effectXml({ type: 'sparkle' })).toThrow(/Unknown effect "sparkle".*drop_shadow/);
     expect(() => A.effectXml({ type: 'drop_shadow', blend: 'glow' })).toThrow(/Unknown blend/);

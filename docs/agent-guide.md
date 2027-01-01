@@ -202,9 +202,19 @@ their options (lengths in session units, opacity 0–100, colours as everywhere 
 `drop_shadow {x, y, blur, color, opacity, blend}` · `outer_glow` / `inner_glow {blur, color, opacity, blend, from}` ·
 `round_corners {radius}` · `feather {radius}` · `blur {radius}` · `offset {distance, joins}` · `roughen {size, detail,
 smooth}` · `zigzag {size, ridges, smooth}` · `pucker_bloat {amount}` · `transform {x, y, scale, rotate, copies}` ·
-`{xml}` for anything else. Illustrator can't report effects back, so `get_items` doesn't show them; the returned `box`
+`warp {style, bend, distort_x, distort_y, vertical}` (Illustrator's 15 warp styles, percentages −100–100) · `{xml}` for anything else. Illustrator can't report effects back, so `get_items` doesn't show them; the returned `box`
 includes them. `clear: true` resets the appearance to the item's fill and stroke. `path_ops {op: "expand"}` turns
 them into plain art (needed by some print shops; raster effects become images).
+
+`effects {refs, add: [{type: "fade", to: "right", start, end, opacity}]}` lets an image, text, shape or group fade out to
+one side: an opacity mask with a gradient from `start` to `end` (% of the item) down to `opacity` (default 0). The item goes
+into a group "Fade" (each ref on its own; group items first to fade them as one). Place it **last**: the mask does not
+follow when the group, or a group around it, is moved, resized or copied, and the art can then be invisible. Replies warn
+about it when the fade group itself was moved; `effects {refs: "name:Fade", add: [{type: "fade"}]}` makes the masks again with the same options, `clear: true` takes the
+fade off. About 1.5 s per item, two undo steps.
+
+Arabic, Hebrew and Indic text gets Illustrator's world-ready composer by itself (`create_text`, `edit_text`, `AIA.text`,
+`data_merge`): with the default one it comes out reversed or unjoined. `composer: "world" | "latin"` overrides it.
 
 Prepress: traps only when the printer asks for them (many trap in their RIP; trapping twice is wrong).
 `preflight {trap: true | width}` lists untrapped edges, one line per pair of items with spread or choke and the band

@@ -127,6 +127,9 @@ try {
   await ex('path_ops', 'Offset a path outwards', { op: 'offset', refs: 'name:Frame', distance: 4, joins: 'round', keep_original: true });
   await ex('path_ops', 'A cut contour: unite, offset, a stroke without fill', { op: 'contour', refs: 'name:Blob', distance: 3, stroke_width: 0.5, keep_original: true, name: 'Cut line' });
   await ex('effects', 'A drop shadow', { refs: 'name:Card', add: [{ type: 'drop_shadow', x: 3, y: 3, blur: 4, color: '#000000', opacity: 40 }] });
+  await ex('create_shape', 'Two shapes for effects', { fill: 'cmyk(100,70,0,0)', stroke: 'none', items: [{ x: 100, y: 100, w: 100, h: 50, name: 'Photo' }, { x: 250, y: 100, w: 100, h: 50, name: 'Banner' }] }, { keep: false });
+  await ex('effects', 'Warp: bend an item into an arc', { refs: 'name:Banner', add: [{ type: 'warp', style: 'arc', bend: 30 }] });
+  await ex('effects', 'Fade an item out to the right (opacity mask)', { refs: 'name:Photo', add: [{ type: 'fade', to: 'right' }] });
 
   await ex('layers', 'Add a non-printing layer', { action: 'add', name: 'Notes', printable: false, position: 'top' });
   await ex('layers', 'List layers', { action: 'list' });

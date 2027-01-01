@@ -9,7 +9,7 @@ What an agent reads in `tools/list`:
 ```text
 Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one object per line.
 point (x, y; y = first BASELINE unless y_ref:"top"; align left|center|right anchors at x) · area (x, y, w, h; reports overset) · path (on_path = a path ref; keep_path copies it). kind defaults from the props given.
-Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\t" (price lists) (sizes in pt).
+Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\t" (price lists) (sizes in pt). composer: auto = world-ready for Arabic, Hebrew and Indic text.
 flow: [[x, y, w, h] | {artboard, x, y, w, h}]: area text runs on into these new frames (columns, pages).
 Placement: layer or parent. Many separate texts at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
 Returns {count, items:[{uuid, name, type, box}], overset?}.
@@ -53,6 +53,7 @@ MCP annotations: additive (not destructive), local only (closed world) — `{"de
 | `right_indent` | number |  | Right indent, pt. |
 | `hyphenation` | boolean |  | Turn hyphenation on or off. |
 | `tabs` | object[] |  | Tab stops for "\t" in the text, replacing the paragraph's own: [{at, align, leader, decimal}]. at = pt from the text's left edge, in rising order; align left (default), center, right or decimal; leader = characters that fill the gap ("."); decimal = the character decimal stops line up on (default "."). An empty list is refused: to remove stops apply a paragraph_style without them. |
+| `composer` | `"auto"` \| `"world"` \| `"latin"` |  | Text engine: auto (default: world-ready when the text has Arabic, Hebrew or Indic letters, else left as it is), world (always) or latin (back to the default one). |
 | `opacity` | number 0–100 |  | Opacity 0–100. |
 | `blend` | string |  | Blend mode: normal, multiply, screen, overlay, darken, lighten, color_dodge, color_burn, hard_light, soft_light, difference, exclusion, hue, saturation, color, luminosity. |
 | `name` | string |  | Item name (shown in the Layers panel; findable with "name:…" refs). |
@@ -476,6 +477,10 @@ units: pt
         },
         "additionalProperties": {}
       }
+    },
+    "composer": {
+      "type": "string",
+      "enum": ["auto", "world", "latin"]
     },
     "opacity": {
       "type": "number",

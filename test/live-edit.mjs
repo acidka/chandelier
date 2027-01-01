@@ -184,6 +184,16 @@ try {
   await call('edit_text', { refs: 'name:Df', align: 'left' });
   await call('get_items', { refs: 'name:Df' }, { check: (v) => assert(v.items[0].align === 'left', 'centred text back to left ' + v.items[0].align) });
 
+  // quirk C55: Arabic, Hebrew and Indic text get the world-ready composer, other text keeps the default one
+  const engine = (n) => `return String(AIA.find("${n}").textRange.paragraphAttributes.composerEngine);`;
+  await call('create_text', { items: [{ text: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', x: 10, y: 180, name: 'Ar' }, { text: 'Latin', x: 150, y: 180, name: 'La' }] });
+  await call('run_script', { code: engine('Ar') }, { check: (v) => assert(/optyca/.test(v.result), 'Arabic ' + v.result) });
+  await call('run_script', { code: engine('La') }, { check: (v) => assert(/latinCJK/.test(v.result), 'Latin ' + v.result) });
+  await call('edit_text', { refs: 'name:La', contents: '\u0939\u093f\u0928\u094d\u0926\u0940' });
+  await call('run_script', { code: engine('La') }, { check: (v) => assert(/optyca/.test(v.result), 'Hindi by edit_text ' + v.result) });
+  await call('edit_text', { refs: 'name:La', composer: 'latin' });
+  await call('run_script', { code: engine('La') }, { check: (v) => assert(/latinCJK/.test(v.result), 'composer latin ' + v.result) });
+
   // ── saving keeps the ICC profile (quirk C51): save as, save in place, close {save: true} ──
   await newDoc({ width: 100, height: 100, title: 'aia-live-icc' });
   const icc = join(dir, 'icc.ai'), box = { y: 10, w: 10, h: 10 };

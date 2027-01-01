@@ -18,6 +18,8 @@ export const charShape = {
   horizontal_scale: z.number().positive().optional().describe('%'),
   character_style: z.string().optional().describe('applied first, then the props above'),
 };
+/** Which engine sets the text; only create_text and edit_text (a style can't hold it). */
+const composer = z.enum(['auto', 'world', 'latin']).optional();
 /** Paragraph attributes. */
 export const paraShape = {
   align: z.enum(ALIGN).optional(),
@@ -36,7 +38,7 @@ const textProps = {
   w: z.number().optional(), h: z.number().optional(),
   on_path: one.optional(),
   keep_path: z.boolean().optional(),
-  ...charShape, ...paraShape,
+  ...charShape, ...paraShape, composer,
   opacity: z.number().min(0).max(100).optional(), blend: blendSchema.optional(),
   name: z.string().optional(), note: z.string().optional(), hidden: z.boolean().optional(), locked: z.boolean().optional(),
 };
@@ -66,7 +68,7 @@ export const create_text: ToolDef = {
   name: 'create_text',
   description: `Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\\n" + leading, or area text that wraps), never one object per line.
 point (x, y; y = first BASELINE unless y_ref:"top"; align left|center|right anchors at x) · area (x, y, w, h; reports overset) · path (on_path = a path ref; keep_path copies it). kind defaults from the props given.
-Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\\t" (price lists) (sizes in pt).
+Character: font (fuzzy), size, fill/color, stroke, leading, tracking, baseline_shift, underline, strikethrough, caps, horizontal_scale, character_style. Paragraph: align, paragraph_style, space_before/after, indents, hyphenation, tabs [{at, align left|center|right|decimal, leader "."}] for "\\t" (price lists) (sizes in pt). composer: auto = world-ready for Arabic, Hebrew and Indic text.
 flow: [[x, y, w, h] | {artboard, x, y, w, h}]: area text runs on into these new frames (columns, pages).
 Placement: layer or parent. Many separate texts at once: items:[{text, x, y, …}] with shared props at the top level, or grid {x, y, cols, dx, dy, cells, col_props} for tables and calendars (x, y = first cell; align applies per cell; name with {row} {col} {n}: one per cell).
 Returns {count, items:[{uuid, name, type, box}], overset?}.`,
@@ -99,7 +101,7 @@ Props as in create_text. Returns {count, items, edits, joined?, overset?, fitted
     max_width: z.number().positive().optional(),
     join: z.enum(['lines', 'all']).optional(),
     flow,
-    ...charShape, ...paraShape,
+    ...charShape, ...paraShape, composer,
   },
   step: (a) => ({ cmd: 'edit_text', args: a }),
 };

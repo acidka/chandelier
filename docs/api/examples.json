@@ -97,7 +97,7 @@
               "installed": true
             },
             "server": {
-              "version": "0.12.2",
+              "version": "0.13.0",
               "platform": "darwin",
               "arch": "arm64",
               "node": "22.23.3",
@@ -2119,6 +2119,75 @@
                   10.8,
                   204.24,
                   124.32
+                ]
+              }
+            ],
+            "effects": 1,
+            "note": "box includes the effects (visible bounds)"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "effects",
+      "title": "Warp: bend an item into an arc",
+      "arguments": {
+        "refs": "name:Banner",
+        "add": [
+          {
+            "type": "warp",
+            "style": "arc",
+            "bend": 30
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "668",
+                "box": [
+                  227.3,
+                  88,
+                  145.4,
+                  62
+                ]
+              }
+            ],
+            "effects": 1,
+            "note": "box includes the effects (visible bounds)"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "effects",
+      "title": "Fade an item out to the right (opacity mask)",
+      "arguments": {
+        "refs": "name:Photo",
+        "add": [
+          {
+            "type": "fade",
+            "to": "right"
+          }
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "count": 1,
+            "items": [
+              {
+                "uuid": "675",
+                "box": [
+                  100,
+                  100,
+                  100,
+                  50
                 ]
               }
             ],

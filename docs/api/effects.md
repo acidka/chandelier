@@ -8,8 +8,9 @@ What an agent reads in `tools/list`:
 
 ```text
 Live effects on items (editable later in Illustrator; lengths in session units, opacity 0-100). add: [{type, …}] in order:
-drop_shadow {x, y, blur, color, opacity, blend} · outer_glow / inner_glow {blur, color, opacity, blend; inner: from "edge"|"center"} · round_corners {radius} · feather {radius} · blur {radius} · offset {distance, joins} · roughen {size, detail, smooth} · zigzag {size, ridges, smooth} · pucker_bloat {amount: <0 pucker, >0 bloat} · transform {x, y, scale, scale_x, scale_y, rotate, copies} · {xml: raw LiveEffect XML}.
-clear:true first removes all effects (paths/groups keep their fill and stroke). Effects can't be read back; path_ops expand bakes them. Returns {count, items (box incl. effects)}.
+drop_shadow {x, y, blur, color, opacity, blend} · outer_glow / inner_glow {blur, color, opacity, blend; inner: from "edge"|"center"} · round_corners {radius} · feather {radius} · blur {radius} · offset {distance, joins} · roughen {size, detail, smooth} · zigzag {size, ridges, smooth} · pucker_bloat {amount: <0 pucker, >0 bloat} · transform {x, y, scale, scale_x, scale_y, rotate, copies} · warp {style: arc|arc_lower|arc_upper|arch|bulge|shell_lower|shell_upper|flag|wave|fish|rise|fisheye|inflate|squeeze|twist, bend -100..100 (50), distort_x, distort_y, vertical} · {xml: raw LiveEffect XML}.
+fade {to: right|left|up|down, start, end (% of the item), opacity (at the end, 0)}: opacity mask, any item; wraps it in a group "Fade". Do it last: the mask does not follow a move or resize; fade the group again to redo it.
+clear:true first removes all effects and the fade (paths/groups keep their fill and stroke). Effects can't be read back; path_ops expand bakes them. Returns {count, items (box incl. effects)}.
 ```
 
 MCP annotations: may change or remove content, local only (closed world) — `{"openWorldHint":false}`.
@@ -19,8 +20,8 @@ MCP annotations: may change or remove content, local only (closed world) — `{"
 | Name | Type | Required | Meaning |
 |------|------|----------|---------|
 | `refs` | string or number or list of (string or number) | yes | Items to act on: a uuid, "selection", "name:Glob*", "file:Glob*" (linked images by file name), "layer:Name", "artboard:N", "@n" (a batch step's items), or a list of these. |
-| `add` | {type, xml}[] (≤ 20) |  | Effects to add, in order: [{type, …options}] or [{xml}]. |
-| `clear` | boolean |  | Remove all effects first. |
+| `add` | {type, xml}[] (≤ 20) |  | Effects to add, in order: [{type, …options}] or [{xml}]. warp: style, bend, distort_x, distort_y (-100–100), vertical. fade (an opacity mask, not a live effect): to, start, end, opacity. |
+| `clear` | boolean |  | Remove all effects, and the fade, first. |
 | `doc` | string |  | Run this call in this open document: its name (with or without extension) or path. Not open: refused (`E_NO_DOCUMENT`), nothing runs. Default: the session's working document, which `doc` does not change. For several documents or agents at once. |
 
 Can be a [`batch`](batch.md) step: `{"tool": "effects", "args": {…}}`.
@@ -59,6 +60,77 @@ Response:
     {
       "uuid": "693",
       "box": [0.96, 10.8, 204.24, 124.32]
+    }
+  ],
+  "effects": 1,
+  "note": "box includes the effects (visible bounds)"
+}
+```
+
+### Warp: bend an item into an arc
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "effects",
+  "arguments": {
+    "refs": "name:Banner",
+    "add": [
+      {
+        "type": "warp",
+        "style": "arc",
+        "bend": 30
+      }
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "668",
+      "box": [227.3, 88, 145.4, 62]
+    }
+  ],
+  "effects": 1,
+  "note": "box includes the effects (visible bounds)"
+}
+```
+
+### Fade an item out to the right (opacity mask)
+
+Request (`tools/call` params):
+
+```json
+{
+  "name": "effects",
+  "arguments": {
+    "refs": "name:Photo",
+    "add": [
+      {
+        "type": "fade",
+        "to": "right"
+      }
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "count": 1,
+  "items": [
+    {
+      "uuid": "675",
+      "box": [100, 100, 100, 50]
     }
   ],
   "effects": 1,
@@ -105,7 +177,9 @@ Response:
               "roughen",
               "zigzag",
               "pucker_bloat",
-              "transform"
+              "transform",
+              "warp",
+              "fade"
             ]
           },
           "xml": {
