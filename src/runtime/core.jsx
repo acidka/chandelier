@@ -1422,16 +1422,35 @@ $.global.AIA = (function () {
     return { name: d.name, artboards: A.artboardsOut(d) };
   };
   DOC.activate = function (a) { var d = A.docByName(a.name); d.activate(); return { active: d.name }; };
+  function isAiFile(d) {
+    try { return /\.ai$/i.test(String(d.fullName.fsName)); } catch (e) { return false; }
+  }
+  function saveAiInPlace(d) {
+    var cur = new File(d.fullName.fsName);
+    if (!cur.exists) throw new Error('Saved file no longer exists on disk: ' + d.fullName.fsName + ' (use save_as with a path).');
+    var prev = app.activeDocument;
+    if (d !== prev) d.activate();
+    try {
+      // Document.save() strips embedICCProfile and resets legacy version / PDF-compat / compression settings.
+      // Menu "save" preserves them and works while Illustrator is in the background.
+      app.executeMenuCommand('save');
+    } finally {
+      if (d !== prev) { try { prev.activate(); } catch (e) {} }
+    }
+    if (!d.saved) throw new Error('Save did not complete for ' + d.name + ' (file read-only or Illustrator refused).');
+  }
+  A.saveInPlace = function (d) { if (isAiFile(d)) saveAiInPlace(d); else d.save(); };
   DOC.save = function (a) {
     var d = A.docByName(a.name), before = d.name;
     if (!a.path) {
       if (String(d.path) === '') throw new Error('Document ' + d.name + ' was never saved: give a path (.ai, .pdf or .eps).');
-      d.save();
+      A.saveInPlace(d);
       return { name: d.name, path: d.fullName.fsName, saved: d.saved }; // saved flag (bug #25): no documents list to confirm
     }
     var f = new File(a.path), fmt = a.format, o;
     if (fmt === 'svg') {
       o = new ExportOptionsSVG(); o.embedRasterImages = true; o.fontType = SVGFontType.OUTLINEFONT;
+      o.documentEncoding = SVGDocumentEncoding.UTF8;
       d.exportFile(f, ExportType.SVG, o);
       // Illustrator 29 rebinds the document to the exported SVG (quirk C6): a later plain save would write SVG.
       return { name: d.name, renamed_from: before !== d.name ? before : undefined, path: f.fsName, saved: d.saved,
@@ -1445,7 +1464,7 @@ $.global.AIA = (function () {
     } else if (fmt === 'eps') {
       d.saveAs(f, new EPSSaveOptions());
     } else {
-      o = new IllustratorSaveOptions(); o.pdfCompatible = true;
+      o = new IllustratorSaveOptions(); o.pdfCompatible = true; o.embedICCProfile = true;
       d.saveAs(f, o);
     }
     return { name: d.name, renamed_from: before !== d.name ? before : undefined, path: d.fullName.fsName, saved: d.saved };
@@ -1455,7 +1474,12 @@ $.global.AIA = (function () {
     if (!d.saved && !a.save && !a.discard) throw new Error('Document ' + d.name + ' has unsaved changes: pass save:true or discard:true.');
     if (a.save && String(d.path) === '') throw new Error('Document ' + d.name + ' was never saved: save it with a path first, or pass discard:true.');
     var n = d.name;
-    d.close(a.save ? SaveOptions.SAVECHANGES : SaveOptions.DONOTSAVECHANGES);
+    if (a.save && !d.saved && isAiFile(d)) {
+      saveAiInPlace(d);
+      d.close(SaveOptions.DONOTSAVECHANGES);
+    } else {
+      d.close(a.save ? SaveOptions.SAVECHANGES : SaveOptions.DONOTSAVECHANGES);
+    }
     return { closed: n, open: A.docNames() };
   };
   A.cmd.documents = function (a) {

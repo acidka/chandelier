@@ -151,6 +151,10 @@ try {
   await call('swatches', { action: 'add', name: 'Navy', color: 'cmyk(100,85,30,25)', group: 'Brand' }, { check: (v) => assert(v.kind === 'global' && v.group === 'Brand', 'global in group') });
   await call('swatches', { action: 'add', name: 'Gold', kind: 'spot', color: 'cmyk(0,20,60,20)' }, { check: (v) => assert(v.kind === 'spot', 'spot') });
   await call('swatches', { action: 'add', name: 'Fade', kind: 'gradient', stops: [{ color: 'swatch:Navy' }, { color: 'cmyk(0,0,0,0)', at: 100 }] }, { check: (v) => assert(v.stops.length === 2, 'gradient') });
+  // quirk C53: stops stay in place with more than two, on a hard edge, and with the last one below 100
+  const stop = (c, at) => ({ color: `cmyk(${c},0,0,0)`, at });
+  for (const ats of [[0, 22, 72, 100], [0, 50, 50, 100], [20, 40, 50, 80]])
+    await call('swatches', { action: 'add', name: 'Multi', kind: 'gradient', stops: ats.map((at, i) => stop(10 * (i + 1), at)) }, { check: (v) => assert(v.stops.map((s) => s.color + '@' + s.at).join() === ats.map((at, i) => `cmyk(${10 * (i + 1)},0,0,0)@${at}`).join(), 'stops ' + JSON.stringify(v.stops)) });
   await call('create_shape', { x: 10, y: 10, w: 50, h: 50, fill: 'gradient:Fade@90', name: 'GR' });
   await call('create_shape', { x: 70, y: 10, w: 50, h: 50, fill: 'swatch:Navy', name: 'NV' });
   await call('swatches', { action: 'update', name: 'Navy', color: 'cmyk(100,60,0,40)' });
@@ -174,6 +178,23 @@ try {
   await call('styles', { action: 'list', kind: 'paragraph' }, { check: (v) => assert(v.paragraph.find((s) => s.name === 'H1').spec.size === 32, 'list with merged spec') });
   await call('create_text', { text: 'Body', x: 10, y: 120, paragraph_style: 'H1', name: 'Body' }, { check: (v) => assert(v.count === 1, 'create_text with style') });
   await call('styles', { action: 'remove', kind: 'character', name: 'Accent' });
+
+  // quirk C52: back to an all-default paragraph
+  await call('create_text', { text: 'One\nTwo', x: 150, y: 160, align: 'center', name: 'Df' });
+  await call('edit_text', { refs: 'name:Df', align: 'left' });
+  await call('get_items', { refs: 'name:Df' }, { check: (v) => assert(v.items[0].align === 'left', 'centred text back to left ' + v.items[0].align) });
+
+  // ── saving keeps the ICC profile (quirk C51): save as, save in place, close {save: true} ──
+  await newDoc({ width: 100, height: 100, title: 'aia-live-icc' });
+  const icc = join(dir, 'icc.ai'), box = { y: 10, w: 10, h: 10 };
+  await call('documents', { action: 'save', path: icc }, { check: (v) => { docs.pop(); assert(v.saved, 'saved as'); } });
+  await call('create_shape', { x: 10, ...box });
+  await call('documents', { action: 'save' }, { check: (v) => assert(v.saved, 'saved in place') });
+  await call('create_shape', { x: 30, ...box });
+  await call('documents', { action: 'close', save: true });
+  await call('documents', { action: 'open', path: icc });
+  await call('run_script', { code: 'return [app.activeDocument.colorProfileName, app.activeDocument.pathItems.length];' }, { check: (v) => assert(v.result[0] && v.result[1] === 2, 'profile and both shapes in the file ' + JSON.stringify(v.result)) });
+  await call('documents', { action: 'close', discard: true });
 
   // ── place / menu_command / history ──
   await newDoc({ width: 300, height: 200, title: 'aia-live-place' });

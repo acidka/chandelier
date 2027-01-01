@@ -56,9 +56,39 @@
     return out;
   }
   // Paragraph attributes on a TextRange.
+  // Illustrator silently ignores a write that would leave every attribute of a paragraph at its default
+  // (e.g. align: "left" on centered text with no other overrides, or space_before: 0 / space_after: 0).
+  // When that happens on a TextRange, nudge spaceAfter to 0.01 pt (invisible) and write again so it sticks.
+  function fixDefaultPara(r, s) {
+    var wantJust = s.align ? Justification[JUST[s.align]] : null;
+    var wantBefore = s.space_before !== undefined ? s.space_before : null;
+    var wantAfter = s.space_after !== undefined ? s.space_after : null;
+    if (!wantJust && wantBefore === null && wantAfter === null) return;
+    var paras;
+    try { paras = r.paragraphs; } catch (e) { return; }
+    if (!paras || !paras.length) return;
+    for (var i = 0; i < paras.length; i++) {
+      var pa = paras[i].paragraphAttributes;
+      var stuck = false;
+      try {
+        if (wantJust && pa.justification !== wantJust) stuck = true;
+        if (wantBefore !== null && Math.abs(pa.spaceBefore - wantBefore) > 0.02) stuck = true;
+        if (wantAfter !== null && Math.abs(pa.spaceAfter - wantAfter) > 0.02) stuck = true;
+      } catch (e) { continue; }
+      if (!stuck) continue;
+      try {
+        var sa = pa.spaceAfter;
+        if (sa === 0 || wantAfter === 0) pa.spaceAfter = 0.01;
+        if (wantJust) pa.justification = wantJust;
+        if (wantBefore !== null) pa.spaceBefore = wantBefore;
+        if (wantAfter !== null && wantAfter !== 0) pa.spaceAfter = wantAfter;
+      } catch (e2) {}
+    }
+  }
   A.paraStyle = function (r, s) {
     if (s.paragraph_style) styleByName(A.doc().paragraphStyles, s.paragraph_style, 'paragraph style').applyTo(r, true);
     A.setParaAttrs(r.paragraphAttributes, s);
+    fixDefaultPara(r, s);
   };
   A.setParaAttrs = function (pa, s) {
     if (s.align) { if (!JUST[s.align]) throw new Error('Unknown align "' + s.align + '".'); pa.justification = Justification[JUST[s.align]]; }

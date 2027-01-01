@@ -1,8 +1,8 @@
 # Roadmap
 
-Last updated: 2026-12-31 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2027-01-01 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.12.1** (2026-12-31). What each release added and the dated log of every change:
+Current release: **0.12.2** (2027-01-01). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their
@@ -74,6 +74,25 @@ Why and how: [adobe-mcp-servers.md](research/adobe-mcp-servers.md). In suggested
   `PageItem.uuid`; then a `vectorcraft` transport the user picks explicitly (never an automatic fallback), its gaps in
   `status {capabilities}`, a live suite
 - [ ] 🧊 InDesign handoff: place an artboard as a linked `.ai`, copy swatches with exact values
+
+### From `ie3jp/illustrator-mcp-server` PRs #67–#92 (2027-01-01)
+
+Ideas gathered from [competitors.md](research/competitors.md) (bugs #88 ICC profile save and #75/#74 paragraph-default
+reset fixed directly in the runtime on 2027-01-01). New options go on existing tools (tool-list budget below):
+
+- [ ] ⏳ `effects`: **warp** live effects (15 styles: Arc, Arch, Bulge, Flag, Wave, Fish, Rise, Fisheye, Inflate,
+  Squeeze, Twist, etc.; IDs `1..15` only — `0` and `16` crash Illustrator)
+- [ ] ⏳ `effects`: **fade** gradient opacity mask (via a minimal temporary PDF with `/SMask`, avoiding `doScript`
+  action hangs and leaving no gradient swatches; works on images, text, shapes and groups, with a `refresh` or note
+  since the mask does not follow `translate`)
+- [ ] ⏳ `create_text` / `edit_text`: auto **South Asian / Middle Eastern composer** (`ComposerEngineType.optycaComposer`)
+  when text contains Indic scripts (U+0900–U+0DFF; plus Arabic/Hebrew), with an optional `composer` override
+- [ ] 🧊 `artboards`: **extract** and **replace** a single artboard (`action: "extract" | "replace"`) for huge
+  multi-artboard `.ai` files (edit one artboard in a standalone `.ai`, splice back into a new `.ai` with size / color
+  mode / spillover checks and rollback)
+- [ ] 🧊 `preflight`: richer text-fit checks — `outside_shape` (text overhanging the filled shape or image directly
+  behind it) and `cut_by_clipping_mask`, measuring true glyph bounds via a temporary scratch-doc outline when close to
+  a boundary
 
 ### Constraints
 

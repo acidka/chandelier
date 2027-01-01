@@ -64,14 +64,31 @@
     }
     if (a.type !== undefined) g.type = a.type === 'radial' ? GradientType.RADIAL : GradientType.LINEAR;
     if (!a.stops) return findSwatch(doc, a.name);
-    while (g.gradientStops.length < a.stops.length) g.gradientStops.add();
-    while (g.gradientStops.length > a.stops.length) g.gradientStops[g.gradientStops.length - 1].remove();
-    for (var i = 0; i < a.stops.length; i++) {
-      var s = a.stops[i], st = g.gradientStops[i];
-      st.rampPoint = s.at === undefined ? 100 * i / (a.stops.length - 1) : s.at;
-      st.color = A.color(s.color);
-      if (s.opacity !== undefined) st.opacity = s.opacity;
-      if (s.midpoint !== undefined && i < a.stops.length - 1) st.midPoint = s.midpoint;
+    var norm = [], i, s, st;
+    for (i = 0; i < a.stops.length; i++) {
+      s = a.stops[i];
+      norm.push({ n: i, at: s.at === undefined ? 100 * i / (a.stops.length - 1) : s.at, color: s.color, opacity: s.opacity, midpoint: s.midpoint });
+    }
+    norm.sort(function (x, y) { return x.at - y.at || x.n - y.n; }); // ExtendScript's sort isn't stable: hard edges (two stops at one place) need n
+    // Illustrator re-sorts g.gradientStops live when rampPoint changes, and add() moves the last stop back to 100
+    // (quirk C53): add the middle stops in order between endpoints kept at 0 and 100, then place the endpoints.
+    while (g.gradientStops.length > 2) g.gradientStops[g.gradientStops.length - 1].remove();
+    while (g.gradientStops.length < 2) g.gradientStops.add();
+    g.gradientStops[0].rampPoint = 0;
+    g.gradientStops[1].rampPoint = 100;
+    function applyStop(target, spec) {
+      target.rampPoint = spec.at;
+      target.color = A.color(spec.color);
+      if (spec.opacity !== undefined) target.opacity = spec.opacity;
+    }
+    for (i = 1; i < norm.length - 1; i++) {
+      st = g.gradientStops.add();
+      applyStop(st, norm[i]);
+    }
+    applyStop(g.gradientStops[norm.length - 1], norm[norm.length - 1]);
+    applyStop(g.gradientStops[0], norm[0]);
+    for (i = 0; i < norm.length - 1; i++) {
+      if (norm[i].midpoint !== undefined) g.gradientStops[i].midPoint = norm[i].midpoint;
     }
     return findSwatch(doc, a.name);
   }

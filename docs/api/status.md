@@ -157,7 +157,7 @@ Response:
     "installed": true
   },
   "server": {
-    "version": "0.12.1",
+    "version": "0.12.2",
     "platform": "darwin",
     "arch": "arm64",
     "node": "22.23.3",

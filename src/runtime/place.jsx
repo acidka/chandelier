@@ -231,7 +231,7 @@
         if (k && to['$' + k]) { open(items[i]); A.relink(items[i], to['$' + k]); n++; }
       }
       for (i = undo.length - 1; i >= 0; i--) undo[i][0][undo[i][1]] = undo[i][2];
-      d.save();
+      A.saveInPlace(d);
     } finally {
       d.close(SaveOptions.DONOTSAVECHANGES);
       prev.activate();

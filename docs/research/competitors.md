@@ -4,6 +4,19 @@ Update 2026-11-23: four more community servers (Joystiick, jinkeda, gherardo200-
 
 Update 2026-12-22: `zachshallbetter/adobe-mcp` (308 Illustrator tools, one call per tool, checked statically) and ArtCraft's VectorCraft, an open-source Illustrator-style editor with its own MCP server, are in [adobe-mcp-servers.md](adobe-mcp-servers.md).
 
+Update 2027-01-01: `ie3jp/illustrator-mcp-server` reached **1.15.0** (PRs #67–#92, late Dec 2026 – Jan 2027). Merged
+fixes include `DONTDISPLAYALERTS` for background saves and text (#67, #70), missing-folder check on `save_as` (#68),
+space-safe PNG/JPG filenames (#71), South Asian `optycaComposer` for Indic text (#73), paragraph default-reset
+workaround (#75, #91), IDs moved from `note` to tags (#87), `.ai` ICC-profile/settings preservation via menu Save and
+`embedICCProfile = true` (#88), and ZWJ/ZWNJ escaping (#92). Open feature PRs (#74, #77–#83) propose dashed strokes /
+blend modes / paragraph spacing, inline `text_ranges`, drop shadow, Pathfinder, `extract_artboard` /
+`replace_artboard`, `check_text_fit`, `apply_effect` (with 15 warp styles) + `fade_object` (PDF `/SMask` opacity mask),
+and `image_trace`. Chandelier already had ZWJ/ZWNJ escaping (`src/transport/ascii.ts`), `DONTDISPLAYALERTS`, parent
+`mkdirSync`, `PageItem.uuid`, `edit_text {ranges}`, Pathfinder, image trace, and 11 live effects; we adopted the real
+Illustrator bug fixes (#88 → C51, #75/#74 → C52, issue #54 multi-stop gradients → C53, PR #51 SVG UTF-8 encoding) on
+2027-01-01 and added the 5 new feature ideas (`warp`, `fade` opacity mask, `optycaComposer`, artboard `extract`/`replace`,
+and `outside_shape`/`cut_by_clipping_mask` preflight) to [roadmap.md](../roadmap.md).
+
 Researched 2026-11-22.
 
 ## 1. `ie3jp/illustrator-mcp-server` (independent, MIT)
