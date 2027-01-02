@@ -13,7 +13,7 @@ Illustrator-side issues seen on Windows are quirks C30, C31. #27 is on branch `f
 
 | # | Sev. | Found | Where | Bug | Workaround | Fix idea |
 |---|---|---|---|---|---|---|
-| #45 | 🟡 | 2026-12-16 | Panel, macOS, after an external display is unplugged (Illustrator 29.1, owner) | The panel's content is drawn about twice as large and cut off by its window. Inside the page all is right (CDP: `devicePixelRatio` 2, viewport 350 × 400, 12 px text, no zoom): the host doubles CEF's Retina bitmap once more. CEP/Illustrator, not our code | Close the panel and reopen it (Window > Extensions > Chandelier); else restart Illustrator | 0.9.0: the panel reopens itself after a display change (screen size or pixel ratio), through the starter ([panel-plan](panel-plan.md)); waits for the owner's display test |
+| #45 | 🟡 | 2026-12-16 | Panel, macOS, after an external display is unplugged (Illustrator 29.1, owner) | The panel's content is drawn about twice as large and cut off by its window. Inside the page all is right (CDP: `devicePixelRatio` 2, viewport 350 × 400, 12 px text, no zoom): the host doubles CEF's Retina bitmap once more. CEP/Illustrator, not our code | Close the panel and reopen it (Window > Extensions > Chandelier); else restart Illustrator | 0.9.0: the panel reopens itself after a display change (screen size or pixel ratio), through the starter ([panel-plan](panel-plan.md)); waits for the owner's display test. 2027-01-02 (Illustrator 29.1, window moved from a 1920 × 1200 to a 3440 × 1440 display): the change was seen and the panel stayed visible and connected, but its page was not reloaded, so the close request seems to do nothing there; whether the drawing is right after unplugging is still unchecked |
 
 ## To verify
 
