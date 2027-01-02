@@ -489,4 +489,22 @@ function createPanel(opts) {
   };
 }
 
-module.exports = { createPanel, diff, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL, isLoopback, privateDir };
+/** Display changes that need the panel reopened (bug #45): step(signature, ms since start, busy) → "old -> new" or
+ *  null. A change must hold for two steps. In the first SETTLE_MS it is only remembered: Illustrator sets the page's
+ *  zoom just after loading it, and closing a panel that early leaves it loaded without a window (bug #46). */
+const SETTLE_MS = 20000;
+function displayWatcher(first) {
+  let seen = first, changedTo = null;
+  return (now, age, busy) => {
+    if (age < SETTLE_MS) { seen = now; return null; }
+    if (now === seen) { changedTo = null; return null; }
+    if (now !== changedTo) { changedTo = now; return null; }
+    if (busy) return null;
+    const reason = seen + ' -> ' + now;
+    seen = now;
+    changedTo = null;
+    return reason;
+  };
+}
+
+module.exports = { createPanel, diff, displayWatcher, discoveryFile, imageType, MAX_IMAGE_BYTES, PROTOCOL, isLoopback, privateDir };

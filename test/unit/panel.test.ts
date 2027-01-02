@@ -13,7 +13,7 @@ import { transportInfo } from '../../src/tools/status.js';
 import { createServer } from '../../src/server.js';
 
 const require = createRequire(import.meta.url);
-const { createPanel, diff } = require('../../src/cep/panel-core.js');
+const { createPanel, diff, displayWatcher } = require('../../src/cep/panel-core.js');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB9sAAAAASUVORK5CYII=', 'base64');
 const FAKE_BRIDGE = fileURLToPath(new URL('./fake-bridge.mjs', import.meta.url));
 const SNAP = '/*snapshot*/';
@@ -709,4 +709,13 @@ describe('snapshot.jsx (runs inside Illustrator every poll tick)', () => {
     expect(s).toMatchObject({ count: 1, items: [{ uuid: '7', type: 'TextFrame', name: 'Title' }], text: { uuid: '7', text: 'abc' } });
   });
   it('an error becomes {error}', () => expect(run({ get documents(): never { throw new Error('busy'); } })).toEqual({ error: 'busy' }));
+});
+
+it('a display change reopens the panel, the zoom set at start does not (bugs #45, #46)', () => {
+  const step = displayWatcher('3440x1440@1');
+  expect([2000, 4000, 6000, 30000].map((t) => step('3440x1440@1.25', t, false))).toEqual([null, null, null, null]);
+  expect(step('1512x982@2', 32000, false)).toBeNull(); // must hold for two steps
+  expect(step('1512x982@2', 34000, true)).toBeNull(); // not while a script runs
+  expect(step('1512x982@2', 36000, false)).toBe('3440x1440@1.25 -> 1512x982@2');
+  expect(step('1512x982@2', 38000, false)).toBeNull();
 });

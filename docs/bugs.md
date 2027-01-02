@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2027-01-02 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2027-01-02 (bugs #1–#26, #28–#44, #46 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered
@@ -30,6 +30,7 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2027-01-02 | #46 🟠 (owner, Illustrator 29.1, macOS, display at 125 % UI scale) the panel did not show after launch and **Window > Extensions > Chandelier** did nothing: Illustrator loads the page at zoom 1 and then sets 1.25, the panel took that for a display change (#45) and closed itself while still starting, which left it loaded without a window until Illustrator restarts. Display changes in the first 20 s are now only remembered | `src/cep/panel-core.js` `displayWatcher`, unit test `panel`, 0.13.1 |
 | 2027-01-01 | 🟠 Saving an `.ai` lost its embedded ICC profile (a plain save, `close {save: true}`, `package`; the first save never embedded it) | quirk [C51](research/illustrator-quirks.md), 0.12.2 |
 | 2027-01-01 | 🟠 Setting centred text back to left, or its spacing back to 0, was silently ignored | quirk [C52](research/illustrator-quirks.md), 0.12.2 |
 | 2027-01-01 | 🟠 A gradient with more than two stops put the middle ones in the wrong place | quirk [C53](research/illustrator-quirks.md), 0.12.2 |

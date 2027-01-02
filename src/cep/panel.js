@@ -419,16 +419,12 @@
   }
   window.chandelierReopen = function () { try { window.localStorage.removeItem(reopenedKey); } catch (error) {} return reopen('by hand'); };
   function watchDisplay() {
-    var seen = displaySignature(), changedTo = null;
+    var step = core.displayWatcher(displaySignature()), started = Date.now();
     setInterval(function () {
-      var now = displaySignature();
-      if (now === seen) { changedTo = null; return; }
-      if (now !== changedTo) { changedTo = now; return; } // wait until the new layout holds for one more tick
       var working = false;
       try { working = panel && panel.info().activity === 'working'; } catch (error) {}
-      if (working) return;
-      if (reopen(seen + ' -> ' + now)) return;
-      seen = now; changedTo = null;
+      var reason = step(displaySignature(), Date.now() - started, working);
+      if (reason) reopen(reason);
     }, 2000);
   }
   function restoreDraft() {

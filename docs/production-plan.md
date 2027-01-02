@@ -11,7 +11,7 @@ Priority: **P0** do next · **P1** before 1.0 · **P2** after 1.0. Size: **S** �
 ## Where it stands now (2027-01-02, 0.13.1)
 
 - CI is green and gates releases: unit tests on every push to `develop` (GitHub's macOS and Windows machines),
-  and the live suite on the self-hosted Mac before a tag publishes. 689 unit tests (also on Windows in CI); 33 live suites on macOS; the typical-job budget (O4) checked before each release.
+  and the live suite on the self-hosted Mac before a tag publishes. 690 unit tests (also on Windows in CI); 33 live suites on macOS; the typical-job budget (O4) checked before each release.
 - `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates, Dependabot, breaking-change markers in the release notes.
 - Every error is JSON with a stable `code` (24 with `E_LOCKED`), `ran` and, for most codes, `next`; `doctor` prints a bug-report
   summary; the opt-in call log (O3) since 2026-12-17.

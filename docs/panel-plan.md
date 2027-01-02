@@ -175,7 +175,9 @@ value holds for two checks and no script is running, it keeps the unsent message
 event `io.github.acidka.chandelier.reopen` and calls `closeExtension()`; the starter, still loaded, opens the panel
 again 0.6 s later. At most once a minute (`chandelier.reopenedAt`); `chandelierReopen()` in DevTools does it by hand.
 Reopening starts a new socket on a new port; clients re-read `panel.json`. Needs the starter from this version, so a
-restart of Illustrator after the update. Not caught: two displays of the same size and pixel ratio.
+restart of Illustrator after the update. In the first 20 s after the panel starts a change is only remembered (bug #46,
+0.13.1): Illustrator sets the page's zoom just after loading it, and a panel closed that early stays loaded without a
+window. Not caught: two displays of the same size and pixel ratio.
 
 After `npm run build` reload the panel (close and reopen it, or `location.reload()` in DevTools). Switching branches
 leaves `dist/` stale: rebuild first. Undo: `node scripts/cep/install.mjs --uninstall`.
