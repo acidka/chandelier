@@ -1,6 +1,6 @@
 # Windows version — plan
 
-Status: ✅ released as 0.2.0 (2026-11-24); every later release ships for Windows too. W0, W2–W8 done; W1 done except the modal-dialog check (needs someone at the VM, [roadmap: open](roadmap.md#platforms-and-panel)). Results: § 12–14 and [benchmarks § 1b](research/benchmarks.md#1b-windows-02-phase-7-w7--2026-11-24). This page is the plan and its record as of 0.2; tool counts below are from then. Current setup notes for users: the [README](../README.md#quick-start).
+Status: ✅ released as 0.2.0 (2026-11-24); every later release ships for Windows too. W0, W2–W8 done; W1 done except the modal-dialog check (needs someone at the VM, [roadmap: open](roadmap.md#platforms-and-panel)). Results: § 12–14 and [benchmarks § 1b](research/benchmarks.md#1b-windows-02-phase-7-w7--2026-11-24). This page is the plan and its record as of 0.2; tool counts below are from then. Current setup notes for users: [setup.md](setup.md).
 
 **Goal:** the same server, the same 32 tools and the same ExtendScript runtime on Windows 10/11 with Illustrator
 2025+ (29.x), with the same guarantees: one persistent connection (target < 10 ms per call), never launching
@@ -13,7 +13,7 @@ the thin layer that carries a script into Illustrator and back, plus a few macOS
 
 | Area | Where | macOS today | Windows plan |
 |------|-------|-------------|--------------|
-| **Bridge** | `src/bridge/bridge-mac.js` | Persistent `osascript -l JavaScript`; NSAppleScript `with timeout` + `«event miscDjxM»` (do javascript) | ✅ written (2026-11-23, not yet run against Illustrator): `src/bridge/bridge-win.ps1`, persistent `powershell.exe -Sta`, COM `Illustrator.Application.DoJavaScript` (§ 3) |
+| **Bridge** | `src/bridge/bridge-mac.js` | Persistent `osascript -l JavaScript`; NSAppleScript `with timeout` + `«event miscDjxM»` (do javascript) | ✅ shipped in 0.2 (written 2026-11-23, live since 2026-11-24): `src/bridge/bridge-win.ps1`, persistent `powershell.exe -Sta`, COM `Illustrator.Application.DoJavaScript` (§ 3) |
 | **Transport default** | `src/transport/transport.ts` | `command: 'osascript'` | ✅ `src/platform.ts` picks by `process.platform`: `powershell.exe -NoLogo -NoProfile -NonInteractive -Sta -ExecutionPolicy Bypass -File bridge-win.ps1` |
 | **Error map** | `src/transport/errors.ts` | AppleEvent errnos (-600, -609, -1712, -1743 …) | ✅ COM HRESULTs in the same map, keyed `0xXXXXXXXX` (§ 3.5); busy-until-timeout counts as a timeout |
 | **App lifecycle** | bridge ops `running` / `launch` / `activate`; `status {launch}` | AppleScript by bundle id, never resolved at compile time (C11) | Process check (no COM), launch from the registered install path, `WScript.Shell.AppActivate` |

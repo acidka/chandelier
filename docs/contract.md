@@ -64,6 +64,7 @@ a **major** release breaks something, with a migration note in its CHANGELOG row
 - The runtime inside Illustrator (`$.global.AIA` and its modules) beyond what the API reference documents. A builder
   for `run_script` should use the documented helpers only.
 
+<a id="status-call-one-shape"></a>
 ### `status {call}`: one shape
 
 Both kinds of call answer in one shape, as promised on [#5](https://github.com/acidka/chandelier/issues/5):

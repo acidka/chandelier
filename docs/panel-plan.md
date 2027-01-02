@@ -120,9 +120,9 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
   keyboard focus, the chat box regains focus with its draft and caret intact unless another control took focus.
   If an IME still fails, the user-side fallback is Windows' "use the previous version of Microsoft IME"
   compatibility toggle (Settings → Time & language → Language → Microsoft Pinyin → General → Compatibility).
-- **Activity line (2026-11-24, owner's request)** under the chat: "Sent · waiting for the agent to pick it up" (a
-  message no agent has read), "Agent is thinking…" (the `events` tool handed the message to the agent; protocol op
-  `activity` {state: thinking}), "Agent is working in Illustrator…" (its scripts run through the panel; held 1.5 s
+- **Activity line (2026-11-24, owner's request)** under the chat (wording as in `src/cep/panel-i18n.js`): "Message sent…" (a
+  message no agent has read), "Thinking…" (the `events` tool handed the message to the agent; protocol op
+  `activity` {state: thinking}), "Working in Illustrator…" (its scripts run through the panel; held 1.5 s
   after the last one so quick calls don't flicker). Cleared by the agent's `say` or when it waits again
   (`events {wait}` sends `listening`). Animated dots for thinking/working.
 - **Waking the agent: channel mode (2026-11-24).** Claude Code *channels* (research preview,
@@ -133,14 +133,14 @@ agent ──MCP──▶ Chandelier server ── PanelTransport ──TCP 127.0
   red</channel>`); an idle session wakes up, a busy one gets it on its next turn. Messages then go only to the
   channel, not to `events` (each request arrives once); the agent answers with `events {say, chat_key}`. Pushes are not
   acknowledged, so the panel shows "thinking" only once the agent makes its next tool call — a session started
-  without the channel flag leaves "Sent · waiting for the agent to pick it up". During the preview a custom channel
+  without the channel flag leaves "Message sent…". During the preview a custom channel
   needs an interactive session started with `claude --dangerously-load-development-channels server:<name>` (ignored
   with `-p`); Team/Enterprise orgs must enable channels. The panel is the only sender (local socket, token), so no
   sender allowlist is needed; permission relay is not declared.
 
 ## 4. Set it up
 
-Users (0.5): see the [README](../README.md#chandelier-panel) — `npx chandelier-mcp install-panel`, restart
+Users: see [panel.md](panel.md#set-up) — `npx chandelier-mcp install-panel`, restart
 Illustrator, Window > Extensions > Chandelier, then the server with `CHANDELIER_TRANSPORT=panel` in *listening* mode
 (the agent loops `events {wait}`) or *wake-up* mode (`CHANDELIER_CHANNEL=1` + `claude
 --dangerously-load-development-channels server:<name>`; without that flag such a session never gets panel messages).

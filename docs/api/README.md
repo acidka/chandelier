@@ -11,6 +11,9 @@ The meaning of each parameter is in [params.json](params.json). The examples are
 captured by `scripts/api-examples.mjs` from a scratch document. A unit test fails when a tool or parameter changes and
 these files don't.
 
+**On this page:** [talking to the server](#talking-to-the-server) · [environment](#environment) · [replies](#replies) ·
+[errors](#errors) · [conventions](#conventions) · [tools](#tools) · [keeping it current](#keeping-it-current)
+
 ## Talking to the server
 
 Chandelier is an [MCP](https://modelcontextprotocol.io) server over **stdio**: newline-delimited JSON-RPC 2.0 on the
@@ -185,7 +188,7 @@ with a `key`, from the log.
 The reply has one shape (since 0.10): `{call, status, ms?, doc?, error?, created?, illustrator?}`, where `status` is
 `ok`, `failed`, `running` or `unknown` and `illustrator` is Illustrator's own record `{call, cmd, finished, ok, ms, error?,
 doc, created}` while it still has one. A keyed call adds its log entry: `key, tool, started, finished, reply?` (and `id`,
-the old name for `call`, until 1.0). See [the contract](../contract.md#statuscall-one-shape).
+the old name for `call`, until 1.0). See [the contract](../contract.md#status-call-one-shape).
 
 Give `run_script` or `batch` a `key` (any string, e.g. a job id) to make the call run once. It is written to
 `~/.chandelier/calls.json` (the last 50 keyed calls on this machine, every server) before it is sent and again when
@@ -262,43 +265,43 @@ response) and the full JSON Schema of the arguments.
 
 | Tool | What it does |
 |------|--------------|
-| [`status`](status.md) | Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, transpo |
-| [`configure`](configure.md) | Session settings used by every tool (and by AIA.* helpers in run_script). units: "pt" (default) \| "mm" \| "in" \| "px" for positions and sizes (type sizes and str |
+| [`status`](status.md) | Illustrator and server state: running, version, documents (created_here), settings, last_call (finished? created uuids: check after a timeout), latency, … |
+| [`configure`](configure.md) | Session settings used by every tool (and by AIA.* helpers in run_script). |
 | [`documents`](documents.md) | Manage documents. Sizes are in session units (configure) unless "units" is given. |
-| [`document_info`](document_info.md) | Compact summary of a document (default: active): colour space, bleed (session units, source xmp\|file\|unknown), artboards (rect [x,y,w,h] in session coordinates) |
-| [`find_items`](find_items.md) | Find items in the active document (all depths) in one pass. All filters are optional and combine (AND): |
-| [`get_items`](get_items.md) | Full detail of items by refs: box (visible) and geo (geometric) [x,y,w,h], layer, parent, opacity, blend, hidden/locked; paths: closed, points count, area, fill |
-| [`get_tree`](get_tree.md) | Outline of the active document: layers → sublayers → groups → items, as {tree:[{layer, count, sublayers?, children:[{type, uuid, name, text?, count?, children?} |
-| [`selection`](selection.md) | Read or change the selection in the active document. action: "get" (default) \| "set" (refs) \| "add" (refs) \| "remove" (refs) \| "clear" \| "all" (top-level items; |
-| [`create_shape`](create_shape.md) | Create shapes. shape: rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are inscribed |
+| [`document_info`](document_info.md) | Compact summary of a document (default: active): colour space, bleed (session units, source xmp\|file\|unknown), artboards (rect [x,y,w,h] in session … |
+| [`find_items`](find_items.md) | Find items in the active document (all depths) in one pass. |
+| [`get_items`](get_items.md) | Full detail of items by refs: box (visible) and geo (geometric) [x,y,w,h], layer, parent, opacity, blend, hidden/locked; paths: closed, points count, area, … |
+| [`get_tree`](get_tree.md) | Outline of the active document: layers → sublayers → groups → items, as {tree:[{layer, count, sublayers?, children:[{type, uuid, name, text?, count?, … |
+| [`selection`](selection.md) | Read or change the selection in the active document. |
+| [`create_shape`](create_shape.md) | Create shapes. shape: rect / rounded_rect (r) / ellipse / polygon (sides) / star (points, inner) take a box x, y, w, h (top-left; polygon and star are … |
 | [`create_path`](create_path.md) | Create a path from points, several point lists (compound path), SVG path data "d" (y down, session units; scale and x, y place it) or measured points (fit). |
-| [`create_text`](create_text.md) | Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one obje |
-| [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). In order: join → |
+| [`create_text`](create_text.md) | Create text frames. One text = one object: set all lines of a paragraph, address or slogan in one text ("\n" + leading, or area text that wraps), never one … |
+| [`edit_text`](edit_text.md) | Change text frames (refs: text frames or groups containing them). |
 | [`modify_items`](modify_items.md) | Change many items in one call. refs + props apply the same props to all; items:[{ref, …props}] gives per-item values (top-level props are shared defaults). |
-| [`delete_items`](delete_items.md) | Delete items by refs (a group and its children listed together are deleted once). Locked items are skipped unless force:true (items on locked layers are always  |
+| [`delete_items`](delete_items.md) | Delete items by refs (a group and its children listed together are deleted once). |
 | [`transform_items`](transform_items.md) | Move / scale / rotate / reflect items (in that order: scale, reflect, rotate, move). |
-| [`duplicate_items`](duplicate_items.md) | Copy items. One of: |
-| [`arrange_items`](arrange_items.md) | Structure and stacking. action: |
+| [`duplicate_items`](duplicate_items.md) | Copy items. |
+| [`arrange_items`](arrange_items.md) | Structure and stacking. |
 | [`align_items`](align_items.md) | Align and/or distribute items. horizontal: "left" \| "center" \| "right"; vertical: "top" \| "middle" \| "bottom". |
-| [`path_ops`](path_ops.md) | Path operations (results replace the inputs and become the selection). op: |
-| [`layers`](layers.md) | Layers of the active document. Names may be "Parent/Child" paths; a bare name is looked up at any depth; "@active" / "@first" name the active / top layer; "Laye |
-| [`artboards`](artboards.md) | Artboards of the active document. Rects are [x, y, w, h] with y = TOP, in session units, measured from the top-left of ARTBOARD 0 (stable: the active artboard c |
+| [`path_ops`](path_ops.md) | Path operations (results replace the inputs and become the selection). |
+| [`layers`](layers.md) | Layers of the active document. Names may be "Parent/Child" paths; a bare name is looked up at any depth; "@active" / "@first" name the active / top layer; … |
+| [`artboards`](artboards.md) | Artboards of the active document. Rects are [x, y, w, h] with y = TOP, in session units, measured from the top-left of ARTBOARD 0 (stable: the active artboard … |
 | [`swatches`](swatches.md) | Swatches of the active document. kind: global (default for add) \| spot \| process \| gradient. |
-| [`fonts`](fonts.md) | Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); familie |
+| [`fonts`](fonts.md) | Installed fonts. query (substring of PostScript or "Family Style" name) and/or family (exact) → [{name (PostScript), family, style}] (limit default 50); … |
 | [`styles`](styles.md) | Paragraph, character and graphic styles (kind, default "paragraph"). |
 | [`place`](place.md) | Bring a file or SVG markup into the active document. |
-| [`symbols`](symbols.md) | Symbols. action: "list" → [{name, instances}] · "create" (refs, name; the items become one instance, keep:true leaves them) · "place" (name, x, y, w?, h?, layer |
-| [`menu_command`](menu_command.md) | Escape hatch: run an Illustrator menu command by its internal name (app.executeMenuCommand), e.g. "group", "expandStyle", "Live Pathfinder Add", "OffsetPath v22 |
-| [`history`](history.md) | Undo or redo in the active document. One step = one earlier tool call (a whole batch is one step); a call cannot undo itself. action "undo" (default) \| "redo",  |
+| [`symbols`](symbols.md) | Symbols. action: "list" → [{name, instances}] · "create" (refs, name; the items become one instance, keep:true leaves them) · "place" (name, x, y, w?, h?, … |
+| [`menu_command`](menu_command.md) | Escape hatch: run an Illustrator menu command by its internal name (app.executeMenuCommand), e.g. "group", "expandStyle", "Live Pathfinder Add", "OffsetPath … |
+| [`history`](history.md) | Undo or redo in the active document. One step = one earlier tool call (a whole batch is one step); a call cannot undo itself. |
 | [`run_script`](run_script.md) | Run ExtendScript in Illustrator on the active document in ONE call: a whole design in one script, details in small ones. |
-| [`batch`](batch.md) | Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. "@n" = the items of step n whereve |
+| [`batch`](batch.md) | Run many tool steps in ONE call. steps: [{tool, args, artboard?}]; any tool except status, configure, preview, export, batch. |
 | [`preview`](preview.md) | Render the active document to a PNG. One of: artboard (default active), refs (pad), region [x,y,w,h]; max_px (1024); background; save_to. |
-| [`export`](export.md) | Export the active document (left unchanged). format: pdf \| png \| jpg \| svg \| webp; artboards [indices] \| "all" (pdf default all, else active); refs (png); path: |
+| [`export`](export.md) | Export the active document (left unchanged). |
 | [`preflight`](preflight.md) | Print checks of the active document in one pass (hidden and non-printing items skipped unless include_non_printing). |
 | [`data_merge`](data_merge.md) | Variable data (certificates, badges, labels, cards): fill a template once per data row. |
-| [`effects`](effects.md) | Live effects on items (editable later in Illustrator; lengths in session units, opacity 0-100). add: [{type, …}] in order: |
+| [`effects`](effects.md) | Live effects on items (editable later in Illustrator; lengths in session units, opacity 0-100). |
 | [`scene`](scene.md) | Image → editable vector scene (pixel work here; image px until build). |
-| [`events`](events.md) | What the designer does in Illustrator, reported by the Chandelier panel: selection (count, first 10 items with uuids — usable as refs — names, text), document ( |
+| [`events`](events.md) | What the designer does in Illustrator, reported by the Chandelier panel: selection (count, first 10 items with uuids — usable as refs — names, text), document … |
 
 <!-- tools:end -->
 

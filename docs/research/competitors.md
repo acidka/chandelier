@@ -89,7 +89,7 @@ client on the same Illustrator fought it for the session; Chandelier's panel soc
 
 ## Tool parity map
 
-Competitor tool → our tool (see [plan §6](../plan.md#6-tool-catalogue)). Status: ✅ done, ⏳ planned, 🧊 later, ➖ covered differently. **After phase 2 (2026-11-22) every core competitor tool has an equivalent**; prepress (P3) and recipes remain.
+Competitor tool → our tool (see [plan §6](../plan.md#6-tool-catalogue)). Status: ✅ done, ⏳ planned, 🧊 later, ➖ covered differently. **After phase 2 (2026-11-22) every core competitor tool has an equivalent**; prepress, symbols, recipes and variable data followed by 0.3 (statuses checked 2027-01-02).
 
 | Competitor | Ours | Status |
 |-----------|------|--------|
@@ -101,14 +101,14 @@ Competitor tool → our tool (see [plan §6](../plan.md#6-tool-catalogue)). Stat
 | `get_text_frame_detail` | `get_items` | ✅ P1 |
 | `get_colors`, `manage_swatches`, `replace_color` | `swatches`, `modify_items` (bulk recolour via `find_items` + refs) | ✅ P2 |
 | `get_effects` | `get_items` (opacity, blend; live effects aren't readable from scripts) | ✅ P1 |
-| `get_symbols`, `place_symbol` | `symbols` | 🧊 P4 |
+| `get_symbols`, `place_symbol` | `symbols` | ✅ 0.2.1 |
 | `get_guidelines` | `find_items {guides: true}` | ✅ P3 |
 | `list_fonts` | `fonts` | ✅ P2 |
 | `list_text_styles`, `apply_text_style` | `styles` | ✅ P2 |
 | `list_graphic_styles`, `apply_graphic_style` | `styles` | ✅ P2 |
 | `get_overprint_info`, `get_separation_info` | `preflight` / `document_info` | ✅ P3 |
 | `extract_design_tokens` | `run_script` recipe / later tool | 🧊 |
-| `check_contrast`, `check_text_consistency` | not planned as tools (`run_script` recipes) | 🧊 |
+| `check_contrast`, `check_text_consistency` | `preflight {contrast, tokens}` | ✅ 0.2.1 |
 | `convert_coordinate` | ➖ not needed: one convention everywhere | ➖ |
 | `create_document`, `open_document`, `save_document`, `close_document` | `documents` | ✅ P1 |
 | `create_rectangle`, `create_ellipse`, `create_line` | `create_shape` | ✅ P2 |
@@ -128,9 +128,9 @@ Competitor tool → our tool (see [plan §6](../plan.md#6-tool-catalogue)). Stat
 | `undo` | `history` | ✅ P2 |
 | `export`, `export_pdf` | `export` | ✅ P3 |
 | `preflight_check` | `preflight` | ✅ P3 |
-| `create_crop_marks`, `make_trap_stroke`, `toggle_prepress_view` | `artboards {action:"crop_marks"}`; trap stroke and prepress view: `menu_command` / `run_script` | ✅ / 🧊 |
-| `place_color_chips`, `place_style_guide` | `run_script` recipes | 🧊 |
-| `manage_datasets` | variables/datasets | 🧊 P7 |
+| `create_crop_marks`, `make_trap_stroke`, `toggle_prepress_view` | `artboards {action:"crop_marks"}`; `path_ops {op: "trap_stroke" \| "trap"}`; `preview {plate}` for separations | ✅ |
+| `place_color_chips`, `place_style_guide` | `run_script {recipe: "color-chips" \| "style-guide"}` | ✅ 0.2.1 |
+| `manage_datasets` | `data_merge` | ✅ 0.3 |
 | `set_workflow` | `configure` | ✅ P1 |
-| `set_illustrator_version` | `configure {app}` | ⏳ P6 |
+| `set_illustrator_version` | `CHANDELIER_APP` (environment variable) | ✅ |
 | — (none) | **`batch`, `run_script`, `preview` (region/items), `duplicate_items` to artboards, `transform_items` step-and-repeat, `styles create`, global swatches, bleed, SVG path data, `path_ops` Pathfinder** | ✅ ours only |

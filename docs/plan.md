@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-31 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
+Last updated: 2027-01-02 · Status legend: see [README](README.md#status-legend-used-in-every-doc)
 
 ## 1. Why this project exists
 
@@ -72,7 +72,7 @@ Per call, Node sends one short ASCII line:
   return AIA.dispatch({cmd, args, settings}); })()
 ```
 
-On `RELOAD` Node sends the runtime source once (inline, ~30 KB) and repeats the call. Inline instead of
+On `RELOAD` Node sends the runtime source once (inline, ~330 KB with every module in 0.13) and repeats the call. Inline instead of
 `$.evalFile`: Illustrator never needs read access to the package folder.
 
 Tools that run inside Illustrator are defined as a **runtime step** (`{cmd, args}`); a tool call sends one step, and
@@ -209,7 +209,7 @@ The tool list is re-read on every agent request. With the 0.3 tools it is 53.6 K
 |--------|------|------|
 | Keep trimming descriptions under a fixed budget | One list for every client | Diminishing returns; agents need the details that get cut |
 | Pure "search & call" (only `search_tools` + `call_tool`) | Smallest list | An extra round trip before most calls; untyped calls → more argument errors; the build loop (~8 calls) gets longer |
-| **Profiles** (chosen): `full` (default) and `lean` = the 8 tools a build uses + a `tools` meta-tool (catalog, query, schema, call); other tools also run as `batch` steps | Clients that defer tool loading themselves (Claude Code, Claude Desktop) keep typed schemas; clients that load everything (or cap the count) get 15.4 KB (~4.9 k tokens) with no extra round trip on the usual path | Two lists to keep in budget (unit tests: full < 56 KB since 0.4, lean < 18 KB) |
+| **Profiles** (chosen): `full` (default) and `lean` = the 8 tools a build uses + a `tools` meta-tool (catalog, query, schema, call); other tools also run as `batch` steps | Clients that defer tool loading themselves (Claude Code, Claude Desktop) keep typed schemas; clients that load everything (or cap the count) get 15.4 KB (~4.9 k tokens) with no extra round trip on the usual path | Two lists to keep in budget (unit tests: full < 62.5 KB since 0.8.5, lean < 18 KB) |
 
 `CHANDELIER_TOOLS=lean`, or a comma-separated list of tool names to show.
 
@@ -351,7 +351,7 @@ the schemas). Tool descriptions are kept short; the conventions (refs, colours, 
 | Runtime state lost when Illustrator restarts | Certain | Low | Hash check in every call reloads automatically |
 | Localised UI strings (Russian here) | Certain | Medium | Never match by localised names (swatches by colour type, menu commands by internal ID); test in ru_RU |
 | A new Illustrator version behaves differently | Medium | Medium | Live suites run on 29.1 (macOS) and 2027 / 31.0 (Windows); `status` reports the version; `CHANDELIER_APP` picks one install |
-| Tool list grows past what agents can afford to re-read (36 tools) | High | Medium | New features as options on existing tools; unit-tested size budget (62.5 KB; 60.3 KB in 0.11.0, short descriptions with the full text in `status {guide}`); `CHANDELIER_TOOLS=lean`; `run_script` covers gaps |
+| Tool list grows past what agents can afford to re-read (36 tools) | High | Medium | New features as options on existing tools; unit-tested size budget (62.5 KB; 61.7 KB in 0.13.0, short descriptions with the full text in `status {guide}`); `CHANDELIER_TOOLS=lean`; `run_script` covers gaps |
 
 ## 8. Testing strategy
 

@@ -2,11 +2,13 @@
 
 ## Priority 1: ALWAYS keep ALL docs up to date (owner, 2026-12-31)
 **Required for every change, with no exceptions. Work whose docs are out of date is not done:** don't report it as finished,
-commit it or release it. Update the docs in the same change, without being asked. Before saying "done", go through this list:
+commit it or release it. Update the docs in the same change, without being asked. **What to update for which change, step by
+step: [docs/updating-docs.md](docs/updating-docs.md)** — open it for every change. Before saying "done", run `npm run test:docs`
+and go through this list:
 
 1. **Search for what changed.** `git grep` the old name, number, version, behaviour and "not released yet" / "not run yet"
    wording in every `*.md`, and fix each hit (dated log and release rows stay as they were).
-2. **What users and agents read:** `README.md` and its 8 translations, `docs/agent-guide.md`, the skill
+2. **What users and agents read:** `README.md`, `docs/features.md` and `docs/panel.md`, each with its 8 translations, `docs/setup.md`, `docs/agent-guide.md`, the skill
    (`plugin/skills/illustrator/`), the server's `INSTRUCTIONS` (`src/server.ts`), `docs/README.md`.
 3. **API reference:** `docs/api/` (params, examples, generated pages, contract).
 4. **State of the project:** `docs/roadmap.md`, `docs/plan.md`, `docs/production-plan.md`, `docs/bugs.md`, `docs/research/`
@@ -31,7 +33,9 @@ npm run build       # tsc + copy bridge/runtime into dist/
 npm test            # unit tests (no Illustrator needed)
 npm run lint:jsx    # ES3 lint of the runtime and the recipes; property names against Illustrator's object model (scripts/illustrator-names.txt; --names <omv.xml> rewrites it)
 npm run typecheck
-npm run test:live   # needs a running Illustrator; works only in a document it creates
+npm run test:docs   # after npm run build; docs only: links, index, version, counts, translations, API pages, contract
+npm run test:live   # needs a running Illustrator; works only in a document it creates (live, live-edit.mjs, live-print.mjs, live-release.mjs)
+node test/live-checks.mjs         # 0.2.1: preflight {tokens, contrast}, export variants and screen assets, symbols, path_ops trace, recipes
 node test/live-versions.mjs [--min 2]  # after npm run build: test:live on each Illustrator version that is open (R3)
 npm run test:codex-bridge  # after npm run build; fake panel and Codex process, no Illustrator needed
 node test/live-layout.mjs         # multi-artboard spacing/bleed, batch step artboard, AIA.at, non-printing renders
@@ -94,7 +98,7 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
   only with `SHOW=1`. All output: `CHANDELIER_TEST_VERBOSE=1`, `npx vitest run --reporter=verbose --silent=false`.
 - **Docs are always current** ([priority 1](#priority-1-always-keep-all-docs-up-to-date-owner-2026-12-31)). Any change to design, tools or process updates the docs in the same commit
   (tick or remove the roadmap item, add a row at the end of the development log in `CHANGELOG.md`, keep tool tables
-  in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and in the README's status (its table keeps the last 3); a release that
+  in `docs/plan.md` true). A release adds a row to the releases table in `CHANGELOG.md` and sets version and date in the Status line of the 9 READMEs (what is new stays in the CHANGELOG); a release that
   changes something callers depend on ends its row with "⚠ Breaking: …" (until 1.0; D4).
 - **Release order.** Bump every manifest (package.json, `src/version.ts`, plugin.json, marketplace.json, server.json,
   the panel manifest, the Cursor plugin's `plugin/.cursor-plugin/plugin.json` and `plugin/mcp.json`) and the exact version in `plugin/launch.mjs` (unit test `release-meta`), push `develop`, then
@@ -111,11 +115,11 @@ claude --dangerously-load-development-channels server:<name>  # with CHANDELIER_
   commit: the meaning in `docs/api/params.json`, the examples (`node scripts/api-examples.mjs` re-captures them; add
   calls for a new tool or option there), then `node scripts/api-docs.mjs`. A new tool, parameter, enum value or error code also rewrites the contract snapshot (`node scripts/contract.mjs --write`, [docs/contract.md](docs/contract.md)); a removal, rename or type change is a break (D4 marker). Changes to the transport, the reply
   envelope, errors or conventions update `docs/api/README.md` by hand. Unit test `api-docs` fails when they drift.
-- **The README is the project's face.** When status, numbers, tools or install steps change, update it too; every
-  number in it comes from `docs/research/benchmarks.md`.
-  Its translations (`README.<lang>.md`: uk, zh-CN, ja, ko, es, pt-BR, de, fr) follow it in the same commit: intro,
-  why, quick start, features, examples, tools, panel, how it works, the status line (setup notes, panel set-up and
-  release history link to the English README). Unit test `readme-translations`: release, badges, images, anchors.
+- **The README is the project's face: keep it short.** Details go to `docs/features.md`, `docs/setup.md` and
+  `docs/panel.md`. When status, numbers, tools or install steps change, update it too; every number in it comes from
+  `docs/research/benchmarks.md`. Its translations (`README.<lang>.md`: uk, zh-CN, ja, ko, es, pt-BR, de, fr) and those of
+  the features and panel pages (`docs/i18n/<lang>/`) follow in the same commit; setup, panel set-up and everything else
+  are English only. Unit test `readme-translations`: release, badges, images, anchors, bullets, tools.
 - **Client files never enter git.** Real jobs, their reference images and outputs live in the git-ignored `tmp/`;
   docs describe them without client names, text or images.
 - **Runtime is ES3.** `var` only; no arrows, `let/const`, template strings, trailing commas, `Array#map/forEach/indexOf`,

@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2027-01-01 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
+Last updated: 2027-01-02 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
 Current release: **0.13.0** (2027-01-01). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
@@ -144,6 +144,7 @@ reset fixed directly in the runtime on 2027-01-01). New options go on existing t
 | 🎯 0.10 — toward 1.0 | 2026-12-17 | From photoshop-mcp: MCP prompts per recipe, `status {capabilities}`, `fonts {install}`, `preview` as an MCP App. Pre-1.0 P1 ([plan](production-plan.md)): server/panel compatibility test (R4), opt-in call log (O3), job budget in the live workflow (O4), `~/.chandelier` private on Windows by SID and a loopback-only panel socket (S2), write lock per document (F1), `batch {dry_run}` (F2), `chandelier-mcp run` (F3), `chandelier-mcp try` (P2), support policy and 1.0 contract with a snapshot test ([contract.md](contract.md), D2, D3). #5 leftovers: `duplicate_items {to_document}` (B11), `place {max_ppi}` (B10), one `status {call}` shape. R3 left |
 | 🎯 0.11 — print and layout jobs | 2026-12-23 | From other Adobe servers ([notes](research/adobe-mcp-servers.md)): `documents {package}`, relink, `tabs` and `flow`, `path_ops` `simplify` / `blend` / `flatten`, `menu_command` names, object-model lint; one text object for several lines (owner). Windows live run on hold |
 | 🎯 0.12 — several documents at once | 2026-12-31 | `doc` on every call ([D17](plan.md#d17--several-documents-at-once-doc-on-the-call--decided-owner-2026-12-31)); `scene` render and compare: PerfectVector's benchmark 98.81 → 99.17 % (theirs 99.13); the live runner for several Illustrator versions; quiet tests |
+| 🎯 0.13 — looks and right text | 2027-01-01 | From `ie3jp` PRs and issues: `effects` warp and fade, the world-ready composer for Arabic, Hebrew and Indic text; before it, 0.12.2: ICC profiles kept on save, gradient stops in place, paragraph resets that stick |
 
 ## Rejected ❌
 

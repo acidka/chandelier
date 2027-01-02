@@ -17,7 +17,7 @@ Each row is a **design requirement**. Status: ✅ handled in code · 🔄 spike/
 | B4/A6 | Document bleed write-only (via `DocumentPreset`) | `documents new` stores the bleed in document XMP; for other documents it is read from the saved .ai file's private data (`%_<v> /Real (BleedLeftValue)`…, zstd since AI24) — exact when there are no unsaved changes | ✅ |
 | B5 | Swatch names localised (`[Совмещение]` = Registration) | Match special swatches by colour type, never by name; `clean_defaults` by type | ✅ |
 | B6 | Non-ASCII in regex literals doesn't match | Runtime regexes ASCII-only; name filters use a hand-written glob (`AIA.glob`), not regex | ✅ |
-| B7 | Artboard edits act on the **active** document | Runtime calls `doc.activate()` before artboard work on a non-active doc | ⏳ P2 |
+| B7 | Artboard edits act on the **active** document | Runtime calls `doc.activate()` before artboard work on a non-active doc; the working document and `doc` on every call (`src/tools/doc.ts`) | ✅ |
 | B8 | `textFrame.anchor` read-only | Create point text with `textFrames.pointText([x, y])`; move with `translate` | ✅ |
 | B9 | Unbracketed chained ternary evaluates wrongly | ES3 lint rule: nested `?:` must be bracketed | ✅ |
 | B10 | PDF names variable-font instances after the default instance | `export` warns when variable fonts (`TextFont.axisVector` non-empty) are used | ✅ |
@@ -47,7 +47,7 @@ Each row is a **design requirement**. Status: ✅ handled in code · 🔄 spike/
 | C2 | `NSRunningApplication` list in JXA goes stale without a run loop → false "not running" | Check with `application id … is running` inside the AppleScript (never launches the app) | ✅ |
 | C3 | Thrown JSX errors come back as AppleScript error 5001 with a **localised** message; Cyrillic arrives as `???` | The runtime catches every error itself (scripts are compiled with `eval` inside a `try`, so syntax errors too) and returns a JSON envelope, so we never depend on AppleScript's error text. Illustrator's own messages stay localised (e.g. Russian) but arrive intact | ✅ |
 | C4 | `$.global` persists between `do javascript` calls in the same Illustrator session | Load the runtime once; hash check every call | ✅ verified |
-| C5 | `pageItem.uuid` available on 29.1 | Use as the object ID | ✅ verified (stability across reopen ⏳ 1.6) |
+| C5 | `pageItem.uuid` available on 29.1 | Use as the object ID | ✅ verified (uuids are renumbered when a document is reopened, phase 1.6) |
 | C6 | `exportFile(…, ExportType.SVG, …)` **rebinds the document** to the SVG file (name and `fullName` change, seen 2026-11-22 on 29.1); a PNG export doesn't, but marks the document unsaved | `documents save` to `.svg` says so and returns the new name; `preview` restores the saved flag | ✅ |
 | C7 | `doc.imageCapture` rejects resolutions below 72 ppi ("Specified value less than minimum allowed value") | Previews needing < 72 ppi: artboards via `exportFile` scale, items/regions captured at 72 and downscaled with `sips` | ✅ |
 | C8 | Indexing `doc.pageItems[i]` (also `doc.pathItems`, `textFrames`) is slow on big documents: ~0.35 ms per access at 5 000 items. `layer.pageItems` / `group.pageItems` hold only **direct** children and are fast | All scans use a recursive layer → group walk (`AIA.walk`): 190× faster | ✅ |

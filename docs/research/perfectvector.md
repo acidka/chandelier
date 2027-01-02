@@ -4,7 +4,8 @@ Goal (owner, 2026-11-28): `scene` results close to PerfectVector's on flat artwo
 where the artwork's edges are — with no settings. Roadmap: "Vectorization parity with PerfectVector".
 
 Status: P0–P5 and shape models shipped in **0.7.0** (2026-11-29): benchmark 8 324 anchors, 98.04 % (baseline 19 118,
-96.82 %; theirs 7 751, 99.13 %); the goal (≥ 99.0 %, ≤ 8 000 anchors) is still open.
+96.82 %; theirs 7 751, 99.13 %); the goal (≥ 99.0 %, ≤ 8 000 anchors)
+was reached in **0.12.0** (2026-12-31): 99.17 %, 7 399 anchors ([journal](#2026-12-31--render-and-compare-parity-reached)).
 
 ## 1. Sources
 

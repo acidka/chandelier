@@ -122,7 +122,12 @@ function page(t, schema, params, examples, meta, annotations) {
 }
 
 function index(tools, params) {
-  const first = (d) => d.split(/\n/)[0].replace(/\s+/g, ' ').slice(0, 160);
+  const first = (d) => { // whole words, and whole sentences when one ends early enough; no dangling "One of:"
+    const line = d.split(/\n/)[0].replace(/\s+/g, ' ').trim().replace(/(?<=\.) [^.]*[:→]$/, '');
+    if (line.length <= 160) return line;
+    const cut = line.slice(0, 160), stop = [...cut.matchAll(/(?<!e\.g)\. /g)].pop()?.index ?? -1;
+    return stop > 40 ? cut.slice(0, stop + 1) : cut.slice(0, cut.lastIndexOf(' ')) + ' …';
+  };
   return [START, '', '| Tool | What it does |', '|------|--------------|',
     ...tools.map((t) => `| [\`${t.name}\`](${t.name}.md) | ${cell(first(t.description))} |`), '', END].join('\n');
 }

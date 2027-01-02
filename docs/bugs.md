@@ -1,6 +1,6 @@
 # Bug list
 
-Last updated: 2026-12-23 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
+Last updated: 2027-01-02 (bugs #1–#26, #28–#44 fixed or closed; #45 waits for a check; #27 on its branch) · Legend: ⏳ open · 🔍 to verify (not seen failing, not tested either) · ✅ fixed ·
 Severity: 🔴 breaks a job · 🟠 wrong result with a workaround · 🟡 annoyance / limitation
 
 Chandelier's own bugs and gaps, to fix later. **Illustrator's** quirks (crashes on certain API calls, renumbered
@@ -30,6 +30,10 @@ Recent fixes found during work (older ones are in the [changelog](../CHANGELOG.m
 
 | Fixed | Bug | Where it is recorded |
 |-------|-----|----------------------|
+| 2027-01-01 | 🟠 Saving an `.ai` lost its embedded ICC profile (a plain save, `close {save: true}`, `package`; the first save never embedded it) | quirk [C51](research/illustrator-quirks.md), 0.12.2 |
+| 2027-01-01 | 🟠 Setting centred text back to left, or its spacing back to 0, was silently ignored | quirk [C52](research/illustrator-quirks.md), 0.12.2 |
+| 2027-01-01 | 🟠 A gradient with more than two stops put the middle ones in the wrong place | quirk [C53](research/illustrator-quirks.md), 0.12.2 |
+| 2027-01-01 | 🟠 Arabic and Hebrew text came out reversed, Arabic and Indic letters unjoined | quirk [C55](research/illustrator-quirks.md), 0.13.0 |
 | 2026-12-31 | 🟡 (`doc` field test) a wrong argument in a `batch` step came back as `E_INTERNAL` with the validator's text; now `E_ARGS` with the same hints as a single call ("did you mean shape?"). `create_shape` and `styles` descriptions name the parameters | unit `server.test.ts` |
 | 2026-12-31 | 🟡 (`doc` field test) after a call with `doc` saved the session's own document under a new name, the next call without `doc` warned that the document "is closed"; it follows the new name now | unit `doc-param.test.ts`, live `test/live-parallel-docs.mjs` |
 | 2026-12-31 | 🟡 (`doc` field test) `preflight` counted findings on a text's colours and overprint twice (its first and last characters are both checked) | live `test/live-parallel-docs.mjs` |

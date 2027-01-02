@@ -21,7 +21,7 @@ only: 1.5 min, 10 calls; all tools: 1.2 min, 11 calls; both 10/10. The old advic
 the MCP" is no longer needed: a batch or one `run_script` builds, and the same server checks.
 
 **Load only the tools a job needs.** Every tool you load is re-read on every request (the whole list is
-~17 k tokens; `CHANDELIER_TOOLS=lean` cuts it to ~5 k for clients that load every schema). Replies are brief by
+~18 k tokens; `CHANDELIER_TOOLS=lean` cuts it to ~5 k for clients that load every schema). Replies are brief by
 default for the same reason: created items list the first 20, `get_items` and `document_info` a short head —
 ask for more with `fields`, or `configure {reply: "full"}`. A typical build needs `documents`, `batch` (or `run_script`) and `preview`: `preview {preflight: true}` checks
 and `documents save {export}` exports, so `preflight` and `export` need not be loaded.

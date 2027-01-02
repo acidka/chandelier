@@ -1,5 +1,5 @@
 // The translated READMEs stay in step with the English one: same release, same language bar, badges and images,
-// and every in-page link has its anchor.
+// and every in-page link has its anchor. So do the features and panel pages (docs/i18n/<lang>/).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -28,5 +28,18 @@ describe('README translations', () => {
       const ids = anchors(s);
       for (const id of inPage(s)) expect(ids.has(id), `#${id} has an anchor`).toBe(true);
     });
+    const lang = f.slice('README.'.length, -'.md'.length);
+    for (const page of ['features', 'panel']) {
+      it(`docs/i18n/${lang}/${page}.md`, () => {
+        const s = read(`docs/i18n/${lang}/${page}.md`), e = read(`docs/${page}.md`);
+        const bullets = (t: string) => (t.match(/^- \*\*/gm) ?? []).length;
+        const tools = (t: string) => [...t.matchAll(/^\| .*$/gm)].flatMap((m) => [...m[0].matchAll(/`([a-z_]+)`/g)].map((n) => n[1]));
+        const shots = (t: string) => [...t.matchAll(/(?:src|srcset)="[^"]*?(assets\/[^"]+)"/g)].map((m) => m[1]);
+        expect(bullets(s), 'bullets').toBe(bullets(e));
+        expect(tools(s), 'tool table').toEqual(tools(e));
+        expect(shots(s), 'images').toEqual(shots(e));
+        expect(read(f), 'linked from the README').toContain(`docs/i18n/${lang}/${page}.md`);
+      });
+    }
   }
 });

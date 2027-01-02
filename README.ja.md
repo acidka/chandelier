@@ -24,59 +24,58 @@
   <a href="#quick-start"><b>クイックスタート</b></a> ·
   <a href="#features"><b>機能</b></a> ·
   <a href="#what-you-can-ask"><b>頼めること</b></a> ·
-  <a href="#tools"><b>ツール</b></a> ·
+  <a href="#chandelier-panel"><b>Chandelier パネル</b></a> ·
   <a href="#how-it-works"><b>仕組み</b></a> ·
   <a href="#status"><b>ステータス</b></a>
 </p>
 
 > 英語版 [README](README.md) の翻訳です。内容が異なる場合は英語版が正です。プロジェクトのドキュメントは英語です。
 
-**Chandelier** は、AI エージェント（Claude Code、Claude Desktop、Cursor などの MCP クライアント）が
-**Adobe Illustrator** で作業できるようにする [MCP](https://modelcontextprotocol.io) サーバーです。印刷入稿できる
-ドキュメントを作り、編集し、結果を見て、書き出します。Illustrator との**常時接続を 1 本**保つので、1 回の呼び出しは
-**約 330 ms ではなく約 5 ms**、1 ページ全体を **1 回の呼び出し**で組めます。`scene` は画像を 1 回の呼び出しで編集可能な
-ベクター図形（インク、領域、なめらかな共有エッジ、葉や茎はきれいな図形として）に変換します。0.12 の新機能：
-トレースがより正確になり、PerfectVector 自身のベンチマークで同等の結果です（ピクセル一致 99.17 % 対
-99.13 %、アンカーポイントはより少なく）。選択中のものについてエージェントとチャットできる、
-[Illustrator 内パネル](#chandelier-panel)もあります。
-
-> *Chandelier* はウクライナ語で *люстра*（シャンデリア）。ウクライナのデザイナーは Illustrator を「люстра」と呼び
-> ます。Illustrator の上に吊るされ、AI エージェントのために明かりを灯すプロジェクトです。
+**Chandelier** は、AI エージェント（Claude Code、Claude Desktop、Cursor、Codex…）に **Adobe Illustrator** で使える手と目を与える
+[MCP](https://modelcontextprotocol.io) サーバーです。印刷入稿できるドキュメントを作り、編集し、結果を見て、直し、書き出します。
+常時接続が 1 本あるので、1 回の呼び出しは**約 330 ms ではなく約 5 ms**、1 ページ全体が **1 回の呼び出し**で済みます。
 
 <p align="center">
   <img alt="デモ：Claude が Chandelier 経由で Illustrator に 12 ページの 2027 年壁掛けカレンダーを作成し、確認してタイトルの色を直し、PDF/X-4 を書き出す" src="docs/assets/readme/demo-calendar.gif" width="100%">
 </p>
 
-<a id="why"></a>
-## なぜ Chandelier か
+> *Chandelier* はウクライナ語で *люстра*（シャンデリア）。ウクライナのデザイナーは Illustrator を「люстра」と呼びます。
 
-これまでエージェントで Illustrator を動かすには二択でした。ExtendScript ファイルを書く（速いが結果が見えず面倒）か、
-MCP サーバーのツールを 1 つずつ呼ぶ（便利だが遅い呼び出しが数百回）。Chandelier はその両方です。型付きツール、
-バッチ、完全なスクリプト実行を 1 本の高速な接続で提供し、実際の印刷案件に必要な機能も備えています。
+<a id="features"></a>
+## 機能
+
+<table>
+  <tr>
+    <td width="50%"><b>⚡ 速い</b><br>1 回約 5 ms、1 つの <code>batch</code> で最大 1 000 ステップ</td>
+    <td width="50%"><b>👀 自分の仕事を見る</b><br>ページをレンダリングし、参照画像と比べ、違いをすべて一覧に</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🖨️ 印刷入稿対応</b><br>CMYK、正しい裁ち落とし、特色、トラッピング、PDF/X-4、念入りな <code>preflight</code></td>
+    <td width="50%"><b>📐 34 種類の印刷物</b><br>名刺、冊子、折り加工、バナー、ダイカットステッカーを 1 回の呼び出しで正しく設定</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🌿 画像をベクターに</b><br><code>scene</code> が画像を、グローバルスウォッチ付きのきれいな編集可能図形に</td>
+    <td width="50%"><b>🏭 量産</b><br>CSV の 1 行ごとに 1 ファイル、フォルダー全体に同じ編集、色はブランドパレットに統一</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🧰 フルスクリプト</b><br>ツールで足りないときは、ヘルパーと既製レシピ付きの ExtendScript</td>
+    <td width="50%"><b>🛟 安全な設計</b><br>変更を頼まれていないドキュメントには触れず、失敗した呼び出しの後始末もする</td>
+  </tr>
+</table>
+
+**[すべての機能 →](docs/i18n/ja/features.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/speed-dark.svg">
   <img alt="Bar charts: overhead per call 150 ms (ExtendScript files), 330 ms (ie3 MCP), 5 ms (Chandelier); design from an image 2.5, 5.0 and 1.2 min; 12-page calendar 2.7, 21.4 and 2.0 min" src="docs/assets/readme/speed-light.svg" width="100%">
 </picture>
 
-新しい Claude エージェントで同じ作業を測定（2026-11-22、Illustrator 29.1、Apple M1）：
-
-| 作業 | ExtendScript ファイル | [ie3 MCP](https://github.com/ie3jp/illustrator-mcp-server) | **Chandelier** |
-|-----|-------------------:|-----------------------:|---------------:|
-| **画像からデザインを再現** — 時間 | 2.5 分 | 5.0 分 | **1.2 分** |
-| ツール呼び出し · 入力トークン | 16 · 0.81 M | 103 · 3.21 M | **11 · 0.42 M** |
-| **スクリーンショットから 12 ページのカレンダー** — 時間 | 2.7 分 | 21.4 分 | **2.0 分** |
-| ツール呼び出し · 入力トークン | 17 · 0.94 M | 365 · 13.3 M | **17 · 0.78 M** |
-| **1 回あたりのオーバーヘッド** | 約 150 ms | 約 330 ms | **約 5 ms** |
-
-Chandelier のファイルはすべて品質チェックリストで 10 点中 9〜10 点。グローバルスウォッチ、段落スタイル、正しい
-裁ち落としを備えています。方法、全実行結果、注意点：[ベンチマーク](docs/research/benchmarks.md)。
+<p align="center"><sub>同じ作業、新しい Claude エージェント、2026-11-22。<a href="docs/i18n/ja/features.md#why">数値</a> · <a href="docs/research/benchmarks.md">全実行結果と注意点</a></sub></p>
 
 <a id="quick-start"></a>
 ## クイックスタート
 
-**必要なもの：** macOS または Windows 11、起動中の Adobe Illustrator 2025 以降（macOS の 29.1、Windows 11 ARM64 の
-2027 / 31.0 で確認。macOS の 31.0 は本番ユーザーが確認、[#5](https://github.com/acidka/chandelier/issues/5)）、Claude Code と `npx` を使う場合は Node.js 22.15 以降。
+**必要なもの：** macOS または Windows 11、起動中の Adobe Illustrator 2025 以降。Claude Desktop 以外では Node.js 22.15 以降。
 
 **Claude Code — プラグイン（推奨）：** MCP サーバー、Illustrator スキル、`/ai-preview` と `/ai-preflight` コマンド。
 
@@ -84,25 +83,13 @@ Chandelier のファイルはすべて品質チェックリストで 10 点中 9
 /plugin install chandelier --marketplace acidka/chandelier
 ```
 
-Claude Code 2.1.275 より古い場合：`/plugin marketplace add acidka/chandelier` のあと `/plugin install chandelier@chandelier`。
-
 **Claude Desktop：** [リリース](https://github.com/acidka/chandelier/releases)から `chandelier-<version>.mcpb` を
 ダウンロードして開きます（または **Settings → Extensions → Install extension**）。依存関係は同梱され、Claude Desktop
 内蔵の Node で動きます。
 
 **Cursor と VS Code — ワンクリック：** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
 
-ボタンはサーバー（`npx -y chandelier-mcp`）を追加します。Cursor で Illustrator スキル、コマンド、アイコンも使うには
-Chandelier プラグインを追加します：リポジトリの `plugin/` フォルダーを `~/.cursor/plugins/local/chandelier` にコピー
-（リンクではなくコピー）し、**Developer: Reload Window** を実行します。Windows でサーバーが起動しない場合は、下の
-`cmd /c` の設定を使ってください。
-
 **任意の MCP クライアント — サーバーのみ：**
-
-```sh
-claude mcp add chandelier -- npx -y chandelier-mcp            # Claude Code, macOS
-claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Windows
-```
 
 ```json
 { "mcpServers": { "chandelier": { "command": "npx", "args": ["-y", "chandelier-mcp"] } } }
@@ -111,68 +98,10 @@ claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Win
 Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]` を使ってください（Windows には
 `npx.cmd` しかありません）。プラグインと Claude Desktop 用バンドルは自動で対応します。
 
-**Codex、Cursor などのエージェント：** サーバー単体でも Illustrator スキルが付属し、エージェントは
-`status {guide: "main"}` またはリソース `chandelier://skill/<name>` で読めます。Codex の例：
-`codex mcp add chandelier -- npx -y chandelier-mcp`。エージェントにスキルを自動で読み込ませるには
-`npx chandelier-mcp install-skill` でスキルフォルダーにコピーします（Codex は自動検出、他は `--dir <フォルダー>`）。
-
-公式 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier) にも
-`io.github.acidka/chandelier` として登録されています。
-
 **動作確認**（Illustrator を起動した状態で）：`npx -y chandelier-mcp try` が数秒で新しい文書に小さなテストカードを作り、
 開いたままにします（`--launch` で先に Illustrator を起動）。
 
-あとはエージェントに頼むだけです（[頼めること](#what-you-can-ask)を参照）。macOS の権限、Node のバージョン、
-ツール一覧の縮小、デバッグログ、ソースからのビルド：[Setup notes](README.md#quick-start)（英語）。
-
-<a id="features"></a>
-## 機能
-
-- **速い。** 常駐するブリッジプロセスと、Illustrator に一度だけ読み込むヘルパーランタイム。各呼び出しはコマンドと
-  引数だけを送ります。`batch` は 1 往復で最大 1 000 ステップを実行します。
-- **短い制作ループ。** ドキュメント作成、スウォッチとスタイルを 1 バッチ、内容を 1 バッチ、確認 1 回
-  （`preview {reference, preflight: true}`）、仕上げ 1 回（`documents save {export: [...]}`）。1 ページあたり
-  Illustrator の呼び出しは約 8 回。
-- **ツールで足りないときも全機能。** `run_script` はヘルパーライブラリ（`AIA.text`、`AIA.swatch`、
-  `AIA.at(artboard, …)` …）付きで ExtendScript を実行。引数付きで再実行できる `.jsx` ビルダーと既製レシピ
-  （カレンダーの月、ラベルシート、名刺、スタイルガイド、カラーチップ、読み取れる EAN-13 / QR コード）も。
-- **自分の仕事を見る。** `preview` はアートボード、オブジェクト、範囲の画像を返します。参照画像を渡すと、内容の
-  ずれや拡大縮小の量を報告し、差分（移動量、欠落、余分、変更）を該当オブジェクトとともに一覧にします。画像や PDF
-  ファイル自体も確認でき（サイズ、座標グリッド付きの拡大、色のサンプル）、エージェントが Python の画像ライブラリを
-  入れる必要はありません。MCP Apps に対応したクライアントでは、プレビューがチャットの横にも表示され、
-  プリフライトと書き出しのボタンが付きます。
-- **画像をベクターに。** `scene` は画像（またはその一部）を読み、インクと領域を見つけ、共有エッジを一度だけ
-  フィットさせ、グローバルスウォッチ付きの編集可能な図形を 1 回の取り消し単位で作ります。編集（結合、色変更、削除、
-  テキスト、グラデーション）と、結果を画像と比べる `refine` も。
-  [PerfectVector の公開トレースベンチマーク](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  （8 画像、2026-12-31）で 0.12 は 7 399 アンカー、ピクセル一致 99.17 %（0.8 は 98.81 %、0.6 は 19 118、96.82 %、PerfectVector は
-  7 751、99.13 %）。有機的なイラスト向け。レイアウトや文字は引き続き計測して組みます。
-- **印刷入稿対応。** 正しい裁ち落とし付きの CMYK ドキュメント、グローバルなプロセスカラーと特色のスウォッチ、段落・
-  文字スタイル、正確なトリムボックス・裁ち落としボックスと出力インテント（FOGRA39、GRACoL…）付きの PDF/X-4 書き出し、
-  自動トラッピング（Illustrator のトラップ）とスミのオーバープリント、カラー変換。`preflight` は重要な点（CMYK 内の RGB、欠落フォント、あふれテキスト、極細線、低解像度
-  画像、白のオーバープリント、ノックアウトするスミ、トラップのない境界、総インキ量、抜き型と後加工版、小さな白抜き文字、安全領域と折り、印刷されない網点…）を確認し、ブランドルールもチェックできます。
-- **印刷物を正しくセットアップ。** 34 種類の製品の仕様——名刺、ポストカード、チラシ、レターヘッド、冊子、三つ折り・
-  二つ折り、ポスター、ロールアップバナー、横断幕、カレンダー、ステッカー、ステッカーシート、ロールラベル、ドアハンガー、テーブルテント、無線綴じの表紙：仕上がり
-  サイズ、裁ち落とし、セーフエリア、ppi、折り線、ページ数——そして 1 回の呼び出しで設定：名前付きアートボード、
-  印刷されないガイド（セーフエリア、折り線、背、リング製本の余白、ハトメ、隠れる下部）と `CutContour` のカットライン、
-  必要ならアートの輪郭に沿って。
-- **量産。** `data_merge` は CSV や JSON からテンプレートを埋め（任意のテキスト内の `{{name}}`、写真や色の差し替え、
-  任意パーツ）、1 行 1 アートボード、面付けシート、1 行 1 PDF/PNG に出力。`batch {files}` はフォルダー全体に同じ手順を
-  実行。`swatches {recolor}` はすべての色をブランドパレット（`.ase` も可）に合わせます。
-  エージェントなしでも、`npx chandelier-mcp run job.json` で保存したジョブをスクリプトや CI から実行できます（終了コード付き）。
-- **効果ほか。** 編集可能なライブ効果（ドロップシャドウ、光彩、角丸、ぼかし、ワープ…）、不透明マスクによるフェード、シンボル、画像トレース。アラビア
-  文字、ヘブライ文字、インド系文字も自動で正しく組まれます。
-- **安全な設計。** 頼まれない限り Illustrator を起動せず、自分が作っていない・変更を頼まれていないドキュメントには
-  触れず、失敗した呼び出しが作ったものは片付け、Illustrator の一時的なエラーは再試行し、クラッシュやタイムアウトを
-  わかりやすく説明します。
-- **あなたのそばで** *（0.5 から。0.9 で実験的扱いを終了）*。[Chandelier パネル](#chandelier-panel)は Illustrator 内の
-  チャットです。何かを選んで「これを赤に」と書けば、エージェントはそれだけを変えます。
-- **エージェントに優しい。** 簡潔な応答、サーバー指示で一度だけ送る規約、次にすべきことを伝えるエラー、そして
-  10 個の既製プロンプト（対応クライアントではスラッシュコマンド）：デザインの再現、印刷物、
-  カレンダー、ラベル、バーコード、データ結合、プリフライト、トラップ、書き出し。エラーには固定の `code`、実行済みかどうか（再試行が安全か）、
-  次に呼ぶべきツールが付きます。読み取り専用のツールには印があり、クライアントが確認なしで許可できます。パイプライン向けに、
-  スクリプトとバッチごとの呼び出し ID（タイムアウト後は `status {call}`）、一度だけ実行する `key`、先に文書を確かめる
-  `batch {expect_doc}`。
+**[セットアップガイド](docs/setup.md)**（英語）：権限、Windows、Codex などのエージェント、Illustrator スキル、ツール一覧の縮小、ログ、トラブルシューティング、ソースからのビルド。
 
 <a id="what-you-can-ask"></a>
 ## 頼めること
@@ -180,54 +109,30 @@ Windows では `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`
 > `poster.png` のポスターを、裁ち落とし 3 mm の編集可能な CMYK A3 ドキュメントとして、グローバルスウォッチと
 > 段落スタイルを使って再現し、PDF/X-4 で書き出して。
 
-> 16 ページの A5 冊子と、ロゴ入りの丸型ダイカットステッカーを、印刷所に出せる状態でセットアップして。
-
 > 2027 年の壁掛けカレンダーを作って：A4 横 12 ページ、月曜始まり、ISO 週番号、週末は赤。
 
 > 開いているドキュメントをプリフライトして、エラーをすべて直し、何を変えたか教えて。
 
-> ブランドカラーをすべて `cmyk(100, 60, 0, 10)` に変えて、全アートボードの PNG プレビューを書き出して。
-
 > `attendees.csv` の各行に修了証を作り、1 人 1 つ、名前を付けた PDF で書き出して。
-
-> `~/jobs/spring` の `.ai` をすべて開き、色を `brand.ase` のスウォッチに合わせて、コピーを `~/jobs/out` に保存して。
-
-<a id="tools"></a>
-## ツール
-
-36 ツール（パネル使用時は `events` を加えて 37）。ドキュメントを変更するツールはすべて `batch` のステップにもできます。
-
-| グループ | ツール |
-|-------|-------|
-| セッションとドキュメント | `status` · `configure` · `documents` · `document_info` · `history` |
-| 調べる | `find_items` · `get_items` · `get_tree` · `selection` · `fonts` |
-| 作る | `create_text` · `create_shape` · `create_path` · `place` · `scene`（画像 → ベクター図形） |
-| 編集 | `edit_text` · `modify_items` · `transform_items` · `duplicate_items` · `arrange_items` · `align_items` · `path_ops` · `delete_items` |
-| 構造、色、効果 | `layers` · `artboards` · `swatches` · `styles` · `effects` |
-| ビルド | `batch`（複数ファイルにも）· `run_script` · `data_merge` · `menu_command` · `symbols` |
-| 見る、確認、出力 | `preview` · `preflight` · `export` |
-| パネルモードのみ | `events` — [パネル](#chandelier-panel)で選んだものと書いたこと。返答はパネルに |
-
-すべてのツールの座標：`[x, y, w, h]`、アートボード左上が原点、y は下向き、単位はセッション単位（pt、mm、in、px）。
-全カタログ：[plan § 6](docs/plan.md#6-tool-catalogue)、各ツールのパラメータ・応答・リクエスト/レスポンス例：[API reference](docs/api/README.md)、エージェント向けの使い方：[agent guide](docs/agent-guide.md)。
 
 <a id="chandelier-panel"></a>
 ## Chandelier パネル
 
-Illustrator 内のパネルで、あなたとエージェントが同じドキュメントを並んで扱えます。macOS 対応。Windows では x64 版の
-Illustrator が必要です。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/panel-dark.png">
+  <img alt="Illustrator の Chandelier パネル。3 つのタブ：エージェントとのチャット、以前の会話、接続の状態" src="docs/assets/readme/panel-light.png" width="100%">
+</picture>
 
-- **チャット** — Illustrator からエージェントに書けます。何かを選択中なら「これを赤に」はその選択を指し、エージェントは
-  メッセージとともにオブジェクト ID を受け取り、それだけを変更します。返答はパネルに表示されます。
-- **画像の添付** — 画像ボタンでファイルを選ぶか、入力欄にスクリーンショットを貼り付けます。送信前にプレビューでき、送信した画像は会話履歴に残ります。
-- **Codex** — Codex CLI をインストールし、パネルの「状態」タブで Codex を選択すると、ローカルブリッジが起動します。パネルから送ると、現在の選択と添付画像を渡して Codex が実行されます。[設定手順](docs/panel-plan.md#codex-bridge)。
-- **その他のエージェント** — どの MCP クライアントでも `events` ツールのループでパネルのメッセージに応答できます（JavaScript と Python の例あり）。[独自のパネルブリッジ](docs/panel-bridge.md)。
-- **会話 / 言語** — `+` で別の会話を始め、**会話** で以前の会話を再開できます。パネルはこの README と同じ 9 言語に対応し、既定は Illustrator の言語です（**状態** で変更）。
-- **イベント** — エージェントは選択内容、前面のドキュメント、保存のタイミングを把握し、あなたを待つこともできます。
-- **起こす** — Claude Code の [channels](https://code.claude.com/docs/en/channels) を使うと、パネルのメッセージで
-  待機中のセッションが起動します。
+Illustrator を離れずにエージェントとチャットできます。何かを選んで「これを赤に」と書けば、それだけを変えます。スクリーンショットを添付し、ドキュメントごとに会話を分け、Claude Code、Codex、自作のエージェントと 9 言語で使えます。macOS 対応。Windows では x64 版の Illustrator が必要です。
 
-インストールと設定：[README](README.md#chandelier-panel)（英語）。
+**[インストール方法とできること →](docs/i18n/ja/panel.md)**
+
+<a id="tools"></a>
+## ツール
+
+**36 ツール**（パネル使用時は 37）、`create_text` から `preflight` まで。ドキュメントを変更するツールはすべて `batch` のステップにもできます。
+
+[グループ別の一覧](docs/i18n/ja/features.md#tools) · [API reference（例つき）](docs/api/README.md) · [Agent guide](docs/agent-guide.md)
 
 <a id="how-it-works"></a>
 ## 仕組み
@@ -244,27 +149,19 @@ Illustrator が必要です。
 <a id="status"></a>
 ## ステータス
 
-現在のリリース：**0.13.0**（2027-01-01）、macOS と Windows — npm、MCP Registry、Claude Code プラグイン、Claude Desktop
-バンドル。
-0.11 の新機能：`documents {action: "package"}` が印刷所向けのフォルダー（.ai のコピー、リンクファイル、レポート）を作成。`modify_items {link}` で画像を再リンク。リーダー付きタブと、複数のフレームに続くテキスト。`path_ops` の `simplify`、`blend`、`flatten`。複数行のテキストは 1 つのオブジェクトに（`edit_text {join}` が分かれた行を結合）。
+**0.13.0**（2027-01-01）、macOS と Windows：npm、MCP Registry、Claude Code と Cursor のプラグイン、Claude Desktop バンドル。
 
-全リリース：[CHANGELOG](CHANGELOG.md)、今後の予定：[roadmap](docs/roadmap.md)、全ドキュメント（英語）：[docs](docs/README.md)。
+[新機能](CHANGELOG.md) · [ロードマップ](docs/roadmap.md) · [全ドキュメント](docs/README.md) · [コントリビュート](CONTRIBUTING.md) (英語)
 
 <a id="support"></a>
-## コントリビューター
-
-パネルの新デザイン、セッション、画像の添付、CJK 入力、ライト／ダークのスキン、簡体字中国語、Codex ブリッジ（[#1](https://github.com/acidka/chandelier/pull/1)）、
-キャンバスでのドラッグやカラーピッカーを妨げないパネル、「状態」タブでのアシスタント選択、Windows の IME フォーカス（[#4](https://github.com/acidka/chandelier/pull/4)）を
-提供してくれた [ChiayenGu](https://github.com/ChiayenGu) に感謝します。
-
-Illustrator 31 でのテストと、本番パイプラインでの Chandelier の運用について [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) に感謝します。そのレポート、測定、提案から、パネルのスターター（[#2](https://github.com/acidka/chandelier/issues/2)）、パネルブリッジのガイド（[#3](https://github.com/acidka/chandelier/issues/3)）、コマンドの受領記録、`expect_doc`、0.9.0 の本番対応計画（[#5](https://github.com/acidka/chandelier/issues/5)）が生まれました。
-
 ## サポート
 
 Chandelier は無料のオープンソースで、空き時間に開発しています。Illustrator での時間の節約に役立ったら、Ko-fi で
 コーヒーをおごってください：
 
 <a href="https://ko-fi.com/acidka"><img alt="Support me on Ko-fi" src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" height="40"></a>
+
+パネルの新デザイン、会話、画像の添付、Codex ブリッジ（[#1](https://github.com/acidka/chandelier/pull/1)、[#4](https://github.com/acidka/chandelier/pull/4)）の [ChiayenGu](https://github.com/ChiayenGu) と、本番パイプラインからの実地レポート（[#2](https://github.com/acidka/chandelier/issues/2)、[#3](https://github.com/acidka/chandelier/issues/3)、[#5](https://github.com/acidka/chandelier/issues/5)）の [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) に感謝します。
 
 <a id="licence"></a>
 ## ライセンス

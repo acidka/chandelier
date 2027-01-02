@@ -44,7 +44,8 @@ on macOS and Windows for every push and pull request; the live suite runs before
 - **Coordinates**: artboard top-left origin, y down, session units.
 - **Docs in the same pull request**: a changed tool updates the API reference (`docs/api/params.json`, then
   `node scripts/api-docs.mjs`; unit test `api-docs`), the roadmap item, a row at the end of the development log in
-  `CHANGELOG.md`, and the README with its eight translations when what it says changes.
+  `CHANGELOG.md`, and the README, features and panel pages with their eight translations when what they say changes.
+  What to update for which change: [docs/updating-docs.md](docs/updating-docs.md); check with `npm run test:docs`.
 - **Budgets**: the tool list agents read on every request and the reply sizes are unit tests; a new option often
   needs a shorter description elsewhere.
 - **Breaking changes** (a renamed parameter, a reply field's type, a new refusal) are marked "⚠ Breaking:" in the
@@ -55,3 +56,16 @@ on macOS and Windows for every push and pull request; the live suite runs before
 Branch from `develop` and open the pull request against `develop` (`main` only moves to released versions). One
 change per pull request; the template has the checklist. Maintainers release; contributors are credited in the
 CHANGELOG and the README.
+
+## Contributors
+
+[ChiayenGu](https://github.com/ChiayenGu): the panel redesign, sessions, image attachments, CJK input, light/dark skin,
+Simplified Chinese and the Codex bridge ([#1](https://github.com/acidka/chandelier/pull/1)); keeping the panel out of
+canvas drags and the color picker, the assistant choice in Status and Windows IME focus
+([#4](https://github.com/acidka/chandelier/pull/4)).
+
+[cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss): testing on Illustrator 31 and running Chandelier in a production
+pipeline; their reports, measurements and ideas led to the panel starter
+([#2](https://github.com/acidka/chandelier/issues/2)), the panel bridge guide
+([#3](https://github.com/acidka/chandelier/issues/3)), command receipts, `expect_doc` and the production plan for 0.9.0
+([#5](https://github.com/acidka/chandelier/issues/5)).

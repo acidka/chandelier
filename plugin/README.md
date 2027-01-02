@@ -33,8 +33,8 @@ The same folder is also a Cursor plugin (`.cursor-plugin/plugin.json`, the serve
   images), plus renders in a temporary folder; on macOS it converts HEIC, TIFF or WebP images with the system's
   `sips` before reading them. Colour profiles are read from the system's profile folders for PDF/X
   output intents.
-- **No data leaves your computer.** No telemetry, no accounts, no API keys. A debug log is written only if you set
-  `CHANDELIER_LOG`.
+- **No data leaves your computer.** No telemetry, no accounts, no API keys. A call log is written only if you set
+  `CHANDELIER_LOG_FILE` or `CHANDELIER_LOG`; it never holds arguments or document text.
 
 ## Source and help
 

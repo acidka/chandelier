@@ -13,6 +13,9 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 
 | Doc | What's in it |
 |-----|--------------|
+| [setup.md](setup.md) | Installing in every client, first-run permissions, settings, logs, troubleshooting, from source |
+| [features.md](features.md) | Everything it does, example requests, the tools by group, the speed comparison ([translations](i18n/)) |
+| [panel.md](panel.md) | The Chandelier panel for users: what it does, set-up ([translations](i18n/)) |
 | [agent-guide.md](agent-guide.md) | How an AI agent should use Chandelier: build, compare with a reference, check, export, recover; `AIA.*` helper reference |
 | [Illustrator skill](../plugin/skills/illustrator/SKILL.md) | The Claude Code plugin's skill: the build loop, and the recreate guide split per kind of job (`recreate*.md`) |
 | [brand.md](brand.md) | Logo, colours, type, files and how to use them |
@@ -23,6 +26,8 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 |-----|--------------|
 | [plan.md](plan.md) | Goals, principles, architecture, decisions with **pros and cons**, tool catalogue, risks, testing |
 | [roadmap.md](roadmap.md) | What's open and next, finished phases and milestones with their exit results, rejected ideas |
+| [updating-docs.md](updating-docs.md) | **Instructions for AI agents:** what to update for which change, translations, the checks (`npm run test:docs`) |
+| [contract.md](contract.md) | Support policy and the 1.0 contract: what stays the same between releases |
 | [ci.md](ci.md) | CI: the workflows, GitHub's machines for every push, the self-hosted Mac runner (live suite before each release), its safety rules and set-up |
 | [production-plan.md](production-plan.md) | From pet project to production tool: reliability, observability, security, tokens, pipelines, product, process — priorities and sizes |
 | [issue-5-plan.md](issue-5-plan.md) | The field reports of issue #5 (0.8.11 and 0.9.0 on Illustrator 31): each finding with its cause, fix, tests and release (0.8.12, 0.9.0, 0.9.1) |
@@ -68,5 +73,6 @@ tools aren't enough. The [README](../README.md) is the short tour; this folder i
 ## Doc rules
 
 - `docs/` is the source of truth. Any change to design, tools or process updates the docs in the same change.
-- Every new doc is linked from this index.
+- What to update for which change: [updating-docs.md](updating-docs.md).
+- Every new doc is linked from this index (unit test `docs`).
 - Measurements carry a date and an environment (Illustrator version, macOS, Node).

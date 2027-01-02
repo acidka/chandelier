@@ -170,19 +170,19 @@ each run in a fresh sub-agent · A and B loaded the owner's agent guide (`illust
 tool descriptions and server instructions · files, per-run metrics and comparison images: `bench/results/m2/<run>/`.
 
 C2 = **MVP-0** server (`src/server/`, 5 tools: `status`, `documents`, `run_script` with `AIA.*` helpers, `preview`, `inspect`).
-C1 (typed tools, no `run_script`) isn't built yet.
+C1 (typed tools, no `run_script`) wasn't built at the time; its runs are in the next results section.
 
 | | A ExtendScript | B ie3 MCP only | C1 tools + batch | **C2 ours (MVP-0)** |
 |---|---:|---:|---:|---:|
-| Wall time | 2.5 min | 5.0 min | ⏳ | **1.0 min** |
-| Model requests | 15 | 37 | ⏳ | **9** |
-| Tool calls (Illustrator calls) | 16 (7) | 103 (84) | ⏳ | **13 (8)** |
-| Input tokens | 0.81 M | 3.21 M | ⏳ | **0.38 M** |
-| Output tokens | 13.4 k | 33.3 k | ⏳ | **6.2 k** |
-| Tool errors | 1 | 1 | ⏳ | **0** |
-| Quality (of 10) | 10 | 10 | ⏳ | 10 (runs: 10, 10, 9) |
-| Pixel RMSE vs reference (lower = closer) | 0.115 | 0.097 | ⏳ | 0.136 |
-| Global swatches / paragraph styles | yes (5 / 13) | not possible | ⏳ | swatches yes (4–5) / styles **none** |
+| Wall time | 2.5 min | 5.0 min | – | **1.0 min** |
+| Model requests | 15 | 37 | – | **9** |
+| Tool calls (Illustrator calls) | 16 (7) | 103 (84) | – | **13 (8)** |
+| Input tokens | 0.81 M | 3.21 M | – | **0.38 M** |
+| Output tokens | 13.4 k | 33.3 k | – | **6.2 k** |
+| Tool errors | 1 | 1 | – | **0** |
+| Quality (of 10) | 10 | 10 | – | 10 (runs: 10, 10, 9) |
+| Pixel RMSE vs reference (lower = closer) | 0.115 | 0.097 | – | 0.136 |
+| Global swatches / paragraph styles | yes (5 / 13) | not possible | – | swatches yes (4–5) / styles **none** |
 
 Per run:
 
@@ -576,10 +576,12 @@ This is the floor for an agent: it shows the tools can do the job in ≤ 20 call
 ## Tool list size
 
 The tool list (names, descriptions, input schemas) is re-read on every agent request. `node scripts/schema-size.mjs`
-(tokens ≈ characters / 3.5), 2026-11-24, Node 22.23:
+(tokens ≈ characters / 3.5; date and Node version per row, the older rows 2026-11-24, Node 22.23):
 
 | Version | Profile | Tools | Schemas | Instructions | ≈ tokens per request |
 |---------|---------|-------|---------|--------------|----------------------|
+| 0.13.0 (2027-01-02, Node 22.23) | `full` (default) | 36 | 61 736 chars | 2 441 chars | 18.3 k |
+| 0.13.0 (2027-01-02) | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 15 072 chars | 2 582 chars | 5.0 k |
 | 0.11.0 (2026-12-23, Node 22.23) | `full` (default) | 36 | 60 348 chars | 2 253 chars | 17.9 k |
 | 0.11.0 (2026-12-23) | `CHANDELIER_TOOLS=lean` | 9 (8 + `tools`) | 14 904 chars | 2 394 chars | 4.9 k |
 | 0.9.1-dev (2026-12-17, tool annotations) | `full` (default) | 36 | 57 554 chars | 2 146 chars | 17.1 k |

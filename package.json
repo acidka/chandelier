@@ -47,6 +47,7 @@
     "build": "tsc -p . && node scripts/copy-assets.mjs",
     "start": "node dist/index.js",
     "test": "vitest run",
+    "test:docs": "vitest run docs readme-translations release-meta contract print-products",
     "test:codex-bridge": "node test/codex-bridge.mjs",
     "test:live": "npm run -s build && node test/live.mjs && node test/live-edit.mjs && node test/live-print.mjs && node test/live-release.mjs",
     "typecheck": "tsc -p . --noEmit",

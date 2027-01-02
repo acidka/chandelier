@@ -24,7 +24,7 @@
   <a href="#quick-start"><b>Início rápido</b></a> ·
   <a href="#features"><b>Recursos</b></a> ·
   <a href="#what-you-can-ask"><b>O que pedir</b></a> ·
-  <a href="#tools"><b>Ferramentas</b></a> ·
+  <a href="#chandelier-panel"><b>Painel do Chandelier</b></a> ·
   <a href="#how-it-works"><b>Como funciona</b></a> ·
   <a href="#status"><b>Status</b></a>
 </p>
@@ -32,54 +32,52 @@
 > Tradução do [README](README.md) em inglês; se algo divergir, vale a versão em inglês. A documentação do projeto
 > está em inglês.
 
-**Chandelier** é um servidor [MCP](https://modelcontextprotocol.io) que permite que agentes de IA (Claude Code, Claude
-Desktop, Cursor e outros clientes MCP) trabalhem no **Adobe Illustrator**: criar documentos prontos para gráfica,
-editá-los, ver o resultado e exportar. Ele mantém **uma conexão persistente** com o Illustrator, então uma chamada custa
-**~5 ms em vez de ~330 ms**, e uma página inteira é montada em **uma chamada**. `scene` transforma uma imagem em formas
-vetoriais editáveis (tintas, regiões, bordas compartilhadas suaves; folhas e caules como formas limpas) em uma chamada;
-novidade na 0.12: vetorização mais precisa, no nível do PerfectVector no próprio benchmark dele (99,17 %
-contra 99,13 % de correspondência de pixels, com menos pontos de ancoragem). Há também um
-[painel dentro do Illustrator](#chandelier-panel) para conversar com o agente sobre o que
-está selecionado.
-
-> *Chandelier* é *люстра* (lustre) em ucraniano, e «люстра» é como os designers ucranianos chamam o Illustrator. Um
-> projeto que fica pendurado sobre o Illustrator e o ilumina para agentes de IA.
+**Chandelier** é um servidor [MCP](https://modelcontextprotocol.io) que dá aos agentes de IA (Claude Code, Claude Desktop, Cursor, Codex…)
+mãos e olhos no **Adobe Illustrator**. Eles criam documentos prontos para gráfica, editam, olham o resultado, corrigem e
+exportam. Com uma conexão persistente, uma chamada custa **~5 ms em vez de ~330 ms**, e uma página inteira é **uma
+chamada**.
 
 <p align="center">
   <img alt="Demo: o Claude cria no Illustrator, via Chandelier, um calendário de parede 2027 de 12 páginas, confere, corrige a cor dos títulos e exporta um PDF/X-4" src="docs/assets/readme/demo-calendar.gif" width="100%">
 </p>
 
-<a id="why"></a>
-## Por quê
+> *Chandelier* é *люстра* (lustre) em ucraniano, e «люстра» é como os designers ucranianos chamam o Illustrator.
 
-Controlar o Illustrator a partir de um agente exigia escolher: escrever arquivos ExtendScript (rápido, mas às cegas e
-trabalhoso) ou chamar um servidor MCP ferramenta por ferramenta (prático, mas centenas de chamadas lentas). O
-Chandelier é as duas coisas: ferramentas tipadas, lotes e scripts completos em uma conexão rápida, além dos recursos de
-impressão que os trabalhos reais exigem.
+<a id="features"></a>
+## Recursos
+
+<table>
+  <tr>
+    <td width="50%"><b>⚡ Rápido</b><br>~5 ms por chamada, até 1 000 passos em um <code>batch</code></td>
+    <td width="50%"><b>👀 Confere o próprio trabalho</b><br>Renderiza a página, compara com a sua referência e lista cada diferença</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🖨️ Pronto para gráfica</b><br>CMYK, sangria real, cores especiais, trapping, PDF/X-4 e um <code>preflight</code> minucioso</td>
+    <td width="50%"><b>📐 34 produtos gráficos</b><br>Cartões, livretos, dobras, banners, adesivos com corte especial: preparados em uma chamada</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🌿 De imagem para vetor</b><br><code>scene</code> transforma uma imagem em formas limpas e editáveis com amostras globais</td>
+    <td width="50%"><b>🏭 Produção em série</b><br>Um arquivo por linha do CSV, a mesma edição em uma pasta inteira, cores da marca</td>
+  </tr>
+  <tr>
+    <td width="50%"><b>🧰 Scripts completos</b><br>ExtendScript com biblioteca de apoio e receitas prontas quando as ferramentas não bastam</td>
+    <td width="50%"><b>🛟 Seguro por padrão</b><br>Não mexe em documentos que não pediram para alterar; limpa o que uma chamada com falha deixou</td>
+  </tr>
+</table>
+
+**[Todos os recursos →](docs/i18n/pt-BR/features.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/speed-dark.svg">
   <img alt="Bar charts: overhead per call 150 ms (ExtendScript files), 330 ms (ie3 MCP), 5 ms (Chandelier); design from an image 2.5, 5.0 and 1.2 min; 12-page calendar 2.7, 21.4 and 2.0 min" src="docs/assets/readme/speed-light.svg" width="100%">
 </picture>
 
-Medido com agentes Claude novos nas mesmas tarefas (2026-11-22, Illustrator 29.1, Apple M1):
-
-| Tarefa | Arquivos ExtendScript | [ie3 MCP](https://github.com/ie3jp/illustrator-mcp-server) | **Chandelier** |
-|-----|-------------------:|-----------------------:|---------------:|
-| **Recriar um design a partir de uma imagem** — tempo | 2,5 min | 5,0 min | **1,2 min** |
-| chamadas · tokens de entrada | 16 · 0,81 M | 103 · 3,21 M | **11 · 0,42 M** |
-| **Calendário de 12 páginas a partir de um print** — tempo | 2,7 min | 21,4 min | **2,0 min** |
-| chamadas · tokens de entrada | 17 · 0,94 M | 365 · 13,3 M | **17 · 0,78 M** |
-| **Custo por chamada** | ~150 ms | ~330 ms | **~5 ms** |
-
-Todos os arquivos do Chandelier tiraram 9–10 de 10 nos checklists de qualidade, com amostras globais, estilos de
-parágrafo e sangria de verdade. Métodos, todas as execuções e ressalvas: [benchmarks](docs/research/benchmarks.md).
+<p align="center"><sub>Mesmas tarefas, agentes Claude novos, 2026-11-22. <a href="docs/i18n/pt-BR/features.md#why">Os números</a> · <a href="docs/research/benchmarks.md">todas as execuções e ressalvas</a></sub></p>
 
 <a id="quick-start"></a>
 ## Início rápido
 
-**Requisitos:** macOS ou Windows 11, Adobe Illustrator 2025 ou mais recente aberto (testado no 29.1 no macOS e no
-2027 / 31.0 no Windows 11 ARM64; 31.0 no macOS confirmado por um usuário em produção, [#5](https://github.com/acidka/chandelier/issues/5)), e Node.js 22.15 ou mais recente para Claude Code e `npx`.
+**Requisitos:** macOS ou Windows 11, Adobe Illustrator 2025 ou mais recente aberto; Node.js 22.15 ou mais recente para tudo, menos o Claude Desktop.
 
 **Claude Code — plugin (recomendado):** o servidor MCP, uma skill de Illustrator e os comandos `/ai-preview` e
 `/ai-preflight`.
@@ -88,25 +86,13 @@ parágrafo e sangria de verdade. Métodos, todas as execuções e ressalvas: [be
 /plugin install chandelier --marketplace acidka/chandelier
 ```
 
-No Claude Code anterior ao 2.1.275: `/plugin marketplace add acidka/chandelier` e depois `/plugin install chandelier@chandelier`.
-
 **Claude Desktop:** baixe `chandelier-<version>.mcpb` das [releases](https://github.com/acidka/chandelier/releases) e
 abra o arquivo (ou **Settings → Extensions → Install extension**). Ele traz as próprias dependências e roda no Node
 embutido do Claude Desktop.
 
 **Cursor e VS Code — com um clique:** [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=chandelier&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNoYW5kZWxpZXItbWNwIl19) [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-0098FF)](https://vscode.dev/redirect/mcp/install?name=chandelier&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22chandelier-mcp%22%5D%7D)
 
-Os botões adicionam o servidor (`npx -y chandelier-mcp`). Para ter no Cursor também a skill do Illustrator, os comandos
-e o ícone, adicione o plugin Chandelier: copie a pasta `plugin/` do repositório para `~/.cursor/plugins/local/chandelier`
-(uma cópia, não um link) e depois **Developer: Reload Window**. No Windows, se o servidor não iniciar, use a configuração
-com `cmd /c` abaixo.
-
 **Qualquer cliente MCP — só o servidor:**
-
-```sh
-claude mcp add chandelier -- npx -y chandelier-mcp            # Claude Code, macOS
-claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Windows
-```
 
 ```json
 { "mcpServers": { "chandelier": { "command": "npx", "args": ["-y", "chandelier-mcp"] } } }
@@ -115,69 +101,10 @@ claude mcp add chandelier -- cmd /c npx -y chandelier-mcp     # Claude Code, Win
 No Windows use `"command": "cmd", "args": ["/c", "npx", "-y", "chandelier-mcp"]`: o Windows só tem `npx.cmd`. O plugin
 e o pacote do Claude Desktop já cuidam disso.
 
-**Codex, Cursor e outros agentes:** o servidor sozinho também traz a skill de Illustrator; o agente a lê com
-`status {guide: "main"}` ou como recursos `chandelier://skill/<name>`. Exemplo no Codex:
-`codex mcp add chandelier -- npx -y chandelier-mcp`. Para o agente carregar a skill sozinho, copie-a para a pasta de
-skills com `npx chandelier-mcp install-skill` (o Codex é encontrado automaticamente; para outros, `--dir <pasta>`).
-
-O Chandelier está no [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.acidka/chandelier)
-oficial como `io.github.acidka/chandelier`.
-
 **Confira se funciona** (com o Illustrator aberto): `npx -y chandelier-mcp try` cria em poucos segundos um pequeno
 cartão de teste num documento novo e o deixa aberto (`--launch` abre o Illustrator antes).
 
-Depois, peça algo ao seu agente (veja [o que pedir](#what-you-can-ask)). Permissões do macOS, versão do Node, lista
-menor de ferramentas, log de depuração, build a partir do código: [Setup notes](README.md#quick-start) (em inglês).
-
-<a id="features"></a>
-## Recursos
-
-- **Rápido.** Um processo-ponte de longa duração e um runtime auxiliar carregado uma vez no Illustrator; cada chamada
-  envia só um comando e seus argumentos. `batch` executa até 1 000 passos em uma ida e volta.
-- **Ciclo curto.** Criar o documento, um lote de amostras e estilos, um de conteúdo, uma verificação
-  (`preview {reference, preflight: true}`) e um fechamento (`documents save {export: [...]}`): cerca de oito chamadas
-  ao Illustrator por página.
-- **Poder total quando as ferramentas não bastam.** `run_script` roda ExtendScript com uma biblioteca de apoio
-  (`AIA.text`, `AIA.swatch`, `AIA.at(artboard, …)` …), construtores `.jsx` reutilizáveis com argumentos e receitas
-  prontas (mês de calendário, folha de etiquetas, cartão de visita, guia de estilo, amostras de cor, códigos EAN-13 / QR legíveis).
-- **Confere o próprio trabalho.** `preview` devolve a imagem de uma prancheta, de objetos ou de uma área. Com uma imagem
-  de referência, informa quanto o conteúdo foi deslocado ou escalado e lista cada diferença (movido e quanto, faltando,
-  sobrando ou alterado) com os objetos. Também examina imagens e PDFs sozinho (tamanho, zoom com grade de coordenadas,
-  amostras de cor), então os agentes não precisam instalar bibliotecas de imagem em Python. Nos clientes com MCP Apps, a
-  prévia aparece também ao lado do chat, com botões de preflight e exportação.
-- **De imagem para vetor.** `scene` lê uma imagem (ou parte dela), encontra tintas e regiões, ajusta cada borda
-  compartilhada uma única vez e monta formas editáveis empilhadas com amostras globais em um só passo de desfazer;
-  edições (mesclar, recolorir, remover, texto, degradês) e uma passada `refine` que compara o resultado com a imagem. No
-  [benchmark público do PerfectVector](docs/research/benchmarks.md#2k-scene-on-perfectvectors-tracer-benchmark--2026-11-28)
-  (8 imagens, 2026-12-31): 7 399 âncoras e 99,17 % de correspondência na 0.12, contra 98,81 % na 0.8 e 19 118 e 96,82 % na 0.6
-  (PerfectVector: 7 751, 99,13 %). Feito para ilustração orgânica; layouts e textos continuam sendo montados por medição.
-- **Pronto para gráfica.** Documentos CMYK com sangria real, amostras globais de escala e cores especiais, estilos de
-  parágrafo e caractere, exportação PDF/X-4 com caixas de corte e sangria exatas e output intents (FOGRA39, GRACoL…),
-  trapping automático (Trap do Illustrator) e preto em sobreimpressão, conversão de cor. `preflight` verifica o que importa (RGB em CMYK, fontes faltando, texto estourado, linhas
-  finíssimas, imagens em baixa resolução, branco em sobreimpressão, preto vazando a cor, bordas sem trapping, carga total de tinta, facas e chapas de acabamento, texto vazado pequeno, área segura e dobras, retículas que não imprimem…) e pode checar regras de marca.
-- **Produtos gráficos preparados do jeito certo.** Requisitos de 34 produtos — cartões de visita, postais, flyers,
-  papel timbrado, livretos, folders de três e duas dobras, pôsteres, banners roll-up, lonas, calendários, adesivos,
-  cartelas de adesivos, etiquetas em rolo, tags de porta, displays de mesa, capas para lombada quadrada: formato, sangria, área de segurança, ppi, dobras, número de páginas — e uma
-  chamada que prepara tudo: pranchetas nomeadas, guias que não imprimem (área de segurança, dobras, lombada, área do
-  wire-o, ilhoses, base oculta) e uma linha de corte `CutContour`, também seguindo o contorno da arte.
-- **Produção em série.** `data_merge` preenche um modelo a partir de CSV ou JSON (`{{name}}` em qualquer texto, fotos e
-  cores trocadas, partes opcionais): uma prancheta por linha, folhas com várias cópias ou um PDF/PNG por linha.
-  `batch {files}` aplica os mesmos passos a uma pasta. `swatches {recolor}` ajusta cada cor à paleta da marca, também a
-  partir de uma biblioteca `.ase`. Sem agente: `npx chandelier-mcp run job.json` roda um trabalho salvo a partir
-  de um script ou CI, com códigos de saída.
-- **Efeitos e mais.** Efeitos vivos e editáveis (sombra, brilho, cantos arredondados, desfoque, deformação…),
-  esmaecimento com máscara de opacidade, símbolos, traçado de imagem. Texto árabe, hebraico e índico sai correto sozinho.
-- **Seguro por padrão.** Nunca abre o Illustrator sem ser pedido, nunca mexe em documentos que não criou ou que não pediram
-  para alterar, remove o que uma chamada com falha criou, repete erros temporários do Illustrator e explica travamentos e
-  tempos esgotados em palavras simples.
-- **Ao seu lado** *(desde a 0.5; não mais experimental desde a 0.9)*. O [painel do Chandelier](#chandelier-panel) coloca um chat dentro
-  do Illustrator: selecione algo, escreva «deixe isto vermelho» e o agente muda exatamente isso.
-- **Feito para agentes.** Respostas compactas, convenções enviadas uma vez nas instruções do servidor, erros que dizem
-  o que fazer em seguida e dez prompts prontos (comandos de barra nos clientes que os mostram): recriar um design, produtos
-  gráficos, calendários, etiquetas, códigos de barras, mala direta, preflight, trapping, exportação. Os erros trazem um `code` estável, se algo chegou a rodar
-  (se repetir é seguro) e a próxima chamada; as ferramentas só de leitura vêm marcadas para o cliente aprová-las sem
-  perguntar. Para pipelines: um id em cada script e lote (`status {call}` após um timeout), `key` para rodar uma chamada
-  uma única vez, `batch {expect_doc}` para conferir o documento antes.
+**[Guia de instalação](docs/setup.md)** (em inglês): permissões, Windows, Codex e outros agentes, a skill do Illustrator, lista menor de ferramentas, logs, solução de problemas, build a partir do código.
 
 <a id="what-you-can-ask"></a>
 ## O que pedir
@@ -185,56 +112,31 @@ menor de ferramentas, log de depuração, build a partir do código: [Setup note
 > Recrie o pôster de `poster.png` como um documento CMYK A3 editável com 3 mm de sangria, usando amostras globais e
 > estilos de parágrafo, e exporte um PDF/X-4.
 
-> Prepare um livreto A5 de 16 páginas e um adesivo redondo com corte especial para o nosso logo, prontos para a gráfica.
-
 > Faça um calendário de parede de 2027: 12 páginas A4 na horizontal, semana começando na segunda, números de semana
 > ISO, fins de semana em vermelho.
 
 > Faça o preflight do documento aberto, corrija todos os erros e me diga o que mudou.
 
-> Troque a cor da marca em todo lugar para `cmyk(100, 60, 0, 10)` e exporte prévias PNG de cada prancheta.
-
 > Faça um certificado para cada linha de `attendees.csv` e exporte um PDF por pessoa, com o nome dela.
-
-> Abra cada `.ai` em `~/jobs/spring`, ajuste todas as cores às amostras de `brand.ase` e salve cópias em `~/jobs/out`.
-
-<a id="tools"></a>
-## Ferramentas
-
-36 ferramentas (37 com o painel: `events`); toda ferramenta que altera um documento também pode ser um passo de `batch`.
-
-| Grupo | Ferramentas |
-|-------|-------|
-| Sessão e documentos | `status` · `configure` · `documents` · `document_info` · `history` |
-| Inspecionar | `find_items` · `get_items` · `get_tree` · `selection` · `fonts` |
-| Criar | `create_text` · `create_shape` · `create_path` · `place` · `scene` (imagem → formas vetoriais) |
-| Editar | `edit_text` · `modify_items` · `transform_items` · `duplicate_items` · `arrange_items` · `align_items` · `path_ops` · `delete_items` |
-| Estrutura, cor e efeitos | `layers` · `artboards` · `swatches` · `styles` · `effects` |
-| Montar | `batch` (também em muitos arquivos) · `run_script` · `data_merge` · `menu_command` · `symbols` |
-| Ver, verificar, exportar | `preview` · `preflight` · `export` |
-| Só no modo painel | `events` — o que você seleciona e escreve no [painel](#chandelier-panel); respostas no painel |
-
-Coordenadas em todas as ferramentas: `[x, y, w, h]` a partir do canto superior esquerdo da prancheta, y para baixo, nas
-unidades da sessão (pt, mm, in ou px). Catálogo completo: [plan § 6](docs/plan.md#6-tool-catalogue); parâmetros, respostas e exemplos de requisição/resposta de cada ferramenta: [API reference](docs/api/README.md); como os agentes
-devem usá-las: [agent guide](docs/agent-guide.md).
 
 <a id="chandelier-panel"></a>
 ## Painel do Chandelier
 
-Um painel dentro do Illustrator, para você e o agente trabalharem no mesmo documento lado a lado. macOS; no Windows
-precisa do Illustrator x64.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/panel-dark.png">
+  <img alt="O painel do Chandelier no Illustrator, três abas: o chat com o agente, as conversas anteriores e o status da conexão" src="docs/assets/readme/panel-light.png" width="100%">
+</picture>
 
-- **Chat** — escreva para o agente de dentro do Illustrator. Com algo selecionado, «deixe isto vermelho» se refere à
-  seleção: o agente recebe os IDs dos objetos com a mensagem e muda exatamente esses. Ele responde no painel.
-- **Imagens anexadas** — clique no botão de imagem ou cole uma captura de tela no campo de mensagem. Você pode ver a imagem antes de enviá-la e revê-la no histórico.
-- **Codex** — instale o Codex CLI e selecione Codex na aba Status do painel para iniciar a ponte local. Cada mensagem do painel inicia uma tarefa do Codex com a seleção atual e a imagem anexada. [Configuração](docs/panel-plan.md#codex-bridge).
-- **Outros agentes** — qualquer cliente MCP pode responder às mensagens do painel com um loop sobre a ferramenta `events`; exemplos em JavaScript e Python. [Sua própria ponte para o painel](docs/panel-bridge.md).
-- **Conversas / idioma** — use `+` para iniciar outra conversa ou **Histórico** para retomar uma anterior. O painel fala os nove idiomas deste README: por padrão o do Illustrator; troque em **Status**.
-- **Eventos** — o agente vê o que você seleciona, qual documento está na frente e quando você salva, e pode esperar por você.
-- **Despertar** — com os [channels](https://code.claude.com/docs/en/channels) do Claude Code, uma mensagem no painel
-  acorda uma sessão ociosa.
+Converse com o agente sem sair do Illustrator. Selecione algo, escreva «deixe isto vermelho» e ele muda exatamente isso. Anexe capturas de tela, mantenha uma conversa por documento e trabalhe com Claude Code, Codex ou seu próprio agente, em nove idiomas. macOS, e Windows com Illustrator x64.
 
-Instalação e configuração: [README](README.md#chandelier-panel) (em inglês).
+**[Como instalar e o que ele faz →](docs/i18n/pt-BR/panel.md)**
+
+<a id="tools"></a>
+## Ferramentas
+
+**36 ferramentas** (37 com o painel), de `create_text` a `preflight`; toda ferramenta que altera um documento também pode ser um passo de `batch`.
+
+[A lista por grupo](docs/i18n/pt-BR/features.md#tools) · [API reference com exemplos](docs/api/README.md) · [Agent guide](docs/agent-guide.md)
 
 <a id="how-it-works"></a>
 ## Como funciona
@@ -251,30 +153,19 @@ chamada), e o painel envia ao servidor o que você seleciona e escreve. Arquitet
 <a id="status"></a>
 ## Status
 
-Versão atual: **0.13.0** (2027-01-01) no macOS e no Windows — npm, MCP Registry, plugin do Claude Code e pacote do
-Claude Desktop.
-Novo na 0.11: `documents {action: "package"}` monta uma pasta para a gráfica (cópia do .ai, arquivos vinculados, relatório); `modify_items {link}` revincula imagens; tabulações com preenchimento e texto que continua em vários quadros; `path_ops` `simplify`, `blend` e `flatten`; um texto de várias linhas é um único objeto (`edit_text {join}` junta as linhas separadas).
+**0.13.0** (2027-01-01) para macOS e Windows: npm, MCP Registry, plugins do Claude Code e do Cursor, pacote do Claude Desktop.
 
-Todas as versões: [CHANGELOG](CHANGELOG.md); próximos passos: [roadmap](docs/roadmap.md); toda a documentação (em
-inglês): [docs](docs/README.md).
+[Novidades](CHANGELOG.md) · [Roteiro](docs/roadmap.md) · [Toda a documentação](docs/README.md) · [Como contribuir](CONTRIBUTING.md) (em inglês)
 
 <a id="support"></a>
-## Colaboradores
-
-Obrigado a [ChiayenGu](https://github.com/ChiayenGu) pelo novo visual do painel, conversas, anexos de imagem, entrada CJK, tema claro/escuro, chinês
-simplificado e a ponte para o Codex ([#1](https://github.com/acidka/chandelier/pull/1)), e por o painel não interromper mais arrastes na prancheta nem o seletor de
-cores, a escolha do assistente em Status e o foco do IME no Windows ([#4](https://github.com/acidka/chandelier/pull/4)).
-
-Obrigado a [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) por testar no Illustrator 31 e usar o Chandelier em um pipeline de produção: seus relatórios, medições e
-ideias levaram ao inicializador do painel ([#2](https://github.com/acidka/chandelier/issues/2)), ao guia da ponte do painel ([#3](https://github.com/acidka/chandelier/issues/3)), aos recibos de comandos, ao `expect_doc` e ao
-plano de produção para a 0.9.0 ([#5](https://github.com/acidka/chandelier/issues/5)).
-
 ## Apoio
 
 O Chandelier é gratuito e de código aberto, feito no tempo livre. Se ele economiza seu tempo no Illustrator, você pode
 me pagar um café no Ko-fi:
 
 <a href="https://ko-fi.com/acidka"><img alt="Support me on Ko-fi" src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" height="40"></a>
+
+Obrigado a [ChiayenGu](https://github.com/ChiayenGu) pelo novo visual do painel, conversas, imagens anexadas e a ponte para o Codex ([#1](https://github.com/acidka/chandelier/pull/1), [#4](https://github.com/acidka/chandelier/pull/4)), e a [cbnwtzvgf4-oss](https://github.com/cbnwtzvgf4-oss) pelos relatos de um pipeline de produção ([#2](https://github.com/acidka/chandelier/issues/2), [#3](https://github.com/acidka/chandelier/issues/3), [#5](https://github.com/acidka/chandelier/issues/5)).
 
 <a id="licence"></a>
 ## Licença
