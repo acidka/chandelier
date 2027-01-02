@@ -148,7 +148,7 @@ Illustrator를 떠나지 않고 에이전트와 대화하세요. 무언가를 �
 <a id="status"></a>
 ## 상태
 
-**0.13.0**(2027-01-01), macOS와 Windows: npm, MCP Registry, Claude Code와 Cursor 플러그인, Claude Desktop 번들.
+**0.13.1**(2027-01-02), macOS와 Windows: npm, MCP Registry, Claude Code와 Cursor 플러그인, Claude Desktop 번들.
 
 [새로운 기능](CHANGELOG.md) · [로드맵](docs/roadmap.md) · [전체 문서](docs/README.md) · [기여하기](CONTRIBUTING.md) (영어)
 

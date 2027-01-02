@@ -153,7 +153,7 @@ chamada), e o painel envia ao servidor o que você seleciona e escreve. Arquitet
 <a id="status"></a>
 ## Status
 
-**0.13.0** (2027-01-01) para macOS e Windows: npm, MCP Registry, plugins do Claude Code e do Cursor, pacote do Claude Desktop.
+**0.13.1** (2027-01-02) para macOS e Windows: npm, MCP Registry, plugins do Claude Code e do Cursor, pacote do Claude Desktop.
 
 [Novidades](CHANGELOG.md) · [Roteiro](docs/roadmap.md) · [Toda a documentação](docs/README.md) · [Como contribuir](CONTRIBUTING.md) (em inglês)
 

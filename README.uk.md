@@ -151,7 +151,7 @@ Node у Claude Desktop.
 <a id="status"></a>
 ## Статус
 
-**0.13.0** (2027-01-01) для macOS і Windows: npm, MCP Registry, плагіни для Claude Code і Cursor, пакет Claude Desktop.
+**0.13.1** (2027-01-02) для macOS і Windows: npm, MCP Registry, плагіни для Claude Code і Cursor, пакет Claude Desktop.
 
 [Що нового](CHANGELOG.md) · [Плани](docs/roadmap.md) · [Уся документація](docs/README.md) · [Як долучитися](CONTRIBUTING.md) (англійською)
 

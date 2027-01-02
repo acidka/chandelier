@@ -154,7 +154,7 @@ runtime se recharge tout seul quand Illustrator redémarre. En mode panneau, les
 <a id="status"></a>
 ## État
 
-**0.13.0** (2027-01-01) pour macOS et Windows : npm, MCP Registry, plugins Claude Code et Cursor, paquet Claude Desktop.
+**0.13.1** (2027-01-02) pour macOS et Windows : npm, MCP Registry, plugins Claude Code et Cursor, paquet Claude Desktop.
 
 [Nouveautés](CHANGELOG.md) · [Feuille de route](docs/roadmap.md) · [Toute la documentation](docs/README.md) · [Contribuer](CONTRIBUTING.md) (en anglais)
 

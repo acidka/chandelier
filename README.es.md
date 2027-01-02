@@ -153,7 +153,7 @@ por llamada), y el panel envía al servidor lo que seleccionas y escribes. Arqui
 <a id="status"></a>
 ## Estado
 
-**0.13.0** (2027-01-01) para macOS y Windows: npm, MCP Registry, plugins de Claude Code y Cursor, paquete de Claude Desktop.
+**0.13.1** (2027-01-02) para macOS y Windows: npm, MCP Registry, plugins de Claude Code y Cursor, paquete de Claude Desktop.
 
 [Novedades](CHANGELOG.md) · [Hoja de ruta](docs/roadmap.md) · [Toda la documentación](docs/README.md) · [Cómo contribuir](CONTRIBUTING.md) (en inglés)
 

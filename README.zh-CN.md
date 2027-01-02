@@ -147,7 +147,7 @@
 <a id="status"></a>
 ## 状态
 
-**0.13.0**（2027-01-01），支持 macOS 和 Windows：npm、MCP Registry、Claude Code 和 Cursor 插件、Claude Desktop 包。
+**0.13.1**（2027-01-02），支持 macOS 和 Windows：npm、MCP Registry、Claude Code 和 Cursor 插件、Claude Desktop 包。
 
 [更新内容](CHANGELOG.md) · [路线图](docs/roadmap.md) · [全部文档](docs/README.md) · [参与贡献](CONTRIBUTING.md) (英文)
 

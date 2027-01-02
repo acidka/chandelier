@@ -286,7 +286,7 @@ thinking time, not Illustrator's. `batch` steps, nested exports and `batch {file
 ## 6. Tool catalogue
 
 Every mutating tool can also be a `batch` step: `{"tool": "create_shape", "args": {...}}`.
-Status 2027-01-01 (0.13.0): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
+Status 2027-01-02 (0.13.1): every tool below is built. The default list has 36 tools; `tools` (35) appears only in a
 tool profile and `events` (37) only in panel mode. Every tool carries MCP annotations (0.9.1: read-only, additive,
 idempotent, local only; [API reference](api/README.md#talking-to-the-server)), and every error a stable `code`, `ran`
 and, for most codes, `next` ([errors](api/README.md#errors)). Crop marks are an `artboards` action.

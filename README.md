@@ -141,7 +141,7 @@ select and write. Architecture and decisions, with their pros and cons: [plan](d
 
 ## Status
 
-**0.13.0** (2027-01-01) for macOS and Windows: npm, MCP Registry, Claude Code and Cursor plugins, Claude Desktop bundle.
+**0.13.1** (2027-01-02) for macOS and Windows: npm, MCP Registry, Claude Code and Cursor plugins, Claude Desktop bundle.
 
 [What’s new](CHANGELOG.md) · [Roadmap](docs/roadmap.md) · [All docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
 

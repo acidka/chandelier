@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-02 · Legend: ✅ done · 🔄 in progress · ⏳ to do · ❓ needs decision · 🧊 later · ❌ rejected
 
-Current release: **0.13.0** (2027-01-01). What each release added and the dated log of every change:
+Current release: **0.13.1** (2027-01-02). What each release added and the dated log of every change:
 [CHANGELOG](../CHANGELOG.md). Known bugs and unverified parts: [bugs.md](bugs.md).
 
 This page keeps what is open and what is next; finished phases and milestones are one row each below; their

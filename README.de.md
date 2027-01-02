@@ -153,7 +153,7 @@ Entscheidungen: [plan](docs/plan.md).
 <a id="status"></a>
 ## Status
 
-**0.13.0** (2027-01-01) für macOS und Windows: npm, MCP Registry, Plugins für Claude Code und Cursor, Claude-Desktop-Paket.
+**0.13.1** (2027-01-02) für macOS und Windows: npm, MCP Registry, Plugins für Claude Code und Cursor, Claude-Desktop-Paket.
 
 [Neuigkeiten](CHANGELOG.md) · [Roadmap](docs/roadmap.md) · [Alle Dokumente](docs/README.md) · [Mitmachen](CONTRIBUTING.md) (Englisch)
 

@@ -149,7 +149,7 @@ Illustrator を離れずにエージェントとチャットできます。何�
 <a id="status"></a>
 ## ステータス
 
-**0.13.0**（2027-01-01）、macOS と Windows：npm、MCP Registry、Claude Code と Cursor のプラグイン、Claude Desktop バンドル。
+**0.13.1**（2027-01-02）、macOS と Windows：npm、MCP Registry、Claude Code と Cursor のプラグイン、Claude Desktop バンドル。
 
 [新機能](CHANGELOG.md) · [ロードマップ](docs/roadmap.md) · [全ドキュメント](docs/README.md) · [コントリビュート](CONTRIBUTING.md) (英語)
 
