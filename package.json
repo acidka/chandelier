@@ -13,7 +13,11 @@
     "claude",
     "print",
     "pdf-x",
-    "automation"
+    "automation",
+    "cursor",
+    "codex",
+    "prepress",
+    "vectorization"
   ],
   "author": "acidka (https://github.com/acidka)",
   "license": "MIT",
